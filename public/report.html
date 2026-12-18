@@ -39,7 +39,7 @@ function dl(cur,prev,upGood){
 }
 (async()=>{
   const name=new URLSearchParams(location.search).get("mitra")||"";
-  const S=await (await fetch("/api/stats")).json();
+  const S=await (await fetch("/api/stats"+(new URLSearchParams(location.search).get("k")?"?k="+encodeURIComponent(new URLSearchParams(location.search).get("k")):""))).json();
   const m=(S.mitras||[]).find(x=>x.name===name);
   if(!m){p.innerHTML='<div class="msg">Mitra tidak ditemukan.</div>';return}
   const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]

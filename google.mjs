@@ -90,3 +90,8 @@ export async function appendRow(values) {
   const tab = env().SHEET_TAB || "Sheet1";
   return g(`${SHEETS()}/v4/spreadsheets/${id}/values/${encodeURIComponent(tab + "!A:H")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ values: [values] }) });
 }
+
+export async function readRange(sheetId, range) {
+  const j = await g(`${SHEETS()}/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}`);
+  return j.values || [];
+}

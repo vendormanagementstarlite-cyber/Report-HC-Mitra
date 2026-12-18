@@ -15,6 +15,8 @@ if (fs.existsSync(path.join(here, ".env"))) {
   }
 }
 const { API_KEY, BASE_URL = "https://db.pmosurge.com/api", PORT = 3000 } = process.env;
+const DATA = path.resolve(process.env.DATA_DIR || path.join(here, "data"));
+fs.mkdirSync(DATA, { recursive: true });
 if (!API_KEY) { console.error("API_KEY belum diset (.env)"); process.exit(1); }
 
 // ---- definisi metrik (ubah di sini bila definisi bisnis berbeda) ----
@@ -24,7 +26,7 @@ const DISMANTLED = ["PERANGKAT SUDAH DIAMBIL"];
 const WO_OPEN = ["MENUNGGU PEMBAYARAN PERTAMA", "MENUNGGU PENUGASAN", "MENUNGGU KUNJUNGAN"];
 // Total HC = Aktif + Isolir + Dismantled (pelanggan yang pernah terpasang; tidak termasuk batal & WO open)
 
-const SNAP = path.join(here, "data", "snapshots.json");
+const SNAP = path.join(DATA, "snapshots.json");
 const TTL = 5 * 60 * 1000;
 let cache = null, inflight = null;
 
@@ -158,13 +160,13 @@ async function exportMitra(u, res) {
 
 const normName = x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, "");
 let contacts = {};
-try { contacts = JSON.parse(fs.readFileSync(path.join(here, "data", "contacts.json"), "utf8")); } catch {}
+try { contacts = JSON.parse(fs.readFileSync(path.join(DATA, "contacts.json"), "utf8")); } catch {}
 const withContact = v => ({ ...v, mitras: v.mitras.map(m => { const c = contacts[normName(m.name)]; return c ? { ...m, contact: { director: c.director, phone: c.phone } } : m; }) });
-const FU_FILE = path.join(here, "data", "followup.json");
+const FU_FILE = path.join(DATA, "followup.json");
 let followup = {};
 try { followup = JSON.parse(fs.readFileSync(FU_FILE, "utf8")); } catch {}
 const readBody = req => new Promise((ok, no) => { let b = ""; req.on("data", c => { b += c; if (b.length > 5000) { no(new Error("terlalu besar")); req.destroy(); } }); req.on("end", () => ok(b)); req.on("error", no); });
-const PDF_DIR = path.join(here, "data", "pdf"), LINK_FILE = path.join(here, "data", "links.json");
+const PDF_DIR = path.join(DATA, "pdf"), LINK_FILE = path.join(DATA, "links.json");
 let links = {};
 try { links = JSON.parse(fs.readFileSync(LINK_FILE, "utf8")); } catch {}
 const slugOf = n => (n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mitra");
@@ -173,10 +175,10 @@ function linkToken(name) {
   if (!links[name]) { links[name] = crypto.randomBytes(24).toString("base64url"); fs.writeFileSync(LINK_FILE, JSON.stringify(links)); }
   return links[name];
 }
-const DRIVE_FILE = path.join(here, "data", "drive.json");
+const DRIVE_FILE = path.join(DATA, "drive.json");
 let driveIds = {};
 try { driveIds = JSON.parse(fs.readFileSync(DRIVE_FILE, "utf8")); } catch {}
-const publicBase = req => (process.env.PUBLIC_URL || "").replace(/\/+$/, "") || `http://${req.headers.host}`;
+const publicBase = req => (process.env.PUBLIC_URL || "").replace(/\/+$/, "") || `${req.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${req.headers.host}`;
 const linkUrl = (req, name) => `${publicBase(req)}/l/${linkToken(name)}`;
 function latestPdf(name) {
   const d = dirOf(name); if (!fs.existsSync(d)) return null;
@@ -188,14 +190,14 @@ const BROWSERS = ["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", 
 async function makePdf(name) {
   const v = await getStats(false);
   if (!v.mitras.some(m => m.name === name)) { const e = new Error("mitra tidak dikenal"); e.code = 404; throw e; }
-  const exe = BROWSERS.find(p => fs.existsSync(p));
+  const exe = [process.env.CHROME_PATH, ...BROWSERS, "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"].filter(Boolean).find(p => fs.existsSync(p));
   if (!exe) { const e = new Error("Chrome/Edge tidak ditemukan di komputer ini"); e.code = 501; throw e; }
   const dir = dirOf(name); fs.mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const out = path.join(dir, `laporan-hc-${slugOf(name)}-${stamp}.pdf`);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hcpdf-"));
   try {
-    await new Promise((ok, no) => execFile(exe, ["--headless=new", "--disable-gpu", "--no-sandbox", "--user-data-dir=" + path.join(tmp, "p"), "--no-pdf-header-footer", "--virtual-time-budget=20000", "--print-to-pdf=" + out, `http://127.0.0.1:${PORT}/report.html?mitra=${encodeURIComponent(name)}`], { timeout: 90000 }, e => (e && !fs.existsSync(out) ? no(e) : ok())));
+    await new Promise((ok, no) => execFile(exe, ["--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--user-data-dir=" + path.join(tmp, "p"), "--no-pdf-header-footer", "--virtual-time-budget=20000", "--print-to-pdf=" + out, `http://127.0.0.1:${PORT}/report.html?mitra=${encodeURIComponent(name)}&k=${INTERNAL_KEY}`], { timeout: 90000 }, e => (e && !fs.existsSync(out) ? no(e) : ok())));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   if (!fs.existsSync(out)) throw new Error("PDF tidak terbentuk");
   return out;
@@ -248,6 +250,55 @@ function serveLink(token, res) {
   fs.createReadStream(f).pipe(res);
 }
 const types = { ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
+// ---- Login (aktif bila DASH_PASSWORD diisi) ----
+const AUTH = !!process.env.DASH_PASSWORD;
+const INTERNAL_KEY = crypto.randomBytes(24).toString("hex"); // dipakai Chrome internal saat membuat PDF
+let SESSION_SECRET = process.env.SESSION_SECRET || null;
+if (!SESSION_SECRET) {
+  const f = path.join(DATA, "session.key");
+  try { SESSION_SECRET = fs.readFileSync(f, "utf8"); } catch { SESSION_SECRET = crypto.randomBytes(32).toString("hex"); try { fs.writeFileSync(f, SESSION_SECRET); } catch {} }
+}
+const sign = v => crypto.createHmac("sha256", SESSION_SECRET).update(v).digest("base64url");
+const sha = v => crypto.createHash("sha256").update(String(v)).digest();
+const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const cookieOf = (req, n) => { const m = (req.headers.cookie || "").split(/;\s*/).find(c => c.startsWith(n + "=")); return m ? decodeURIComponent(m.slice(n.length + 1)) : ""; };
+function validSession(req) { const [exp, sig] = cookieOf(req, "hc_session").split("."); return !!exp && !!sig && Number(exp) > Date.now() && safeEq(sig, sign(exp)); }
+const fails = new Map();
+const clientIp = req => String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+const loginPage = (msg = "") => `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk - Laporan HC</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fb;font:15px Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a}form{background:#fff;padding:30px 28px;border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.12);width:min(360px,92vw)}img{height:54px;display:block;margin:0 auto 12px}h1{font-size:19px;text-align:center;margin:0 0 4px}p{margin:0 0 18px;text-align:center;color:#64748b;font-size:13px}input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;margin-bottom:12px}button{width:100%;padding:12px;border:0;border-radius:11px;background:#3b50e0;color:#fff;font:inherit;font-weight:600;cursor:pointer}.e{color:#be123c;font-size:13px;margin:0 0 10px;text-align:center}</style></head>
+<body><form method="post" action="/login"><img src="/logo.png" alt="" onerror="this.style.display='none'"><h1>Laporan Home Connected (HC)</h1><p>Masukkan kata sandi untuk melanjutkan.</p>${msg ? `<div class="e">${msg}</div>` : ""}<input type="password" name="password" placeholder="Kata sandi" autofocus required><button>Masuk</button></form></body></html>`;
+async function handleLogin(req, res) {
+  const ip = clientIp(req), now = Date.now();
+  const rec = (fails.get(ip) || []).filter(t => now - t < 600000);
+  if (req.method !== "POST") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(loginPage()); }
+  if (rec.length >= 8) { res.writeHead(429, { "Content-Type": "text/html; charset=utf-8" }); return res.end(loginPage("Terlalu banyak percobaan. Coba lagi beberapa menit lagi.")); }
+  const pw = new URLSearchParams(await readBody(req)).get("password") || "";
+  if (!safeEq(sha(pw), sha(process.env.DASH_PASSWORD))) {
+    rec.push(now); fails.set(ip, rec);
+    res.writeHead(401, { "Content-Type": "text/html; charset=utf-8" }); return res.end(loginPage("Kata sandi salah."));
+  }
+  fails.delete(ip);
+  const exp = String(now + 12 * 3600 * 1000), secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+  res.writeHead(302, { "Set-Cookie": `hc_session=${exp}.${sign(exp)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure}`, Location: "/" });
+  res.end();
+}
+// ---- Kontak direksi dari Google Sheet (disegarkan berkala; cadangan: data/contacts.json) ----
+async function refreshContacts() {
+  const id = process.env.CONTACTS_SHEET_ID;
+  if (!id || !google.ready()) return;
+  try {
+    const rows = await google.readRange(id, `'${process.env.CONTACTS_TAB || "INFORMASI PERUSAHAAN"}'!B2:H3000`); // B=mitra ... G=direksi, H=no HP
+    const out = {};
+    for (const r of rows) {
+      const n = (r[0] || "").trim(), dir = (r[5] || "").trim(), ph = (r[6] || "").trim();
+      if (!n || (!dir && !ph)) continue;
+      const k = normName(n);
+      if (!out[k] || (!out[k].phone && ph)) out[k] = { sheetName: n, director: dir, phone: ph };
+    }
+    if (Object.keys(out).length) { contacts = out; fs.writeFileSync(path.join(DATA, "contacts.json"), JSON.stringify(out)); console.log("kontak dari spreadsheet:", Object.keys(out).length); }
+  } catch (e) { console.error("gagal membaca kontak dari spreadsheet:", e.message); }
+}
 http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   try {
@@ -255,7 +306,15 @@ http.createServer(async (req, res) => {
     const hostName = String(req.headers.host || "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
     const lm = u.pathname.match(/^\/l\/([A-Za-z0-9_-]{20,})$/);
     if (lm) return serveLink(lm[1], res);
-    if (!["localhost", "127.0.0.1", "::1"].includes(hostName)) { res.writeHead(404); return res.end("Not found"); }
+    if (AUTH) {
+      if (u.pathname === "/login") return await handleLogin(req, res);
+      if (u.pathname === "/logout") { res.writeHead(302, { "Set-Cookie": "hc_session=; HttpOnly; Path=/; Max-Age=0", Location: "/login" }); return res.end(); }
+      const internal = safeEq(u.searchParams.get("k") || "", INTERNAL_KEY);
+      if (!(validSession(req) || internal || u.pathname === "/logo.png")) {
+        if (u.pathname.startsWith("/api/")) return json(res, 401, { error: "login diperlukan" });
+        res.writeHead(302, { Location: "/login" }); return res.end();
+      }
+    } else if (!["localhost", "127.0.0.1", "::1"].includes(hostName)) { res.writeHead(404); return res.end("Not found"); }
     if (u.pathname === "/api/stats") {
       const v = await getStats(u.searchParams.has("refresh"));
       res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify(withContact(v)));
@@ -276,4 +335,5 @@ http.createServer(async (req, res) => {
     if (!f.startsWith(path.join(here, "public")) || !fs.existsSync(f)) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
   } catch (e) { res.writeHead(500, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: e.message })); }
-}).listen(PORT, () => { console.log(`Dashboard: http://localhost:${PORT}`); getStats().then(() => console.log("data siap")).catch(e => console.error(e.message)); });
+}).listen(PORT, () => { console.log(`Dashboard: http://localhost:${PORT}`); refreshContacts(); setInterval(refreshContacts, 30 * 60 * 1000);
+  getStats().then(() => console.log("data siap")).catch(e => console.error(e.message)); });

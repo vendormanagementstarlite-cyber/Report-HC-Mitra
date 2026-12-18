@@ -43,3 +43,25 @@ Pemasangan:
 
 Catatan: akun layanan tidak punya kuota penyimpanan sendiri di "Drive Saya" milik pengguna. Jika unggahan gagal dengan
 pesan `storageQuotaExceeded`, pindahkan folder tujuan ke **Drive Bersama (Shared Drive)** dan tambahkan akun layanan sebagai anggota.
+
+## Pemasangan di server (disarankan: Docker)
+Dashboard harus berjalan di server yang selalu menyala (VPS, atau Railway/Render yang mendukung Docker).
+GitHub Pages **tidak bisa** dipakai: dashboard butuh server Node.js, Chrome (untuk PDF), dan menyimpan kunci API di sisi server.
+
+1. Bangun dan jalankan:
+   ```
+   docker build -t report-hc .
+   docker run -d --name report-hc --restart unless-stopped -p 3000:3000 -v hcdata:/data \
+     -e API_KEY=... -e DASH_PASSWORD=... \
+     -e GOOGLE_SA_FILE=/data/google-sa.json -e DRIVE_FOLDER_ID=... -e SHEET_ID=... \
+     -e CONTACTS_SHEET_ID=... report-hc
+   ```
+   Volume `/data` menyimpan arsip PDF, catatan follow up, dan snapshot harian; **wajib permanen** agar tidak hilang saat restart.
+   Salin `google-sa.json` ke volume itu (mis. `docker cp google-sa.json report-hc:/data/`).
+2. Pasang HTTPS di depannya (Caddy / Nginx / bawaan Railway-Render) agar kata sandi tidak terkirim polos.
+   Proxy harus meneruskan header `X-Forwarded-Proto` dan `X-Forwarded-For`.
+3. **`DASH_PASSWORD` wajib diisi** bila dapat diakses dari internet. Tanpa itu, dashboard hanya mau melayani `localhost`.
+
+Kontak direksi dibaca otomatis dari Google Sheet (`CONTACTS_SHEET_ID`, tab `INFORMASI PERUSAHAAN`, kolom B/G/H) tiap 30 menit.
+Bagikan sheet itu ke email akun layanan sebagai Viewer. Cadangan: `data/contacts.json`.
+Tautan laporan `/l/<kode>` tetap terbuka tanpa login (isinya hanya angka rekap), selain itu semua halaman dan API butuh login.
