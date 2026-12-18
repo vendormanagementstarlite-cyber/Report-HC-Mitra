@@ -310,10 +310,12 @@ loadFU();
 function greeting(){const h=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(new Date()),10);return h<11?"pagi":h<15?"siang":h<18?"sore":"malam"}
 function buildMsg(m,url){
   const top=(m.stations||[]).filter(z=>z.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
-  const L=[`Selamat ${greeting()} Bapak/Ibu${dirName(m)?" "+dirName(m):""},`,"",`Kami menyampaikan rekap pelanggan Mitra *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan:*",
-    `- Total pelanggan (HC): *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*`,`- Isolir: *${nf(isoAll(m))}*`,`- Sudah dismantle: *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`,`- WO open: *${nf(m.woOpen)}*`];
-  if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak:*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
-  if(url)L.push("","Laporan lengkap (posisi keseluruhan, pergerakan hari ini, tim & work order, dan detail per stasiun) dapat dibuka pada tautan berikut:",url);L.push("","Mohon bantuannya untuk menindaklanjuti pelanggan yang masih berstatus isolir.","","Terima kasih.");
+  const pc=(a,b)=>b?" ("+(a/b*100).toFixed(1).replace(".",",")+"%)":"";
+  const L=[`Selamat ${greeting()}, Bapak/Ibu${dirName(m)?" "+dirName(m):""}.`,"",`Semoga Bapak/Ibu dalam keadaan baik. Melalui pesan ini, kami menyampaikan rekap pelanggan *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan*",
+    `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(isoAll(m))}*${pc(isoAll(m),m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`,`- Work order terbuka: *${nf(m.woOpen)}*`];
+  if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
+  if(url)L.push("","Rincian lengkap per stasiun dapat dibuka melalui tautan berikut:",url);
+  L.push("","Mohon kesediaan Bapak/Ibu untuk menindaklanjuti pelanggan yang masih berstatus isolir. Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.","","Hormat kami,","Tim Vendor Management Starlite");
   return L.join("\n");
 }
 const fmtWA=t=>esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
