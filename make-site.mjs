@@ -56,7 +56,6 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   h = h.replace(/function getPdf\(m\)\{[^\n]*\n/, 'function getPdf(m){const l=(window.__D.links||{})[m.name];if(l&&l.url)window.open(l.url,"_blank","noopener");else window.open("report.html?mitra="+encodeURIComponent(m.name),"_blank")}\n');
   if (!h.includes("function getPdf(m){const l=")) throw new Error("make-site: getPdf tidak terganti");
   h = must(h, 'window.open("/report.html?mitra="+encodeURIComponent(name),"_blank","noopener")', 'window.open("report.html?mitra="+encodeURIComponent(name),"_blank")');
-  h = must(h, '"PDF dibuat, tetapi: "', '"Perhatian: "');
   const shim = `<script>${DEC}
 (function(){
   let D=null;try{D=JSON.parse(sessionStorage.getItem("hc_data")||"null")}catch(e){}
@@ -132,12 +131,15 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
           url=r.link;D.links=D.links||{};D.links[name]={id:r.latestId,url:r.link,at:new Date().toISOString()};
           try{sessionStorage.setItem("hc_data",JSON.stringify(D))}catch(e){}
         }catch(e){warnings.push("PDF gagal dibuat ("+e.message+"), pesan dikirim tanpa tautan baru")}
-        try{
-          const wib=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta",dateStyle:"short",timeStyle:"short"}).format(new Date()).split(" ");
-          const c=D.cfg||{};
-          await script({action:"append",sheetId:c.sheetId,tab:c.logTab||"Sheet1",values:[wib[0],wib[1],name.trim(),(m.contact&&m.contact.director)||"",String(b.wa||"").replace(/[^0-9+]/g,""),m.total,m.isolir,url,Date.now()]});
-        }catch(e){warnings.push("Spreadsheet: "+e.message)}
         return J({url,public:true,warnings});
+      }
+      if(p==="/api/wa-sent"&&method==="POST"){ // dicatat hanya setelah pengguna mengonfirmasi pesan terkirim
+        const b=JSON.parse((o&&o.body)||"{}"),m=D.stats.mitras.find(x=>x.name===b.mitra);
+        if(!m)return J({error:"mitra tidak dikenal"},404);
+        const wib=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta",dateStyle:"short",timeStyle:"short"}).format(new Date()).split(" ");
+        const c=D.cfg||{};
+        await script({action:"append",sheetId:c.sheetId,tab:c.logTab||"Sheet1",values:[wib[0],wib[1],m.name.trim(),(m.contact&&m.contact.director)||"",String(b.wa||"").replace(/[^0-9+]/g,""),m.total,m.isolir,b.url||"",Date.now()]});
+        return J({ok:true});
       }
       return J({error:"tidak tersedia pada versi GitHub"},404);
     }catch(e){return J({error:e.message},500)}

@@ -140,6 +140,11 @@ tbody tr{transition:background .2s,box-shadow .2s}tbody tr:hover{background:#f1f
 th{transition:color .2s,background .2s}th:hover{background:#eef4ff}
 .mmask{animation:fade .25s both;backdrop-filter:blur(5px)}.modal{animation:pop .35s var(--ease) both;border-radius:24px}
 #toast{border-radius:14px}
+#wac{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 28px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 18px 50px rgba(2,8,23,.45);padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#wac[hidden]{display:none}
+#wac .t{flex:1 1 260px;font-size:14px;line-height:1.5}#wac .t b{display:block;font-size:15px;margin-bottom:2px;color:#0b1e45}#wac .t span{color:#475569}
+#wac button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
+#wac .ok{background:#16a34a;color:#fff}#wac .no{background:#e2e8f0;color:#334155}#wac button:disabled{opacity:.6;cursor:wait}
 ::selection{background:#cfe2ff}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#c5d3ec;border-radius:8px;border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-thumb:hover{background:#a9bde3;background-clip:content-box;border:2px solid transparent}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -349,11 +354,28 @@ async function sendWA(m,msgFn,numRaw){
     const j=await r.json();if(!r.ok)throw new Error(j.error||"gagal");
     const msg=typeof msgFn==="function"?msgFn(j.url):msgFn;
     try{if(numRaw)localStorage.setItem(numKey(m.name),numRaw)}catch(e){}
-    setFU(m.name,true);
     const url="https://wa.me/"+waNum(numRaw)+"?text="+encodeURIComponent(msg);
     if(w){w.opener=null;w.location.href=url}else window.location.href=url;
-    toast(j.warnings&&j.warnings.length?"PDF dibuat, tetapi: "+j.warnings.join(" · "):j.public?"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.":"PDF terbaru dibuat. Perhatian: alamat publik belum diatur, tautan hanya bisa dibuka dari komputer ini.");
+    toast(j.warnings&&j.warnings.length?"Perhatian: "+j.warnings.join(" · "):"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.");
+    askSent(m,numRaw,j.url);
   }catch(e){if(w)w.close();toast("Gagal membuat laporan: "+e.message)}
+}
+// Status follow-up baru dicatat setelah pengguna memastikan pesan benar-benar terkirim di WhatsApp
+let wac=null;
+function askSent(m,numRaw,url){
+  if(!wac){wac=document.createElement("div");wac.id="wac";document.body.appendChild(wac)}
+  wac.hidden=false;
+  wac.innerHTML='<div class="t"><b>Apakah pesan sudah terkirim?</b><span>Tekan Kirim di WhatsApp untuk <i></i>, lalu konfirmasi di sini. Status follow-up baru dicatat setelah Anda memilih Sudah terkirim.</span></div><button class="no">Belum / Batal</button><button class="ok">Sudah terkirim</button>';
+  wac.querySelector("i").textContent=m.name.trim();
+  wac.querySelector(".no").onclick=()=>{wac.hidden=true;toast("Status follow-up belum dicatat untuk "+m.name.trim()+".")};
+  wac.querySelector(".ok").onclick=async e=>{
+    const b=e.currentTarget;b.disabled=true;b.textContent="Mencatat…";
+    try{
+      const r=await fetch("/api/wa-sent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:m.name,wa:numRaw,url})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||"gagal");
+    }catch(err){toast("Dicatat di perangkat ini saja (spreadsheet gagal: "+err.message+")")}
+    await setFU(m.name,true);wac.hidden=true;toast("Tercatat: "+m.name.trim()+" sudah di-follow up.");
+  };
 }
 mmClose.onclick=closeModal;
 mmPdf.onclick=()=>getPdf(curM);
