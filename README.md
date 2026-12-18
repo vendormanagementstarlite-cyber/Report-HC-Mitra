@@ -1,6 +1,6 @@
 # Report HC Mitra
 
-Dashboard laporan Home Connected (HC) per mitra: rekap pelanggan, status isolir, pesan WhatsApp ke direksi,
+Dashboard laporan Home Connect (HC) per mitra: rekap pelanggan, status isolir, pesan WhatsApp ke direksi,
 dan laporan PDF per mitra dengan tautan tetap yang selalu menunjuk ke PDF terbaru.
 
 ## Menjalankan

@@ -36,9 +36,13 @@ function publish(p) {
   if (p.archive !== false) archiveId = folder.createFile(Utilities.newBlob(bytes, "application/pdf", p.fileName)).getId();
   // 2) "TERBARU": isi diganti, ID/tautan tetap sama
   var id = p.latestId, fresh = false;
-  if (!id) { // tanpa ID: pakai berkas TERBARU yang sudah ada di folder (jika ada), supaya tautan tetap sama
-    var it = folder.getFilesByName("TERBARU - " + String(p.name).trim() + ".pdf");
-    if (it.hasNext()) id = it.next().getId();
+  var nm = String(p.name).trim();
+  if (!id) { // tanpa ID: pakai berkas milik mitra ini yang sudah ada di folder (jika ada), supaya tautan tetap sama
+    var it = folder.searchFiles("title contains '" + nm.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'");
+    while (it.hasNext()) {
+      var cf = it.next(), cn = cf.getName();
+      if (cn === "TERBARU - " + nm + ".pdf" || cn.indexOf(nm + " (") === 0) { id = cf.getId(); break; }
+    }
   }
   if (id) {
     try {
@@ -51,10 +55,13 @@ function publish(p) {
     } catch (e) { if (String(e.message).indexOf("update gagal") === 0) throw e; id = null; }
   }
   if (!id) {
-    var f = folder.createFile(Utilities.newBlob(bytes, "application/pdf", "TERBARU - " + String(p.name).trim() + ".pdf"));
+    var f = folder.createFile(Utilities.newBlob(bytes, "application/pdf", p.fileName || ("TERBARU - " + nm + ".pdf")));
     id = f.getId(); fresh = true;
   }
   var warn = "";
+  if (!fresh && p.fileName) { // beri nama sesuai waktu pembuatan: NAMA MITRA (TGL-BLN-THN JAM.MENIT).pdf
+    try { DriveApp.getFileById(id).setName(p.fileName); } catch (e) { warn = "PDF diperbarui, tetapi nama berkas tidak bisa diubah: " + e.message; }
+  }
   if (fresh) {
     try { DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
     catch (e) { warn = "Berkas dibuat tapi tidak bisa dibuka publik: " + e.message; }

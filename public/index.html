@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laporan Home Connected (HC)</title>
+<title>Laporan Home Connect (HC)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--bd:#e7eaf3;--tx:#0f172a;--tx2:#334155;--mut:#64748b;--pri:#2f4bd8;--pri-soft:#e8ecff;--good:#15803d;--good-bg:#dcfce7;--bad:#b91c1c;--bad-bg:#fee2e2;--neu-bg:#eef1f6;--sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05)}
@@ -171,20 +171,32 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 footer,.mnote-out{color:rgba(255,255,255,.7)}
 ::-webkit-scrollbar-track{background:transparent}
 @media print{body{background:#fff!important}body:before{display:none}.sec-h h2,.sec-h p,.sec-h p b{color:#0f172a;text-shadow:none}.top h1{color:#0f172a}.top p{color:#334155}.stamp{color:#334155}}
+/* header rapi: logo bulat putih + judul sejajar tengah */
+.top{align-items:center;gap:20px}
+.tl2{display:flex;align-items:center;gap:18px;min-width:0}
+.lg{flex:none;width:68px;height:68px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 4px rgba(255,255,255,.14)}
+.lg img{display:block;width:46px;height:46px;object-fit:contain;background:none;padding:0;border-radius:0;box-shadow:none;filter:none}
+.ttl{min-width:0}
+.ttl small{display:block;margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#8fc4ff}
+.ttl h1{margin:0;line-height:1.15}
+.ttl p{margin:5px 0 0;max-width:620px;line-height:1.45}
+.actions{align-items:center}
+#mstat .kpi,#mstat .kpi.sel{max-width:none;min-width:0}
+@media(max-width:760px){.lg{width:54px;height:54px}.lg img{width:36px;height:36px}.ttl small{font-size:10px}.top{gap:12px}}
 </style></head><body>
 <div class="shell">
 <main>
   <div class="top">
-    <div class="tl2"><div class="brand"><img id="logoimg" alt="Logo perusahaan" hidden><div id="logofb" class="fb"><div class="logo" id="logo"></div><div><b>HC Report</b><span>Executive Dashboard</span></div></div></div><div><h1>Laporan Home Connected (HC)</h1><p id="sub">Rekap basis pelanggan dan status isolir per mitra.</p></div></div>
+    <div class="tl2"><div class="lg"><img src="/logo.png" alt="Starlite"></div><div class="ttl"><small>Executive Dashboard</small><h1>Laporan Home Connect (HC)</h1><p id="sub">Rekapitulasi pelanggan dan status isolir seluruh mitra.</p></div></div>
     <div class="actions"><span class="stamp"><i class="live"></i><span id="stamp">Memuat data…</span></span><button class="btn pri" id="rf"></button><a class="btn" id="lo" href="/logout" hidden>Keluar</a></div>
   </div>
   <div id="err" class="err"></div>
-  <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Rekap pelanggan per mitra. Gunakan <b>Lihat pesan</b> untuk pratinjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirim ke mitra, dan <b>Preview PDF</b> untuk melihat laporan lengkap mitra tersebut.</p></div>
+  <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Pantau kondisi pelanggan setiap mitra. Gunakan <b>Lihat pesan</b> untuk meninjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirimkan laporan kepada direksi mitra, dan <b>Preview PDF</b> untuk membuka laporan lengkapnya.</p></div>
     <div class="picbar" id="picbar"></div>
     <div class="grid g4" id="mstat"></div>
     <div class="tools" style="margin-top:16px"><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…"></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button></div></div>
     <div id="mlist" class="mlist"></div></section>
-  <footer><span>Sumber: database ETL · zona waktu WIB</span><span id="ver"></span></footer>
+  <footer><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span id="ver"></span></footer>
 </main></div>
 <div class="mmask" id="mm" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mmName">
   <div class="mh"><div><span class="mlab">Preview pesan WhatsApp</span><h3 id="mmName"></h3><p id="mmSub"></p></div><button class="btn" id="mmClose">Tutup ✕</button></div>
@@ -193,7 +205,7 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
   <div class="wa"><div class="wah"><div class="av" id="mmAv"></div><div><b id="mmTo"></b><span id="mmToN"></span></div></div>
     <div class="wab"><div id="mmBubble" class="bub"></div><textarea id="mmText" hidden></textarea></div></div>
   <p class="mnote warn" id="mmWarn" hidden><b>Alamat publik belum diatur.</b> Tautan di pesan baru bisa dibuka dari komputer ini saja, belum dari HP direksi. Atur <code>PUBLIC_URL</code> di file pengaturan dashboard.</p>
-  <p class="mnote">Pesan dapat diubah sebelum dikirim. <b>Kirim WA</b> membuat PDF laporan terbaru (PDF sebelumnya tetap tersimpan), lalu membuka WhatsApp dengan pesan berisi tautan laporan. Tautan ini tetap sama untuk mitra ini dan selalu membuka PDF yang terbaru. Nomor direksi diambil dari data kontak mitra; jika Anda mengubahnya, nomor baru disimpan di browser ini.</p>
+  <p class="mnote">Pesan dapat diubah sebelum dikirim. Tombol <b>Kirim WA</b> membuat PDF laporan terbaru, lalu membuka WhatsApp dengan pesan yang memuat tautan laporan. Tautan ini tetap sama untuk setiap mitra dan selalu membuka PDF terbaru. Nomor tujuan diambil dari data kontak direksi; jika diubah, nomor baru disimpan di browser ini.</p>
   <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
 </div></div>
 <script>
@@ -206,8 +218,6 @@ clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12
 refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
 dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
-logo.innerHTML=ic("trend");
-(function(){const c=["logo.png","logo.svg","logo.webp","logo.jpg","logo.jpeg"];let i=0;logoimg.onload=()=>{logoimg.hidden=false;logofb.style.display="none"};logoimg.onerror=()=>{if(++i<c.length)logoimg.src="/"+c[i]};logoimg.src="/"+c[0]})();
 rf.innerHTML=ic("refresh")+"Segarkan data";csvm.innerHTML=ic("dl")+"Ekspor rekap (CSV)";
 document.querySelectorAll("[data-ic]").forEach(a=>a.insertAdjacentHTML("afterbegin",ic(a.dataset.ic)));
 
@@ -232,7 +242,7 @@ function render(){
   const o=S.overall,p=S.prev,t=S.today_events,tot=o.total||1;
   const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
   stamp.textContent=`Data per ${fd(S.today)} · diperbarui ${wib} WIB`;
-  sub.textContent=`Rekap basis pelanggan dan status isolir per mitra di ${nf(S.stations.filter(x=>x.name!==UNMAPPED).length)} stasiun.`;
+  sub.textContent=`Rekapitulasi pelanggan dan status isolir seluruh mitra pada ${nf(S.stations.filter(x=>x.name!==UNMAPPED).length)} stasiun.`;
   ver.textContent=`${nf(S.rowCount)} catatan pelanggan diproses`;
 
   renderMitra();

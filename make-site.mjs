@@ -51,6 +51,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
 {
   let h = rd("public/index.html");
   h = must(h, "url(/bg-home.webp)", "url(bg-home.webp)");
+  h = must(h, '<img src="/logo.png" alt="Starlite">', '<img src="logo.png" alt="Starlite">');
   h = must(h, '<a class="btn" id="lo" href="/logout" hidden>Keluar</a>', '<a class="btn" id="lo" href="index.html" onclick="sessionStorage.clear()" hidden>Keluar</a>');
   h = h.replace(/function getPdf\(m\)\{[^\n]*\n/, 'function getPdf(m){const l=(window.__D.links||{})[m.name];if(l&&l.url)window.open(l.url,"_blank","noopener");else window.open("report.html?mitra="+encodeURIComponent(m.name),"_blank")}\n');
   if (!h.includes("function getPdf(m){const l=")) throw new Error("make-site: getPdf tidak terganti");
@@ -102,7 +103,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       return String(uri).split(",")[1];
     }finally{f.remove()}
   }
-  const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  // nama berkas: NAMA MITRA (TGL-BLN-THN JAM.MENIT), waktu WIB
+  const pdfName=n=>{const t=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});return String(n).trim().replace(/[\\\\/:*?"<>|]+/g," ")+" ("+t.day+"-"+t.month+"-"+t.year+" "+t.hour+"."+t.minute+").pdf"};
   window.fetch=async function(u,o){
     const url=typeof u==="string"?u:(u&&u.url)||"";
     if(!url.startsWith("/api/"))return real(u,o);
@@ -126,7 +128,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
         try{ // buat PDF terbaru lalu unggah ke Drive (berkas TERBARU ditimpa, tautan tetap)
           const c=D.cfg||{};
           const pdf=await makePdf(name);
-          const r=await script({action:"publish",name:name.trim(),fileName:"laporan-hc-"+slug(name)+"-"+D.stats.today+".pdf",pdf,latestId:(lk&&lk.id)||"",folderId:c.folderId||"",archive:false});
+          const r=await script({action:"publish",name:name.trim(),fileName:pdfName(name),pdf,latestId:(lk&&lk.id)||"",folderId:c.folderId||"",archive:false});
           url=r.link;D.links=D.links||{};D.links[name]={id:r.latestId,url:r.link,at:new Date().toISOString()};
           try{sessionStorage.setItem("hc_data",JSON.stringify(D))}catch(e){}
         }catch(e){warnings.push("PDF gagal dibuat ("+e.message+"), pesan dikirim tanpa tautan baru")}

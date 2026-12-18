@@ -9,7 +9,7 @@ body{margin:0;background:#eef1f7;font:12px/1.45 Inter,"Segoe UI",system-ui,sans-
 @media print{body{background:#fff}.page{margin:0;padding:0;max-width:none;box-shadow:none;border-radius:0}.bar{display:none}}
 .bar{max-width:794px;margin:14px auto 0;display:flex;justify-content:flex-end}.bar button{font:inherit;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
 .hd{display:flex;gap:14px;align-items:center;border-bottom:2px solid #3b50e0;padding-bottom:12px;margin-bottom:6px}
-.hd img{width:46px;height:46px;object-fit:contain}.hd .t{flex:1}.hd small{color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:700}
+.hd img{width:50px;height:50px;object-fit:contain;flex:none}.hd .t{flex:1;min-width:0}.hd .r{line-height:1.55;white-space:nowrap}.ft span:last-child{text-align:right}.hd small{color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:700}
 .hd h1{margin:1px 0 0;font-size:19px;letter-spacing:-.01em}.hd .r{text-align:right;color:#475569;font-size:11px}.hd .r b{color:#0f172a}
 h2{font-size:13px;margin:18px 0 2px;color:#1e293b;letter-spacing:-.005em}h2+p{margin:0 0 8px;color:#64748b;font-size:10.5px}
 .g{display:grid;gap:9px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
@@ -50,12 +50,13 @@ function dl(cur,prev,upGood){
   const wo=m.wo||{};
   const rows=(m.stations||[]).slice().sort((a,b)=>b.total-a.total);
   const T=rows.reduce((a,r)=>{["total","aktif","isolir","dismantled","isoT","woOpen"].forEach(k=>a[k]=(a[k]||0)+(r[k]||0));return a},{});
-  document.title="Laporan HC - "+name;
+  const np=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});
+  document.title=`${name.trim()} (${np.day}-${np.month}-${np.year} ${np.hour}.${np.minute})`; // nama berkas saat disimpan sebagai PDF
   p.innerHTML=`
-  <div class="hd"><img src="/logo.png" alt="" onerror="this.style.display='none'"><div class="t"><small>Laporan Home Connected (HC)</small><h1>${esc(name.trim())}</h1></div>
-    <div class="r"><b>Per ${fd(S.today)}</b><br>Diperbarui ${wib} WIB${dir?`<br>Kepada: Direksi ${esc(dir)}`:""}</div></div>
+  <div class="hd"><img src="/logo.png" alt="" onerror="this.style.display='none'"><div class="t"><small>Laporan Home Connect (HC)</small><h1>${esc(name.trim())}</h1></div>
+    <div class="r"><b>Per ${fd(S.today)}</b><br>Diperbarui ${wib} WIB${dir?`<br>Kepada Yth. Direksi ${esc(dir)}`:""}</div></div>
 
-  <h2>Keseluruhan</h2><p>Posisi saat ini dan perbandingannya dengan kemarin.</p>
+  <h2>Posisi Keseluruhan</h2><p>Kondisi pelanggan saat ini dan perubahannya dibandingkan kemarin.</p>
   <div class="g g4">
    ${card("Total HC",m.total,dl(m.total,pv&&pv[0],true),"#3b50e0")}
    ${card("HC Aktif",m.aktif,dl(m.aktif,pv&&pv[1],true),"#16a34a")}
@@ -63,7 +64,7 @@ function dl(cur,prev,upGood){
    ${card("Dismantled",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+"<br>Perangkat sudah diambil","#8b5cf6")}
   </div>
 
-  <h2>Per Hari Ini</h2><p>Pergerakan pelanggan pada ${fd(S.today)}.</p>
+  <h2>Pergerakan Hari Ini</h2><p>Perkembangan pelanggan pada ${fd(S.today)}.</p>
   <div class="g g4">
    ${card("Total HC Baru",m.newT,"Aktivasi hari ini","#3b50e0")}
    ${card("HC Aktif Baru",m.newAktifT,"Aktivasi hari ini yang berstatus aktif","#16a34a")}
@@ -71,18 +72,18 @@ function dl(cur,prev,upGood){
    ${card("Dismantled Hari Ini",dd,dd==null?"Tersedia mulai besok":"Selisih terhadap kemarin","#8b5cf6")}
   </div>
 
-  <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); WO Open per posisi hari ini.</p>
+  <h2>Tim &amp; Work Order</h2><p>Jumlah Sales dan IKR aktif per kemarin (${fd(S.yesterday)}), serta WO Open pada posisi hari ini.</p>
   <div class="g g3">
-   ${card("Sales Aktif",m.salesY,"Kemarin · hari ini "+nf(m.salesT),"#3b50e0")}
-   ${card("IKR Aktif",m.ikrY,"Kemarin · hari ini "+nf(m.ikrT),"#16a34a")}
-   ${card("WO Open",m.woOpen,`Menunggu pembayaran pertama ${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}<br>Menunggu penugasan ${nf(wo["MENUNGGU PENUGASAN"]||0)}<br>Menunggu kunjungan ${nf(wo["MENUNGGU KUNJUNGAN"]||0)}<br>Masuk hari ini ${nf(m.woT)} · kemarin ${nf(m.woY)}`,"#0891b2")}
+   ${card("Sales Aktif",m.salesY,"Posisi kemarin · hari ini: "+nf(m.salesT),"#3b50e0")}
+   ${card("IKR Aktif",m.ikrY,"Posisi kemarin · hari ini: "+nf(m.ikrT),"#16a34a")}
+   ${card("WO Open",m.woOpen,`Menunggu pembayaran pertama ${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}<br>Menunggu penugasan ${nf(wo["MENUNGGU PENUGASAN"]||0)}<br>Menunggu kunjungan ${nf(wo["MENUNGGU KUNJUNGAN"]||0)}<br>WO masuk hari ini ${nf(m.woT)} · kemarin ${nf(m.woY)}`,"#0891b2")}
   </div>
 
-  <h2>Detail per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan berdasarkan total HC.</p>
+  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari total HC terbesar.</p>
   <table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir</th><th>Dismantle</th><th>Isolir hari ini</th><th>WO Open</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(r.name==="(tanpa stasiun)"?"Belum terpetakan ke stasiun":r.name)}</td><td>${nf(r.total)}</td><td>${nf(r.aktif)}</td><td>${nf(r.isolir)}</td><td>${nf(r.dismantled)}</td><td>${nf(r.isoT)}</td><td>${nf(r.woOpen)}</td></tr>`).join("")}
   </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
-  <div class="ft"><span>Sumber: database ETL · zona waktu WIB</span><span>HC Isolir = ISOLIR + PERANGKAT SIAP DIAMBIL</span></div>`;
+  <div class="ft"><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span>Catatan: HC Isolir mencakup status Isolir dan Perangkat Siap Diambil</span></div>`;
   document.body.dataset.ready="1";
 })().catch(e=>{p.innerHTML='<div class="msg">Gagal memuat: '+esc(e.message)+'</div>'});
 </script></body></html>
