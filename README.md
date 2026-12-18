@@ -65,3 +65,8 @@ GitHub Pages **tidak bisa** dipakai: dashboard butuh server Node.js, Chrome (unt
 Kontak direksi dibaca otomatis dari Google Sheet (`CONTACTS_SHEET_ID`, tab `INFORMASI PERUSAHAAN`, kolom B/G/H) tiap 30 menit.
 Bagikan sheet itu ke email akun layanan sebagai Viewer. Cadangan: `data/contacts.json`.
 Tautan laporan `/l/<kode>` tetap terbuka tanpa login (isinya hanya angka rekap), selain itu semua halaman dan API butuh login.
+
+## Google lewat Apps Script (tanpa Google Cloud)
+1. Buka script.google.com → Project baru → tempel isi `apps-script/Code.gs`, ganti `RAHASIA`.
+2. Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone** → salin URL `/exec`.
+3. Di server isi `APPS_SCRIPT_URL` (URL itu), `APPS_SCRIPT_TOKEN` (sama dengan `RAHASIA`), `DRIVE_FOLDER_ID`, `SHEET_ID`, `CONTACTS_SHEET_ID`.

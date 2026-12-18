@@ -232,7 +232,7 @@ async function mitraLink(req, u, res) {
       try {
         const r = await google.publishPdf({ name, fileName: path.basename(file), pdf: fs.readFileSync(file), latestId: driveIds[name] });
         driveIds[name] = r.latestId; fs.writeFileSync(DRIVE_FILE, JSON.stringify(driveIds));
-        url = r.link; isPublic = true;
+        url = r.link; isPublic = true; if (r.warn) warnings.push("Drive: " + r.warn);
       } catch (e) { warnings.push("Drive: " + e.message); }
       try {
         const wib = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" }).format(new Date()).split(" ");

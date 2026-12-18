@@ -1,0 +1,75 @@
+/**
+ * HC Report - penghubung Google (Apps Script).
+ * Dipakai dashboard untuk: menyimpan PDF ke Drive, mencatat riwayat ke Sheet, dan membaca kontak direksi.
+ * Berjalan atas nama akun Google pemilik skrip. Tidak butuh Google Cloud / kunci JSON.
+ *
+ * LANGKAH: ganti RAHASIA di bawah, lalu Deploy > New deployment > Web app
+ *          (Execute as: Me, Who has access: Anyone). Salin URL /exec ke Railway (APPS_SCRIPT_URL).
+ */
+var RAHASIA = "GANTI-DENGAN-KATA-RAHASIA-PANJANG";
+
+function doPost(e) {
+  try {
+    var p = JSON.parse(e.postData.contents);
+    if (!p || p.token !== RAHASIA || RAHASIA.indexOf("GANTI-") === 0) return out({ ok: false, error: "tidak diizinkan" });
+    if (p.action === "ping") return out({ ok: true, user: Session.getActiveUser().getEmail() || "ok" });
+    if (p.action === "publish") return out(publish(p));
+    if (p.action === "append") return out(append(p));
+    if (p.action === "read") return out(read(p));
+    return out({ ok: false, error: "aksi tidak dikenal" });
+  } catch (err) {
+    return out({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function doGet() { return out({ ok: true, info: "HC Report connector aktif" }); }
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function publish(p) {
+  var folder = p.folderId ? DriveApp.getFolderById(p.folderId) : DriveApp.getRootFolder();
+  var bytes = Utilities.base64Decode(p.pdf);
+  // 1) arsip: berkas baru setiap kirim, tidak pernah dihapus
+  var archive = folder.createFile(Utilities.newBlob(bytes, "application/pdf", p.fileName));
+  // 2) "TERBARU": isi diganti, ID/tautan tetap sama
+  var id = p.latestId, fresh = false;
+  if (id) {
+    try {
+      var r = UrlFetchApp.fetch("https://www.googleapis.com/upload/drive/v3/files/" + id + "?uploadType=media&supportsAllDrives=true", {
+        method: "patch", contentType: "application/pdf", payload: bytes,
+        headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true
+      });
+      var code = r.getResponseCode();
+      if (code === 404 || code === 403) id = null; else if (code >= 300) throw new Error("update gagal " + code + ": " + r.getContentText().slice(0, 150));
+    } catch (e) { if (String(e.message).indexOf("update gagal") === 0) throw e; id = null; }
+  }
+  if (!id) {
+    var f = folder.createFile(Utilities.newBlob(bytes, "application/pdf", "TERBARU - " + String(p.name).trim() + ".pdf"));
+    id = f.getId(); fresh = true;
+  }
+  var warn = "";
+  if (fresh) {
+    try { DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+    catch (e) { warn = "Berkas dibuat tapi tidak bisa dibuka publik: " + e.message; }
+  }
+  return { ok: true, latestId: id, archiveId: archive.getId(), link: "https://drive.google.com/file/d/" + id + "/view?usp=sharing", warn: warn };
+}
+
+function append(p) {
+  var ss = SpreadsheetApp.openById(p.sheetId);
+  var sh = ss.getSheetByName(p.tab || "Sheet1") || ss.getSheets()[0];
+  sh.appendRow(p.values);
+  return { ok: true };
+}
+
+function read(p) {
+  var ss = SpreadsheetApp.openById(p.sheetId);
+  var sh = ss.getSheetByName(p.tab);
+  if (!sh) return { ok: false, error: "tab tidak ditemukan: " + p.tab };
+  var last = sh.getLastRow();
+  if (last < 2) return { ok: true, values: [] };
+  // kolom B..H, baris 2..akhir
+  return { ok: true, values: sh.getRange(2, 2, last - 1, 7).getDisplayValues() };
+}

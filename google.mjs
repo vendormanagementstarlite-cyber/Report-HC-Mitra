@@ -27,7 +27,15 @@ function loadSA() {
   try { sa = JSON.parse(fs.readFileSync(p, "utf8")); saPath = p; } catch { sa = null; }
   return sa && sa.client_email && sa.private_key ? sa : null;
 }
-export const ready = () => !!loadSA();
+// Mode Apps Script (lebih mudah: tanpa Google Cloud). Aktif bila APPS_SCRIPT_URL + APPS_SCRIPT_TOKEN diisi.
+const viaScript = () => !!(env().APPS_SCRIPT_URL && env().APPS_SCRIPT_TOKEN);
+async function script(payload) {
+  const r = await fetch(env().APPS_SCRIPT_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: env().APPS_SCRIPT_TOKEN, ...payload }), signal: AbortSignal.timeout(120000) });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { throw new Error("Apps Script membalas bukan JSON (cek URL /exec & akses 'Anyone'): " + t.slice(0, 80).replace(/\s+/g, " ")); }
+  if (!j.ok) throw new Error("Apps Script: " + (j.error || "gagal"));
+  return j;
+}
+export const ready = () => viaScript() || !!loadSA();
 export const saEmail = () => (loadSA() || {}).client_email || null;
 
 const TOKEN_URL = () => env().GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token";
@@ -79,6 +87,10 @@ async function createFile(name, pdf, folder) {
  */
 export async function publishPdf({ name, fileName, pdf, latestId }) {
   const folder = env().DRIVE_FOLDER_ID || null;
+  if (viaScript()) {
+    const j = await script({ action: "publish", name, fileName, pdf: pdf.toString("base64"), latestId: latestId || "", folderId: folder || "" });
+    return { latestId: j.latestId, archiveId: j.archiveId, link: j.link, warn: j.warn || "" };
+  }
   const archive = await createFile(fileName, pdf, folder);
   let id = latestId, fresh = false;
   if (id) {
@@ -98,10 +110,12 @@ export const driveLink = id => `https://drive.google.com/file/d/${id}/view?usp=s
 export async function appendRow(values) {
   const id = env().SHEET_ID; if (!id) throw new Error("SHEET_ID belum diatur");
   const tab = env().SHEET_TAB || "Sheet1";
+  if (viaScript()) return script({ action: "append", sheetId: id, tab, values });
   return g(`${SHEETS()}/v4/spreadsheets/${id}/values/${encodeURIComponent(tab + "!A:H")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ values: [values] }) });
 }
 
 export async function readRange(sheetId, range) {
+  if (viaScript()) { const m = /^'?([^'!]+)'?!/.exec(range); return (await script({ action: "read", sheetId, tab: m ? m[1] : "" })).values || []; }
   const j = await g(`${SHEETS()}/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}`);
   return j.values || [];
 }
