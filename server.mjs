@@ -269,9 +269,8 @@ const cookieOf = (req, n) => { const m = (req.headers.cookie || "").split(/;\s*/
 function validSession(req) { const [exp, sig] = cookieOf(req, "hc_session").split("."); return !!exp && !!sig && Number(exp) > Date.now() && safeEq(sig, sign(exp)); }
 const fails = new Map();
 const clientIp = req => String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
-const loginPage = (msg = "") => `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk - Laporan HC</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fb;font:15px Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a}form{background:#fff;padding:30px 28px;border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.12);width:min(360px,92vw)}img{height:54px;display:block;margin:0 auto 12px}h1{font-size:19px;text-align:center;margin:0 0 4px}p{margin:0 0 18px;text-align:center;color:#64748b;font-size:13px}input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;margin-bottom:12px}button{width:100%;padding:12px;border:0;border-radius:11px;background:#3b50e0;color:#fff;font:inherit;font-weight:600;cursor:pointer}.e{color:#be123c;font-size:13px;margin:0 0 10px;text-align:center}</style></head>
-<body><form method="post" action="/login"><img src="/logo.png" alt="" onerror="this.style.display='none'"><h1>Laporan Home Connected (HC)</h1><p>Masukkan kata sandi untuk melanjutkan.</p>${msg ? `<div class="e">${msg}</div>` : ""}<input type="password" name="password" placeholder="Kata sandi" autofocus required><button>Masuk</button></form></body></html>`;
+let loginTpl = ""; try { loginTpl = fs.readFileSync(path.join(here, "login.html"), "utf8"); } catch {}
+const loginPage = (msg = "") => (loginTpl || "<form method=post action=/login><input type=password name=password autofocus><button>Masuk</button></form>").replace("{{MSG}}", msg ? `<div class="e">${msg}</div>` : "");
 async function handleLogin(req, res) {
   const ip = clientIp(req), now = Date.now();
   const rec = (fails.get(ip) || []).filter(t => now - t < 600000);
