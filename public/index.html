@@ -244,7 +244,7 @@ clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12
 refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
 dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
-rf.innerHTML=ic("refresh")+"Segarkan data";csvm.innerHTML=ic("dl")+"Ekspor rekap (CSV)";
+rf.innerHTML=ic("refresh")+"Segarkan data";csvm.innerHTML=ic("dl")+"Ekspor rekap (Excel)";
 document.querySelectorAll("[data-ic]").forEach(a=>a.insertAdjacentHTML("afterbegin",ic(a.dataset.ic)));
 
 const nf=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("id-ID");
@@ -419,12 +419,69 @@ mlist_.addEventListener("click",e=>{
 });
 
 // ---- ekspor rekap ----
+// ---- pembuat berkas Excel (.xlsx) tanpa pustaka: ZIP tanpa kompresi + XML ----
+const XL={
+  crc:(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})(),
+  crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=XL.crc[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0},
+  zip(files){
+    const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+    files.forEach(f=>{
+      const nm=enc.encode(f.name),d=enc.encode(f.data),crc=XL.crc32(d);
+      const lh=new DataView(new ArrayBuffer(30));
+      lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);
+      lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+      parts.push(new Uint8Array(lh.buffer),nm,d);
+      const ch=new DataView(new ArrayBuffer(46));
+      ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);
+      ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+      cen.push(new Uint8Array(ch.buffer),nm);
+      off+=30+nm.length+d.length;
+    });
+    const cl=cen.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cl,true);end.setUint32(16,off,true);
+    return new Blob([...parts,...cen,new Uint8Array(end.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  },
+  esc:s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,""),
+  col:n=>{let s="";for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s},
+  // rows: [{c:[nilai...], s:"h"|"m"|"n"}], widths: lebar kolom
+  make(rows,widths,sheetName){
+    const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    // gaya: 0 biasa, 1 judul kolom, 2 angka, 3 baris mitra (teks), 4 baris mitra (angka)
+    const sty={h:[1,1],m:[3,4],n:[0,2]};
+    const sheet=H+'<worksheet xmlns="'+NS+'"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'
+      +widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+'</cols><sheetData>'
+      +rows.map((r,ri)=>'<row r="'+(ri+1)+'"'+(r.s==="h"?' ht="24" customHeight="1"':'')+'>'+r.c.map((v,ci)=>{
+        const ref=XL.col(ci)+(ri+1),isN=typeof v==="number"&&isFinite(v),st=sty[r.s][isN?1:0];
+        if(v===""||v==null)return '<c r="'+ref+'" s="'+st+'"/>';
+        return isN?'<c r="'+ref+'" s="'+st+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+XL.esc(v)+'</t></is></c>';
+      }).join("")+'</row>').join("")
+      +'</sheetData><autoFilter ref="A1:'+XL.col(widths.length-1)+rows.length+'"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape"/></worksheet>';
+    const styles=H+'<styleSheet xmlns="'+NS+'"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B1E45"/><name val="Calibri"/></font></fonts>'
+      +'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2A5B"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF1FF"/><bgColor indexed="64"/></patternFill></fill></fills>'
+      +'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border></borders>'
+      +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      +'<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+      +'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+      +'<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>'
+      +'<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+      +'<xf numFmtId="3" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs></styleSheet>';
+    return XL.zip([
+      {name:"[Content_Types].xml",data:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+      {name:"_rels/.rels",data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {name:"xl/workbook.xml",data:H+'<workbook xmlns="'+NS+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+XL.esc(sheetName)+'" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+      {name:"xl/_rels/workbook.xml.rels",data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+      {name:"xl/styles.xml",data:styles},
+      {name:"xl/worksheets/sheet1.xml",data:sheet},
+    ]);
+  }
+};
+
 csvm.onclick=()=>{
-  const q2=v=>'"'+String(v).replace(/"/g,'""')+'"',R=mlist();
-  const L=[["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini","WO Open"].join(",")];
-  R.forEach((r,i)=>{L.push([i+1,q2(r.name),"",r.total,r.aktif,r.isoOnly||0,r.siap||0,r.dismantled,r.isoT,r.woOpen].join(","));
-    (r.stations||[]).forEach(z=>L.push(["",q2(r.name),q2(label(z.name)),z.total,z.aktif,z.isolir,"",z.dismantled,z.isoT,z.woOpen].join(",")))});
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.join("\n")],{type:"text/csv"}));a.download="rekap-mitra-"+S.today+".csv";a.click();
+  const R=mlist(),rows=[{s:"h",c:["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini","WO Open"]}];
+  R.forEach((r,i)=>{rows.push({s:"m",c:[i+1,r.name.trim(),"",r.total,r.aktif,r.isoOnly||0,r.siap||0,r.dismantled,r.isoT,r.woOpen]});
+    (r.stations||[]).forEach(z=>rows.push({s:"n",c:["",r.name.trim(),label(z.name),z.total,z.aktif,z.isolir,"",z.dismantled,z.isoT,z.woOpen]}))});
+  const a=document.createElement("a");a.href=URL.createObjectURL(XL.make(rows,[11,36,26,13,13,16,14,13,15,12],"Rekap Mitra"));a.download="Rekap Mitra "+S.today+".xlsx";document.body.appendChild(a);a.click();a.remove();
+  toast("Rekap diekspor ke Excel: "+R.length+" mitra.");
 };
 
 function skeleton(){mstat.innerHTML=Array(4).fill('<div class="skel"></div>').join("")}
