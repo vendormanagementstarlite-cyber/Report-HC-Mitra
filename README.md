@@ -28,3 +28,18 @@ Kunci = nama mitra tanpa spasi/tanda baca, huruf besar:
 ## Tautan laporan publik
 Atur `PUBLIC_URL` di `.env`. Akses dari alamat selain localhost hanya boleh membuka `/l/<kode>`;
 dashboard dan API lain tertutup. Gunakan tunnel/proxy yang meneruskan header `Host` apa adanya.
+
+## Arsip PDF ke Google Drive + catatan follow up ke Spreadsheet (opsional)
+Saat tombol **Kirim WA** ditekan dan Google aktif:
+- PDF baru disimpan di folder Drive sebagai arsip bertanda waktu (tidak pernah dihapus),
+- satu berkas `TERBARU - <mitra>.pdf` per mitra diganti isinya, sehingga **tautan yang dikirim ke mitra tetap sama dan selalu menampilkan PDF terbaru**,
+- satu baris ditambahkan ke spreadsheet: tanggal, jam, mitra, direksi, no. WhatsApp, total HC, HC isolir, tautan.
+
+Pemasangan:
+1. Google Cloud Console: buat proyek, aktifkan **Google Drive API** dan **Google Sheets API**.
+2. IAM & Admin > Service Accounts: buat akun layanan, lalu **Keys > Add key > JSON**. Simpan sebagai `data/google-sa.json`.
+3. Bagikan **folder Drive** dan **spreadsheet** ke email akun layanan (`...@...iam.gserviceaccount.com`) sebagai **Editor**.
+4. Isi `DRIVE_FOLDER_ID` dan `SHEET_ID` di `.env` (lihat `.env.example`), lalu restart server.
+
+Catatan: akun layanan tidak punya kuota penyimpanan sendiri di "Drive Saya" milik pengguna. Jika unggahan gagal dengan
+pesan `storageQuotaExceeded`, pindahkan folder tujuan ke **Drive Bersama (Shared Drive)** dan tambahkan akun layanan sebagai anggota.

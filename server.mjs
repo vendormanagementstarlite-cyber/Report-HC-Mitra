@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
+import * as google from "./google.mjs";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -172,6 +173,9 @@ function linkToken(name) {
   if (!links[name]) { links[name] = crypto.randomBytes(24).toString("base64url"); fs.writeFileSync(LINK_FILE, JSON.stringify(links)); }
   return links[name];
 }
+const DRIVE_FILE = path.join(here, "data", "drive.json");
+let driveIds = {};
+try { driveIds = JSON.parse(fs.readFileSync(DRIVE_FILE, "utf8")); } catch {}
 const publicBase = req => (process.env.PUBLIC_URL || "").replace(/\/+$/, "") || `http://${req.headers.host}`;
 const linkUrl = (req, name) => `${publicBase(req)}/l/${linkToken(name)}`;
 function latestPdf(name) {
@@ -210,10 +214,30 @@ async function mitraLink(req, u, res) {
   const name = u.searchParams.get("mitra") || "";
   try {
     const v = await getStats(false);
-    if (!v.mitras.some(m => m.name === name)) return json(res, 404, { error: "mitra tidak dikenal" });
-    let file = latestPdf(name);
-    if (req.method === "POST") file = await makePdf(name);
-    json(res, 200, { url: linkUrl(req, name), file: file ? path.basename(file) : null, public: !!process.env.PUBLIC_URL });
+    const m = v.mitras.find(x => x.name === name);
+    if (!m) return json(res, 404, { error: "mitra tidak dikenal" });
+    const gready = google.ready();
+    const own = linkUrl(req, name);
+    if (req.method !== "POST") {
+      const file = latestPdf(name);
+      const url = gready ? (driveIds[name] ? google.driveLink(driveIds[name]) : null) : own;
+      return json(res, 200, { url, file: file ? path.basename(file) : null, public: gready || !!process.env.PUBLIC_URL });
+    }
+    let body = {}; try { body = JSON.parse(await readBody(req) || "{}"); } catch {}
+    const file = await makePdf(name);
+    const warnings = []; let url = own, isPublic = !!process.env.PUBLIC_URL;
+    if (gready) {
+      try {
+        const r = await google.publishPdf({ name, fileName: path.basename(file), pdf: fs.readFileSync(file), latestId: driveIds[name] });
+        driveIds[name] = r.latestId; fs.writeFileSync(DRIVE_FILE, JSON.stringify(driveIds));
+        url = r.link; isPublic = true;
+      } catch (e) { warnings.push("Drive: " + e.message); }
+      try {
+        const wib = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", dateStyle: "short", timeStyle: "short" }).format(new Date()).split(" ");
+        await google.appendRow([wib[0], wib[1], name.trim(), (m.contact && m.contact.director) || "", String(body.wa || "").replace(/[^0-9+]/g, ""), m.total, m.isolir, url]);
+      } catch (e) { warnings.push("Spreadsheet: " + e.message); }
+    }
+    json(res, 200, { url, file: path.basename(file), public: isPublic, warnings });
   } catch (e) { json(res, e.code || 500, { error: e.message }); }
 }
 function serveLink(token, res) {

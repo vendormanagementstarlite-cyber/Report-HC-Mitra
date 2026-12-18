@@ -162,7 +162,7 @@ function render(){
 }
 
 const openM=new Set();
-let sortM="total",curM=null,editing=false,fstate="all",FU={};
+let sortM="total",curM=null,curUrl="",editing=false,fstate="all",FU={};
 const fuDate=at=>fd(new Date(at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}));
 async function loadFU(){try{FU=await (await fetch("/api/followup")).json()}catch(e){}if(S)renderMitra()}
 async function setFU(name,done){if(done)FU[name]={at:new Date().toISOString()};else delete FU[name];renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
@@ -230,7 +230,7 @@ function showBubble(){mmBubble.innerHTML=fmtWA(mmText.value)}
 async function openModal(name){
   const m=S.mitras.find(x=>x.name===name);if(!m)return;
   curM=m;editing=false;
-  let url="",pub=true;try{const j=await (await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name))).json();url=j.url||"";pub=!!j.public}catch(e){}
+  curUrl="";let url="",pub=true;try{const j=await (await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name))).json();url=j.url||"";curUrl=url;pub=!!j.public}catch(e){}
   mmWarn.hidden=pub;
   mmName.textContent=m.name.trim();
   mmSub.textContent=`${nf(isoAll(m))} pelanggan isolir · ${nf(m.total)} total pelanggan`;
@@ -248,14 +248,14 @@ async function sendWA(m,msgFn,numRaw){
   const w=window.open("about:blank","_blank");
   toast("Membuat laporan PDF terbaru untuk "+m.name.trim()+"… (sekitar 10 detik)");
   try{
-    const r=await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name),{method:"POST"});
+    const r=await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({wa:numRaw})});
     const j=await r.json();if(!r.ok)throw new Error(j.error||"gagal");
     const msg=typeof msgFn==="function"?msgFn(j.url):msgFn;
     try{if(numRaw)localStorage.setItem(numKey(m.name),numRaw)}catch(e){}
     setFU(m.name,true);
     const url="https://wa.me/"+waNum(numRaw)+"?text="+encodeURIComponent(msg);
     if(w){w.opener=null;w.location.href=url}else window.location.href=url;
-    toast(j.public?"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.":"PDF terbaru dibuat. Perhatian: alamat publik belum diatur, tautan hanya bisa dibuka dari komputer ini.");
+    toast(j.warnings&&j.warnings.length?"PDF dibuat, tetapi: "+j.warnings.join(" · "):j.public?"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.":"PDF terbaru dibuat. Perhatian: alamat publik belum diatur, tautan hanya bisa dibuka dari komputer ini.");
   }catch(e){if(w)w.close();toast("Gagal membuat laporan: "+e.message)}
 }
 mmClose.onclick=closeModal;
@@ -265,7 +265,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mm.hidden)closeMod
 mmNum.oninput=()=>{mmToN.textContent=mmNum.value.trim()?("+"+waNum(mmNum.value)):"Nomor belum diisi"};
 mmEdit.onclick=()=>{editing=!editing;mmText.hidden=!editing;mmBubble.hidden=editing;mmEdit.textContent=editing?"Selesai ubah":"Ubah pesan";if(!editing)showBubble()};
 mmCopy.onclick=async()=>{try{await navigator.clipboard.writeText(mmText.value)}catch(e){mmText.hidden=false;mmText.select();document.execCommand("copy");mmText.hidden=!editing}mmCopy.textContent="Tersalin ✓";setTimeout(()=>mmCopy.textContent="Salin pesan",1600)};
-mmSend.onclick=()=>{if(editing){editing=false;mmText.hidden=true;mmBubble.hidden=false;mmEdit.textContent="Ubah pesan";showBubble()}sendWA(curM,mmText.value,mmNum.value.trim())};
+mmSend.onclick=()=>{if(editing){editing=false;mmText.hidden=true;mmBubble.hidden=false;mmEdit.textContent="Ubah pesan";showBubble()}sendWA(curM,u=>mmText.value.split(curUrl||"(tautan laporan)").join(u),mmNum.value.trim())};
 mlist_.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const name=decodeURIComponent(b.closest(".mc").dataset.m),act=b.dataset.act;
