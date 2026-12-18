@@ -5,6 +5,5 @@ RUN apt-get update \
 WORKDIR /app
 COPY . .
 ENV CHROME_PATH=/usr/bin/chromium DATA_DIR=/data PORT=3000 NODE_ENV=production
-VOLUME /data
 EXPOSE 3000
 CMD ["node", "server.mjs"]
