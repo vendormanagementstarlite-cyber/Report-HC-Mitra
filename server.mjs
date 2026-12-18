@@ -323,7 +323,7 @@ http.createServer(async (req, res) => {
       if (u.pathname === "/login") return await handleLogin(req, res);
       if (u.pathname === "/logout") { res.writeHead(302, { "Set-Cookie": "hc_session=; HttpOnly; Path=/; Max-Age=0", Location: "/login" }); return res.end(); }
       const internal = safeEq(u.searchParams.get("k") || "", INTERNAL_KEY);
-      if (!(validSession(req) || internal || u.pathname === "/logo.png")) {
+      if (!(validSession(req) || internal || u.pathname === "/logo.png" || u.pathname === "/login-bg.webp")) {
         if (u.pathname.startsWith("/api/")) return json(res, 401, { error: "login diperlukan" });
         res.writeHead(302, { Location: "/login" }); return res.end();
       }
