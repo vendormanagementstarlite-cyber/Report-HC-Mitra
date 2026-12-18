@@ -76,6 +76,8 @@ footer{margin-top:22px;font-size:11.5px;color:var(--mut);display:flex;justify-co
 .btn.wabtn{background:#16a34a;border-color:#16a34a;color:#fff}.btn.wabtn:hover{background:#15803d}
 .btn.ol{background:#fff;color:#15803d;border-color:#86d9a5}.btn.ol:hover{background:#f0fdf4}
 a.btn{text-decoration:none}
+.mc b.pc{font-size:inherit;font-weight:700;color:var(--tx)}.picbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.picbar .pl{font-size:12px;font-weight:700;color:var(--tx2);letter-spacing:.04em;margin-right:2px}
+.pchip{border:1px solid var(--bd);background:var(--card);color:var(--tx2);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;box-shadow:var(--sh)}.pchip b{margin-left:4px;color:var(--tx)}.pchip:hover{border-color:#cbd3e6}.pchip.on{background:var(--pri);border-color:var(--pri);color:#fff}.pchip.on b{color:#fff}
 .mst{grid-column:1/-1;border-top:1px dashed var(--bd);padding-top:12px;overflow:auto}
 .mst table{min-width:620px}.mst th{position:static;cursor:default;background:transparent}.mst th,.mst td{padding:8px 12px}.mst td:first-child{font-weight:500}
 .empty{background:var(--card);border:1px dashed var(--bd);border-radius:16px;padding:32px;text-align:center;color:var(--mut)}
@@ -104,6 +106,7 @@ a.btn{text-decoration:none}
   </div>
   <div id="err" class="err"></div>
   <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Rekap pelanggan per mitra. Gunakan <b>Lihat pesan</b> untuk pratinjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirim ke mitra, dan <b>Preview PDF</b> untuk melihat laporan lengkap mitra tersebut.</p></div>
+    <div class="picbar" id="picbar"></div>
     <div class="grid g4" id="mstat"></div>
     <div class="tools" style="margin-top:16px"><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…"></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button></div></div>
     <div id="mlist" class="mlist"></div></section>
@@ -162,7 +165,7 @@ function render(){
 }
 
 const openM=new Set();
-let sortM="total",curM=null,curUrl="",editing=false,fstate="all",FU={};
+let sortM="total",curM=null,curUrl="",editing=false,fstate="all",fpic="all",FU={};
 const fuDate=at=>fd(new Date(at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}));
 async function loadFU(){try{FU=await (await fetch("/api/followup")).json()}catch(e){}if(S)renderMitra()}
 async function setFU(name,done){if(done)FU[name]={at:new Date().toISOString()};else delete FU[name];renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
@@ -170,9 +173,11 @@ const SORTS=[["total","Urutkan: Total HC"],["isolirAll","Urutkan: Pelanggan isol
 const isoAll=r=>(r.isoOnly||0)+(r.siap||0);
 const keyv=(r,k)=>k==="isolirAll"?isoAll(r):(r[k]||0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const picOk=r=>fpic==="all"||(fpic==="none"?!(r.pics&&r.pics.length):(r.pics||[]).includes(fpic));
+const baseM=()=>(S.mitras||[]).filter(r=>r.name!=="(tanpa mitra)");
 function mlist(){
   const s=qm.value.trim().toLowerCase();
-  return (S.mitras||[]).filter(r=>r.name!=="(tanpa mitra)"&&r.name.toLowerCase().includes(s)&&(fstate==="all"||(fstate==="done")===!!FU[r.name]))
+  return baseM().filter(r=>picOk(r)&&r.name.toLowerCase().includes(s)&&(fstate==="all"||(fstate==="done")===!!FU[r.name]))
     .sort((a,b)=>sortM==="name"?a.name.localeCompare(b.name):keyv(b,sortM)-keyv(a,sortM));
 }
 function stRows(r){
@@ -182,7 +187,7 @@ function mcard(r,i){
   const t=r.total||1,w=x=>(x/t*100).toFixed(2)+"%",open=openM.has(r.name),n=(r.stations||[]).length;
   const tg=(c,l,v)=>`<span class="tg ${c}">${l} ${nf(v)}</span>`;
   return `<div class="mc${FU[r.name]?" fu":""}" data-m="${encodeURIComponent(r.name)}">
-    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun</span>${r.contact&&(r.contact.director||r.contact.phone)?`<span class="s ct">Direksi: ${esc(r.contact.director||"–")}${r.contact.phone?" · "+esc(r.contact.phone):""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`}${FU[r.name]?`<span class="s fud">✓ Sudah di-follow up · ${fuDate(FU[r.name].at)}</span>`:`<span class="s fun">Belum di-follow up</span>`}</div></div>
+    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun${r.pics&&r.pics.length?` · PIC: <b class="pc">${esc(r.pics.join(", "))}</b>${r.tiers&&r.tiers.length?" · "+esc(r.tiers.join(", ")):""}`:""}</span>${r.contact&&(r.contact.director||r.contact.phone)?`<span class="s ct">Direksi: ${esc(r.contact.director||"–")}${r.contact.phone?" · "+esc(r.contact.phone):""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`}${FU[r.name]?`<span class="s fud">✓ Sudah di-follow up · ${fuDate(FU[r.name].at)}</span>`:`<span class="s fun">Belum di-follow up</span>`}</div></div>
     <div><div class="mbig">${nf(r.total)}<small>total pelanggan (HC) · ${nf(isoAll(r))} isolir</small></div>
       <div class="seg" title="Aktif · Isolir · Dismantle"><i style="width:${w(r.aktif)};background:#22c55e"></i><i style="width:${w(isoAll(r))};background:#f59e0b"></i><i style="width:${w(r.dismantled)};background:#8b5cf6"></i></div>
       <div class="tags">${tg("g","Aktif",r.aktif)}${tg("a","Isolir",isoAll(r))}${tg("v","Dismantle",r.dismantled)}${tg("b","Isolir hari ini",r.isoT)}${tg("s","WO open",r.woOpen)}</div></div>
@@ -194,9 +199,14 @@ function mcard(r,i){
     ${open?`<div class="mst"><table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir*</th><th>Dismantle</th><th>Isolir Hari Ini</th><th>WO Open</th></tr></thead><tbody>${stRows(r)}</tbody></table><div class="s" style="margin-top:6px">* termasuk perangkat siap diambil</div></div>`:""}
   </div>`;
 }
+function renderPic(){
+  const B=baseM(),cnt={};let none=0;B.forEach(r=>{if(r.pics&&r.pics.length)r.pics.forEach(p=>cnt[p]=(cnt[p]||0)+1);else none++});
+  const names=Object.keys(cnt).sort(),chip=(k,l,n)=>'<button class="pchip'+(fpic===k?" on":"")+'" data-p="'+esc(k)+'">'+esc(l)+' <b>'+n+'</b></button>';
+  picbar.innerHTML='<span class="pl">PIC</span>'+chip("all","Semua PIC",B.length)+names.map(p=>chip(p,p,cnt[p])).join("")+(none?chip("none","Tanpa PIC",none):"");
+}
 function renderMitra(){
   const L=mlist();
-  const all=(S.mitras||[]).filter(r=>r.name!=="(tanpa mitra)"),nd=all.filter(r=>FU[r.name]).length;
+  renderPic();const all=baseM().filter(picOk),nd=all.filter(r=>FU[r.name]).length;
   const cl=(h,f)=>h.replace('<div class="kpi"','<div class="kpi clk'+(fstate===f?" sel":"")+'" data-f="'+f+'" title="Klik untuk menyaring daftar"');
   mstat.innerHTML=
     cl(kpi("Jumlah Mitra","user","blue",all.length,"","Tampilkan semua mitra"),"all")
@@ -208,6 +218,7 @@ const mlist_=document.getElementById("mlist");
 msort.innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
 msort.onchange=()=>{sortM=msort.value;renderMitra()};
 qm.oninput=()=>S&&renderMitra();
+picbar.addEventListener("click",e=>{const c=e.target.closest("[data-p]");if(!c)return;fpic=c.dataset.p;renderMitra()});
 mstat.addEventListener("click",e=>{const c=e.target.closest("[data-f]");if(!c)return;fstate=fstate===c.dataset.f?"all":c.dataset.f;renderMitra()});
 loadFU();
 

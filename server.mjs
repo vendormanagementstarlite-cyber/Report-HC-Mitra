@@ -161,7 +161,11 @@ async function exportMitra(u, res) {
 const normName = x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, "");
 let contacts = {};
 try { contacts = JSON.parse(fs.readFileSync(path.join(DATA, "contacts.json"), "utf8")); } catch {}
-const withContact = v => ({ ...v, mitras: v.mitras.map(m => { const c = contacts[normName(m.name)]; return c ? { ...m, contact: { director: c.director, phone: c.phone } } : m; }) });
+// Pembagian PIC (pic.json: [{name,tier,pic}]). Satu mitra boleh punya lebih dari satu PIC.
+let picMap = new Map();
+function setPics(list) { const m = new Map(); for (const r of list) { if (!r.name || !r.pic) continue; const k = normName(r.name); const a = m.get(k) || []; if (!a.some(x => x.pic === r.pic)) a.push({ pic: r.pic, tier: r.tier || "" }); m.set(k, a); } if (m.size) picMap = m; return m.size; }
+for (const f of [path.join(DATA, "pic.json"), path.join(here, "pic.json")]) { try { if (setPics(JSON.parse(fs.readFileSync(f, "utf8")))) break; } catch {} }
+const withContact = v => ({ ...v, mitras: v.mitras.map(m => { const c = contacts[normName(m.name)]; const p = picMap.get(normName(m.name)); let o = c ? { ...m, contact: { director: c.director, phone: c.phone } } : m; if (p) o = { ...o, pics: p.map(x => x.pic), tiers: [...new Set(p.map(x => x.tier))] }; return o; }) });
 const FU_FILE = path.join(DATA, "followup.json");
 let followup = {};
 try { followup = JSON.parse(fs.readFileSync(FU_FILE, "utf8")); } catch {}
@@ -283,6 +287,16 @@ async function handleLogin(req, res) {
   res.writeHead(302, { "Set-Cookie": `hc_session=${exp}.${sign(exp)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure}`, Location: "/" });
   res.end();
 }
+// ---- Pembagian PIC dari tab "PIC" di sheet laporan (B=nama mitra, C=kategori, D=PIC) ----
+async function refreshPics() {
+  const id = process.env.SHEET_ID;
+  if (!id || !google.ready()) return;
+  try {
+    const rows = await google.readRange(id, `'${process.env.PIC_TAB || "PIC"}'!B2:D3000`);
+    const list = rows.map(r => ({ name: (r[0] || "").trim(), tier: (r[1] || "").trim(), pic: (r[2] || "").trim().toUpperCase() })).filter(r => r.name && r.pic);
+    if (list.length && setPics(list)) { fs.writeFileSync(path.join(DATA, "pic.json"), JSON.stringify(list)); console.log("PIC dari spreadsheet:", list.length, "baris"); }
+  } catch (e) { console.error("gagal membaca PIC dari spreadsheet:", e.message); }
+}
 // ---- Kontak direksi dari Google Sheet (disegarkan berkala; cadangan: data/contacts.json) ----
 async function refreshContacts() {
   const id = process.env.CONTACTS_SHEET_ID;
@@ -335,5 +349,5 @@ http.createServer(async (req, res) => {
     if (!f.startsWith(path.join(here, "public")) || !fs.existsSync(f)) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
   } catch (e) { res.writeHead(500, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: e.message })); }
-}).listen(PORT, () => { console.log(`Dashboard: http://localhost:${PORT}`); refreshContacts(); setInterval(refreshContacts, 30 * 60 * 1000);
+}).listen(PORT, () => { console.log(`Dashboard: http://localhost:${PORT}`); refreshContacts(); refreshPics(); setInterval(refreshContacts, 30 * 60 * 1000); setInterval(refreshPics, 30 * 60 * 1000);
   getStats().then(() => console.log("data siap")).catch(e => console.error(e.message)); });
