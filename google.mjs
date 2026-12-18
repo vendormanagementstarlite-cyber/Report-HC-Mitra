@@ -85,10 +85,10 @@ async function createFile(name, pdf, folder) {
  *    sehingga tautannya tetap sama tetapi selalu menampilkan PDF terbaru.
  * Mengembalikan { latestId, archiveId, link }.
  */
-export async function publishPdf({ name, fileName, pdf, latestId }) {
+export async function publishPdf({ name, fileName, pdf, latestId, archive: keepArchive = true }) {
   const folder = env().DRIVE_FOLDER_ID || null;
   if (viaScript()) {
-    const j = await script({ action: "publish", name, fileName, pdf: pdf.toString("base64"), latestId: latestId || "", folderId: folder || "" });
+    const j = await script({ action: "publish", name, fileName, pdf: pdf.toString("base64"), latestId: latestId || "", folderId: folder || "", archive: keepArchive });
     return { latestId: j.latestId, archiveId: j.archiveId, link: j.link, warn: j.warn || "" };
   }
   const archive = await createFile(fileName, pdf, folder);
@@ -114,8 +114,8 @@ export async function appendRow(values) {
   return g(`${SHEETS()}/v4/spreadsheets/${id}/values/${encodeURIComponent(tab + "!A:H")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ values: [values] }) });
 }
 
-export async function readRange(sheetId, range) {
-  if (viaScript()) { const m = /^'?([^'!]+)'?!/.exec(range); return (await script({ action: "read", sheetId, tab: m ? m[1] : "" })).values || []; }
+export async function readRange(sheetId, range, extra = {}) {
+  if (viaScript()) { const m = /^'?([^'!]+)'?!/.exec(range); return (await script({ action: "read", sheetId, tab: m ? m[1] : "", ...extra })).values || []; }
   const j = await g(`${SHEETS()}/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}`);
   return j.values || [];
 }

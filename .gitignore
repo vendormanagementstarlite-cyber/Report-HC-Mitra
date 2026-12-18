@@ -5,3 +5,4 @@ server.log
 node_modules/
 *.pdf
 pic.json
+site/

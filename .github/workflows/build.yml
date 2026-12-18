@@ -1,0 +1,60 @@
+name: Bangun dan terbitkan dashboard
+
+on:
+  schedule:
+    - cron: "5 * * * *"      # tiap jam: perbarui data
+    - cron: "30 0,6 * * *"   # 07:30 dan 13:30 WIB: perbarui data + buat ulang PDF semua mitra
+  workflow_dispatch:
+    inputs:
+      pdf:
+        description: "Buat ulang PDF semua mitra (lebih lama, sekitar 10-20 menit)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ambil data, buat PDF, enkripsi
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          APPS_SCRIPT_TOKEN: ${{ secrets.APPS_SCRIPT_TOKEN }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          CONTACTS_SHEET_ID: ${{ secrets.CONTACTS_SHEET_ID }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          CHROME_PATH: /usr/bin/google-chrome
+          PDF: ${{ ((github.event_name == 'workflow_dispatch' && inputs.pdf) || github.event.schedule == '30 0,6 * * *') && '1' || '0' }}
+        run: |
+          node build.mjs
+          node make-site.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

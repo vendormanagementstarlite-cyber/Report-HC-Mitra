@@ -70,3 +70,24 @@ Tautan laporan `/l/<kode>` tetap terbuka tanpa login (isinya hanya angka rekap),
 1. Buka script.google.com → Project baru → tempel isi `apps-script/Code.gs`, ganti `RAHASIA`.
 2. Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone** → salin URL `/exec`.
 3. Di server isi `APPS_SCRIPT_URL` (URL itu), `APPS_SCRIPT_TOKEN` (sama dengan `RAHASIA`), `DRIVE_FOLDER_ID`, `SHEET_ID`, `CONTACTS_SHEET_ID`.
+
+## Versi GitHub Pages (gratis, tanpa server)
+
+Dashboard juga bisa berjalan hanya di GitHub: **GitHub Actions** mengambil data dari database tiap jam, menghitung rekap,
+lalu menyimpannya sebagai satu berkas **terenkripsi** (`data.enc.json`) yang diterbitkan di **GitHub Pages**.
+Halaman login membuka enkripsi itu di browser dengan kata sandi Anda. API key tidak pernah keluar dari GitHub Secrets.
+
+Pemasangan satu kali:
+1. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Repo → **Settings → Secrets and variables → Actions → New repository secret**, isi:
+   `API_KEY`, `DASH_PASSWORD` (kata sandi dashboard, **panjang & sulit ditebak**), `APPS_SCRIPT_URL`, `APPS_SCRIPT_TOKEN`,
+   `DRIVE_FOLDER_ID`, `SHEET_ID`, `CONTACTS_SHEET_ID`.
+3. Tab **Actions → "Bangun dan terbitkan dashboard" → Run workflow**, centang "Buat ulang PDF" untuk menjalankan pertama kali.
+4. Alamat dashboard: `https://<nama-akun>.github.io/<nama-repo>/`
+
+Jadwal: data tiap jam (menit ke-5); PDF semua mitra + data pada 07:30 dan 13:30 WIB. Tautan PDF di pesan WhatsApp menunjuk ke
+berkas "TERBARU - <mitra>.pdf" di Drive (PDF terakhir yang dibuat). Status follow up dicatat di Google Sheet (tab log) dan
+dibaca ulang saat dashboard dibuka. Mengganti kata sandi: ubah secret `DASH_PASSWORD`, jalankan workflow sekali.
+Catatan: GitHub menonaktifkan jadwal otomatis bila repo tidak ada aktivitas 60 hari; aktifkan lagi dari tab Actions.
+
+Uji lokal: `DASH_PASSWORD=... node build.mjs && node make-site.mjs` lalu sajikan folder `site/`.

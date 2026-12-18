@@ -1,0 +1,182 @@
+// Build statis untuk GitHub Pages: ambil data, hitung rekap, (opsional) buat PDF per mitra ke Google Drive,
+// lalu simpan semuanya sebagai satu berkas TERENKRIPSI (site/data.enc.json). Dijalankan oleh GitHub Actions.
+//   Wajib: API_KEY, DASH_PASSWORD.  Opsional: SITE_URL, APPS_SCRIPT_URL/TOKEN, DRIVE_FOLDER_ID, SHEET_ID, SHEET_TAB,
+//   CONTACTS_SHEET_ID, PDF=1 (buat PDF), PDF_LIMIT=n (uji coba), CHROME_PATH.
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import http from "node:http";
+import crypto from "node:crypto";
+import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import * as google from "./google.mjs";
+import { computeStats, normName } from "./stats.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+if (fs.existsSync(path.join(here, ".env"))) {
+  for (const l of fs.readFileSync(path.join(here, ".env"), "utf8").split(/\r?\n/)) {
+    const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
+}
+const env = process.env;
+const BASE_URL = env.BASE_URL || "https://db.pmosurge.com/api";
+const OUT = path.resolve(env.OUT || path.join(here, "site"));
+const ITER = 600000;
+if (!env.API_KEY) { console.error("API_KEY belum diset"); process.exit(1); }
+if (!env.DASH_PASSWORD) { console.error("DASH_PASSWORD belum diset"); process.exit(1); }
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
+// ---------- enkripsi (AES-256-GCM, kunci dari PBKDF2) ----------
+function encrypt(text, pw) {
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+  const key = crypto.pbkdf2Sync(pw, salt, ITER, 32, "sha256");
+  const c = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const ct = Buffer.concat([c.update(text, "utf8"), c.final(), c.getAuthTag()]); // tag di akhir = format WebCrypto
+  return { v: 1, iter: ITER, salt: salt.toString("base64"), iv: iv.toString("base64"), ct: ct.toString("base64") };
+}
+function decrypt(j, pw) {
+  const key = crypto.pbkdf2Sync(pw, Buffer.from(j.salt, "base64"), j.iter, 32, "sha256");
+  const ct = Buffer.from(j.ct, "base64"), d = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(j.iv, "base64"));
+  d.setAuthTag(ct.subarray(ct.length - 16));
+  return Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]).toString("utf8");
+}
+
+// ---------- data dari database ----------
+async function api(p) {
+  let last;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(BASE_URL + p, { headers: { "X-API-Key": env.API_KEY }, signal: AbortSignal.timeout(90000) });
+      if (r.ok) return await r.json();
+      last = new Error(`API ${p.split("?")[0]} -> ${r.status}`);
+    } catch (e) { last = e; }
+    await new Promise(r => setTimeout(r, 2000 * (i + 1)));
+  }
+  throw last;
+}
+async function fetchAll(table, columns) {
+  const out = []; let off = 0;
+  for (;;) {
+    const j = await api(`/data/${table}?limit=100000&offset=${off}&columns=${columns}`);
+    out.push(...j.data); if (j.data.length < 100000) break; off += 100000;
+  }
+  return out;
+}
+
+// ---------- muat hasil build sebelumnya (snapshot harian, tautan Drive, cadangan kontak/PIC) ----------
+async function loadPrev() {
+  const f = env.PREV_FILE;
+  try {
+    let j;
+    if (f && fs.existsSync(f)) j = JSON.parse(fs.readFileSync(f, "utf8"));
+    else if (env.SITE_URL) { const r = await fetch(env.SITE_URL.replace(/\/+$/, "") + "/data.enc.json?t=" + Date.now(), { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error("HTTP " + r.status); j = await r.json(); }
+    else return null;
+    return JSON.parse(decrypt(j, env.DASH_PASSWORD));
+  } catch (e) { log("hasil sebelumnya tidak dapat dimuat:", e.message); return null; }
+}
+
+async function main() {
+  const prev = await loadPrev();
+  log(prev ? "hasil sebelumnya dimuat" : "mulai dari nol", "| snapshot:", prev && prev.snaps ? Object.keys(prev.snaps).length : 0);
+
+  log("mengambil data pelanggan…");
+  const [rows, ikr, sales] = await Promise.all([
+    fetchAll("customer", "customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra"),
+    fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
+  ]);
+  const { snaps, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {});
+  log("selesai dihitung:", S0.mitras.length, "mitra,", S0.rowCount, "baris");
+
+  // kontak direksi + PIC + log follow up dari Google Sheet (cadangan: hasil sebelumnya)
+  const ready = google.ready();
+  let contacts = (prev && prev.contacts) || {}, pics = (prev && prev.pics) || [], followRows = null;
+  if (ready && env.CONTACTS_SHEET_ID) {
+    try {
+      const rs = await google.readRange(env.CONTACTS_SHEET_ID, `'${env.CONTACTS_TAB || "INFORMASI PERUSAHAAN"}'!B2:H3000`);
+      const out = {};
+      for (const r of rs) {
+        const n = (r[0] || "").trim(), dir = (r[5] || "").trim(), ph = (r[6] || "").trim();
+        if (!n || (!dir && !ph)) continue;
+        const k = normName(n); if (!out[k] || (!out[k].phone && ph)) out[k] = { director: dir, phone: ph };
+      }
+      if (Object.keys(out).length) { contacts = out; log("kontak:", Object.keys(out).length); }
+    } catch (e) { log("kontak gagal dibaca:", e.message); }
+  }
+  if (ready && env.SHEET_ID) {
+    try {
+      const rs = await google.readRange(env.SHEET_ID, `'${env.PIC_TAB || "PIC"}'!B2:D3000`);
+      const l = rs.map(r => ({ name: (r[0] || "").trim(), tier: (r[1] || "").trim(), pic: (r[2] || "").trim().toUpperCase() })).filter(r => r.name && r.pic);
+      if (l.length) { pics = l; log("PIC:", l.length, "baris"); }
+    } catch (e) { log("PIC gagal dibaca:", e.message); }
+    try { followRows = await google.readRange(env.SHEET_ID, `'${env.SHEET_TAB || "Sheet1"}'!A2:I20000`, { startCol: 1, numCols: 9 }); } catch (e) { log("log follow up gagal dibaca:", e.message); }
+  }
+  const picMap = new Map();
+  for (const r of pics) { const k = normName(r.name), a = picMap.get(k) || []; if (!a.some(x => x.pic === r.pic)) a.push({ pic: r.pic, tier: r.tier || "" }); picMap.set(k, a); }
+  const stats = { ...S0, mitras: S0.mitras.map(m => {
+    const c = contacts[normName(m.name)], p = picMap.get(normName(m.name));
+    let o = c ? { ...m, contact: { director: c.director, phone: c.phone } } : m;
+    if (p) o = { ...o, pics: p.map(x => x.pic), tiers: [...new Set(p.map(x => x.tier))] };
+    return o;
+  }) };
+
+  // follow up: baris log terbaru per mitra (kolom I = waktu epoch ms, ditulis dashboard)
+  const followup = {}; const byNorm = new Map(stats.mitras.map(m => [normName(m.name), m.name]));
+  for (const r of followRows || []) {
+    const nm = byNorm.get(normName(r[2] || "")), ep = Number(r[8]);
+    if (!nm || !ep) continue;
+    if (!followup[nm] || Date.parse(followup[nm].at) < ep) followup[nm] = { at: new Date(ep).toISOString() };
+  }
+  log("follow up terbaca:", Object.keys(followup).length);
+
+  // PDF per mitra -> Drive
+  const links = { ...((prev && prev.links) || {}) };
+  if (env.PDF === "1") await makePdfs(stats, links);
+  else log("lewati pembuatan PDF (PDF!=1); tautan lama dipakai:", Object.keys(links).length);
+
+  const payload = {
+    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, contacts, pics,
+    cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
+  };
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD)));
+  log("data.enc.json ditulis:", (fs.statSync(path.join(OUT, "data.enc.json")).size / 1024).toFixed(0), "KB");
+}
+
+// ---------- PDF: Chrome headless mencetak report.html dari server lokal sementara ----------
+const BROWSERS = ["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
+const slugOf = n => (n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mitra");
+async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { for (; i < items.length;) { const x = items[i++]; await fn(x); } })); }
+async function makePdfs(stats, links) {
+  const exe = [env.CHROME_PATH, ...BROWSERS].filter(Boolean).find(p => fs.existsSync(p));
+  if (!exe) throw new Error("Chrome tidak ditemukan");
+  if (!google.ready()) throw new Error("Apps Script belum diatur (APPS_SCRIPT_URL/APPS_SCRIPT_TOKEN), PDF tidak bisa diunggah");
+  const body = JSON.stringify(stats), pub = path.join(here, "public");
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, "http://x");
+    if (u.pathname === "/api/stats") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(body); }
+    const f = path.join(pub, path.normalize(u.pathname).replace(/^(\.\.[\\/])+/, ""));
+    if (!f.startsWith(pub) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "Content-Type": { ".html": "text/html; charset=utf-8", ".png": "image/png" }[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
+  const port = srv.address().port, tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hcpdf-"));
+  let list = stats.mitras.map(m => m.name).filter(n => n !== "(tanpa mitra)");
+  if (env.PDF_LIMIT) list = list.slice(0, Number(env.PDF_LIMIT));
+  log("membuat PDF:", list.length, "mitra");
+  let ok = 0; const bad = [];
+  await pool(list, 3, async name => {
+    const out = path.join(tmpRoot, slugOf(name) + "-" + crypto.createHash("sha1").update(name).digest("hex").slice(0, 6) + ".pdf");
+    try {
+      await new Promise((res, rej) => execFile(exe, ["--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage", "--user-data-dir=" + path.join(tmpRoot, "p" + Math.random().toString(36).slice(2)), "--no-pdf-header-footer", "--virtual-time-budget=20000", "--print-to-pdf=" + out, `http://127.0.0.1:${port}/report.html?mitra=${encodeURIComponent(name)}`], { timeout: 90000 }, e => (e && !fs.existsSync(out) ? rej(e) : res())));
+      if (!fs.existsSync(out)) throw new Error("PDF tidak terbentuk");
+      const r = await google.publishPdf({ name, fileName: `laporan-hc-${slugOf(name)}-${stats.today}.pdf`, pdf: fs.readFileSync(out), latestId: links[name] && links[name].id, archive: false });
+      links[name] = { id: r.latestId, url: r.link, at: new Date().toISOString() }; ok++;
+      if (r.warn) log("peringatan", name.trim(), r.warn);
+    } catch (e) { bad.push(name.trim() + ": " + e.message.slice(0, 120)); }
+    finally { try { fs.rmSync(out, { force: true }); } catch {} }
+  });
+  srv.close(); fs.rmSync(tmpRoot, { recursive: true, force: true });
+  log(`PDF selesai: ${ok} berhasil, ${bad.length} gagal`); bad.slice(0, 10).forEach(x => log("  gagal:", x));
+}
+
+main().catch(e => { console.error("BUILD GAGAL:", e.message); process.exit(1); });

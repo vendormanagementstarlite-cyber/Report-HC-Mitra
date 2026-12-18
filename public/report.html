@@ -39,7 +39,8 @@ function dl(cur,prev,upGood){
 }
 (async()=>{
   const name=new URLSearchParams(location.search).get("mitra")||"";
-  const S=await (await fetch("/api/stats"+(new URLSearchParams(location.search).get("k")?"?k="+encodeURIComponent(new URLSearchParams(location.search).get("k")):""))).json();
+  let S=null;try{const d=sessionStorage.getItem("hc_data");if(d)S=JSON.parse(d).stats}catch(e){}  // versi GitHub: data dari sesi login
+  if(!S)S=await (await fetch("/api/stats"+(new URLSearchParams(location.search).get("k")?"?k="+encodeURIComponent(new URLSearchParams(location.search).get("k")):""))).json();
   const m=(S.mitras||[]).find(x=>x.name===name);
   if(!m){p.innerHTML='<div class="msg">Mitra tidak ditemukan.</div>';return}
   const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]

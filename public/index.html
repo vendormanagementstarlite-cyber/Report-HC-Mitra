@@ -303,7 +303,7 @@ function buildMsg(m,url){
   const L=[`Selamat ${greeting()} Bapak/Ibu${dirName(m)?" "+dirName(m):""},`,"",`Kami menyampaikan rekap pelanggan Mitra *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan:*",
     `- Total pelanggan (HC): *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*`,`- Isolir: *${nf(isoAll(m))}*`,`- Sudah dismantle: *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`,`- WO open: *${nf(m.woOpen)}*`];
   if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak:*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
-  L.push("","Laporan lengkap (posisi keseluruhan, pergerakan hari ini, tim & work order, dan detail per stasiun) dapat dibuka pada tautan berikut:",url||"(tautan laporan)","","Mohon bantuannya untuk menindaklanjuti pelanggan yang masih berstatus isolir.","","Terima kasih.");
+  if(url)L.push("","Laporan lengkap (posisi keseluruhan, pergerakan hari ini, tim & work order, dan detail per stasiun) dapat dibuka pada tautan berikut:",url);L.push("","Mohon bantuannya untuk menindaklanjuti pelanggan yang masih berstatus isolir.","","Terima kasih.");
   return L.join("\n");
 }
 const fmtWA=t=>esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");

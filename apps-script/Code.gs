@@ -32,7 +32,8 @@ function publish(p) {
   var folder = p.folderId ? DriveApp.getFolderById(p.folderId) : DriveApp.getRootFolder();
   var bytes = Utilities.base64Decode(p.pdf);
   // 1) arsip: berkas baru setiap kirim, tidak pernah dihapus
-  var archive = folder.createFile(Utilities.newBlob(bytes, "application/pdf", p.fileName));
+  var archiveId = "";
+  if (p.archive !== false) archiveId = folder.createFile(Utilities.newBlob(bytes, "application/pdf", p.fileName)).getId();
   // 2) "TERBARU": isi diganti, ID/tautan tetap sama
   var id = p.latestId, fresh = false;
   if (id) {
@@ -54,7 +55,7 @@ function publish(p) {
     try { DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
     catch (e) { warn = "Berkas dibuat tapi tidak bisa dibuka publik: " + e.message; }
   }
-  return { ok: true, latestId: id, archiveId: archive.getId(), link: "https://drive.google.com/file/d/" + id + "/view?usp=sharing", warn: warn };
+  return { ok: true, latestId: id, archiveId: archiveId, link: "https://drive.google.com/file/d/" + id + "/view?usp=sharing", warn: warn };
 }
 
 function append(p) {
@@ -70,6 +71,6 @@ function read(p) {
   if (!sh) return { ok: false, error: "tab tidak ditemukan: " + p.tab };
   var last = sh.getLastRow();
   if (last < 2) return { ok: true, values: [] };
-  // kolom B..H, baris 2..akhir
-  return { ok: true, values: sh.getRange(2, 2, last - 1, 7).getDisplayValues() };
+  // bawaan: kolom B..H, baris 2..akhir. Bisa diatur lewat startCol dan numCols (mis. 1 dan 8 untuk kolom A..H)
+  return { ok: true, values: sh.getRange(2, p.startCol || 2, last - 1, p.numCols || 7).getDisplayValues() };
 }
