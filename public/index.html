@@ -143,6 +143,7 @@ th{transition:color .2s,background .2s}th:hover{background:#eef4ff}
 #wac{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 28px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 18px 50px rgba(2,8,23,.45);padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #wac[hidden]{display:none}
 #wac .t{flex:1 1 260px;font-size:14px;line-height:1.5}#wac .t b{display:block;font-size:15px;margin-bottom:2px;color:#0b1e45}#wac .t span{color:#475569}
+#wac .bt{display:flex;flex-wrap:nowrap;gap:10px;flex:1 1 100%}#wac .bt button{flex:1 1 0;white-space:nowrap}
 #wac button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
 #wac .ok{background:#16a34a;color:#fff}#wac .no{background:#e2e8f0;color:#334155}#wac button:disabled{opacity:.6;cursor:wait}
 ::selection{background:#cfe2ff}
@@ -365,7 +366,7 @@ let wac=null;
 function askSent(m,numRaw,url){
   if(!wac){wac=document.createElement("div");wac.id="wac";document.body.appendChild(wac)}
   wac.hidden=false;
-  wac.innerHTML='<div class="t"><b>Apakah pesan sudah terkirim?</b><span>Tekan Kirim di WhatsApp untuk <i></i>, lalu konfirmasi di sini. Status follow-up baru dicatat setelah Anda memilih Sudah terkirim.</span></div><button class="no">Belum / Batal</button><button class="ok">Sudah terkirim</button>';
+  wac.innerHTML='<div class="t"><b>Apakah pesan sudah terkirim?</b><span>Tekan Kirim di WhatsApp untuk <i></i>, lalu konfirmasi di sini. Status follow-up baru dicatat setelah Anda memilih Sudah terkirim.</span></div><div class="bt"><button class="no">Belum / Batal</button><button class="ok">Sudah terkirim</button></div>';
   wac.querySelector("i").textContent=m.name.trim();
   wac.querySelector(".no").onclick=()=>{wac.hidden=true;toast("Status follow-up belum dicatat untuk "+m.name.trim()+".")};
   wac.querySelector(".ok").onclick=async e=>{
