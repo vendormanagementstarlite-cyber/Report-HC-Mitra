@@ -199,6 +199,16 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
 .mst th:not(:first-child),.mst td:not(:first-child){width:12.5%;text-align:right;padding-left:8px;padding-right:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mst th{font-size:11.5px;letter-spacing:.04em;line-height:1.3;vertical-align:bottom;white-space:normal}
 .mst th:not(:first-child){white-space:normal}
+/* kartu ringkasan mitra: ringkas, ikon di kiri, bilah kemajuan */
+#mstat .kpi{flex-direction:row;align-items:center;gap:16px;padding:16px 20px}
+#mstat .ki{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:14px}
+#mstat .ki svg{width:24px;height:24px}
+.k2{flex:1;min-width:0}
+.k2v{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
+#mstat .kv{font-size:30px;line-height:1.1}
+.k2n{font-size:12px;color:var(--mut);font-weight:500}
+.k2bar{height:7px;border-radius:5px;background:#e6eaf3;overflow:hidden;display:flex;margin-top:10px}
+.k2bar i{display:block;height:100%}
 </style></head><body>
 <div class="shell">
 <main>
@@ -304,14 +314,15 @@ function renderPic(){
   const names=Object.keys(cnt).sort(),chip=(k,l,n)=>'<button class="pchip'+(fpic===k?" on":"")+'" data-p="'+esc(k)+'">'+esc(l)+' <b>'+n+'</b></button>';
   picbar.innerHTML='<span class="pl">PIC</span>'+chip("all","Semua PIC",B.length)+names.map(p=>chip(p,p,cnt[p])).join("")+(none?chip("none","Tanpa PIC",none):"");
 }
+const kpi2=(l,icn,tone,v,note,bar)=>`<div class="kpi"><span class="ki t-${tone}">${ic(icn)}</span><div class="k2"><div class="kl">${l}</div><div class="k2v"><span class="kv">${nf(v)}</span><span class="k2n">${note}</span></div><div class="k2bar">${bar}</div></div></div>`;
 function renderMitra(){
   const L=mlist();
   renderPic();const all=baseM().filter(picOk),nd=all.filter(r=>FU[r.name]).length;
   const cl=(h,f)=>h.replace('<div class="kpi"','<div class="kpi clk'+(fstate===f?" sel":"")+'" data-f="'+f+'" title="Klik untuk menyaring daftar"');
   mstat.innerHTML=
-    cl(kpi("Jumlah Mitra","user","blue",all.length,"","Tampilkan semua mitra"),"all")
-   +cl(kpi("Sudah di-follow up ke mitra","check","green",nd,"",`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra`),"done")
-   +cl(kpi("Belum di-follow up ke mitra","pause","amber",all.length-nd,"","Mitra yang belum dihubungi"),"todo");
+    cl(kpi2("Jumlah Mitra","user","blue",all.length,"Klik untuk tampilkan semua",`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i><i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"all")
+   +cl(kpi2("Sudah di-follow up","check","green",nd,`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra`,`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i>`),"done")
+   +cl(kpi2("Belum di-follow up","pause","amber",all.length-nd,`${pc(all.length?(all.length-nd)/all.length*100:0)} · mitra yang belum dihubungi`,`<i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"todo");
   mlist_.innerHTML=L.length?L.map(mcard).join(""):'<div class="empty">Mitra tidak ditemukan</div>';
 }
 const mlist_=document.getElementById("mlist");
