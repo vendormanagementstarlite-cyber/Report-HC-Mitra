@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laporan HC Mitra</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@page{size:A4;margin:12mm 11mm}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#eef1f7;font:12px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a}
+.page{max-width:794px;margin:16px auto;background:#fff;padding:26px 28px;border-radius:10px;box-shadow:0 2px 14px rgba(15,23,42,.12)}
+@media print{body{background:#fff}.page{margin:0;padding:0;max-width:none;box-shadow:none;border-radius:0}.bar{display:none}}
+.bar{max-width:794px;margin:14px auto 0;display:flex;justify-content:flex-end}.bar button{font:inherit;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+.hd{display:flex;gap:14px;align-items:center;border-bottom:2px solid #3b50e0;padding-bottom:12px;margin-bottom:6px}
+.hd img{width:46px;height:46px;object-fit:contain}.hd .t{flex:1}.hd small{color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:700}
+.hd h1{margin:1px 0 0;font-size:19px;letter-spacing:-.01em}.hd .r{text-align:right;color:#475569;font-size:11px}.hd .r b{color:#0f172a}
+h2{font-size:13px;margin:18px 0 2px;color:#1e293b;letter-spacing:-.005em}h2+p{margin:0 0 8px;color:#64748b;font-size:10.5px}
+.g{display:grid;gap:9px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.c{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;break-inside:avoid;border-top:3px solid var(--k,#3b50e0)}
+.c .l{font-size:10.5px;color:#64748b;font-weight:600}.c .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:3px 0;font-variant-numeric:tabular-nums}.c .n{font-size:10px;color:#64748b}
+.ch{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700}.good{background:#dcfce7;color:#15803d}.bad{background:#ffe4e6;color:#be123c}.neu{background:#eef1f6;color:#475569}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px}thead{display:table-header-group}
+th{background:#f1f4fb;text-align:right;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.04em}td{padding:5px 8px;border-bottom:1px solid #edf0f6;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}tr{break-inside:avoid}tfoot td{font-weight:700;background:#f8fafc;border-top:2px solid #cbd5e1}
+.ft{margin-top:16px;padding-top:8px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:10px;display:flex;justify-content:space-between}
+.msg{padding:40px;text-align:center;color:#64748b}
+</style></head><body>
+<div class="bar"><button onclick="print()">Cetak / Simpan PDF</button></div>
+<div class="page" id="p"><div class="msg">Memuat laporan…</div></div>
+<script>
+const nf=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("id-ID");
+const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const fd=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${+d} ${MON[+m-1]} ${y}`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const card=(l,v,n,k)=>`<div class="c" style="--k:${k}"><div class="l">${l}</div><div class="v">${nf(v)}</div><div class="n">${n||""}</div></div>`;
+function dl(cur,prev,upGood){
+  if(prev==null)return'<span class="ch neu">Pembanding mulai besok</span>';
+  const d=cur-prev,p=prev?d/prev*100:0;
+  if(!d)return`<span class="ch neu">Tidak berubah</span> vs kemarin ${nf(prev)}`;
+  const good=(d>0)===upGood;
+  return`<span class="ch ${good?"good":"bad"}">${d>0?"▲ +":"▼ "}${nf(d)} (${d>0?"+":""}${p.toFixed(1).replace(".",",")}%)</span> vs kemarin ${nf(prev)}`;
+}
+(async()=>{
+  const name=new URLSearchParams(location.search).get("mitra")||"";
+  const S=await (await fetch("/api/stats")).json();
+  const m=(S.mitras||[]).find(x=>x.name===name);
+  if(!m){p.innerHTML='<div class="msg">Mitra tidak ditemukan.</div>';return}
+  const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]
+  const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
+  const dir=m.contact&&m.contact.director;
+  const dd=pv?m.dismantled-pv[3]:null;
+  const wo=m.wo||{};
+  const rows=(m.stations||[]).slice().sort((a,b)=>b.total-a.total);
+  const T=rows.reduce((a,r)=>{["total","aktif","isolir","dismantled","isoT","woOpen"].forEach(k=>a[k]=(a[k]||0)+(r[k]||0));return a},{});
+  document.title="Laporan HC - "+name;
+  p.innerHTML=`
+  <div class="hd"><img src="/logo.png" alt="" onerror="this.style.display='none'"><div class="t"><small>Laporan Home Connected (HC)</small><h1>${esc(name.trim())}</h1></div>
+    <div class="r"><b>Per ${fd(S.today)}</b><br>Diperbarui ${wib} WIB${dir?`<br>Kepada: Direksi ${esc(dir)}`:""}</div></div>
+
+  <h2>Keseluruhan</h2><p>Posisi saat ini dan perbandingannya dengan kemarin.</p>
+  <div class="g g4">
+   ${card("Total HC",m.total,dl(m.total,pv&&pv[0],true),"#3b50e0")}
+   ${card("HC Aktif",m.aktif,dl(m.aktif,pv&&pv[1],true),"#16a34a")}
+   ${card("HC Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false)+"<br>Isolir + perangkat siap diambil","#f59e0b")}
+   ${card("Dismantled",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+"<br>Perangkat sudah diambil","#8b5cf6")}
+  </div>
+
+  <h2>Per Hari Ini</h2><p>Pergerakan pelanggan pada ${fd(S.today)}.</p>
+  <div class="g g4">
+   ${card("Total HC Baru",m.newT,"Aktivasi hari ini","#3b50e0")}
+   ${card("HC Aktif Baru",m.newAktifT,"Aktivasi hari ini yang berstatus aktif","#16a34a")}
+   ${card("HC Isolir Hari Ini",m.isoT,"Tanggal isolir jatuh hari ini","#f59e0b")}
+   ${card("Dismantled Hari Ini",dd,dd==null?"Tersedia mulai besok":"Selisih terhadap kemarin","#8b5cf6")}
+  </div>
+
+  <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); WO Open per posisi hari ini.</p>
+  <div class="g g3">
+   ${card("Sales Aktif",m.salesY,"Kemarin · hari ini "+nf(m.salesT),"#3b50e0")}
+   ${card("IKR Aktif",m.ikrY,"Kemarin · hari ini "+nf(m.ikrT),"#16a34a")}
+   ${card("WO Open",m.woOpen,`Menunggu pembayaran pertama ${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}<br>Menunggu penugasan ${nf(wo["MENUNGGU PENUGASAN"]||0)}<br>Menunggu kunjungan ${nf(wo["MENUNGGU KUNJUNGAN"]||0)}<br>Masuk hari ini ${nf(m.woT)} · kemarin ${nf(m.woY)}`,"#0891b2")}
+  </div>
+
+  <h2>Detail per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan berdasarkan total HC.</p>
+  <table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir</th><th>Dismantle</th><th>Isolir hari ini</th><th>WO Open</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.name==="(tanpa stasiun)"?"Belum terpetakan ke stasiun":r.name)}</td><td>${nf(r.total)}</td><td>${nf(r.aktif)}</td><td>${nf(r.isolir)}</td><td>${nf(r.dismantled)}</td><td>${nf(r.isoT)}</td><td>${nf(r.woOpen)}</td></tr>`).join("")}
+  </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
+  <div class="ft"><span>Sumber: database ETL · zona waktu WIB</span><span>HC Isolir = ISOLIR + PERANGKAT SIAP DIAMBIL</span></div>`;
+  document.body.dataset.ready="1";
+})().catch(e=>{p.innerHTML='<div class="msg">Gagal memuat: '+esc(e.message)+'</div>'});
+</script></body></html>

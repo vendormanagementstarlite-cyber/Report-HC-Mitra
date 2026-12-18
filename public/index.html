@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laporan Home Connected (HC)</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--bd:#e7eaf3;--tx:#0f172a;--tx2:#334155;--mut:#64748b;--pri:#2f4bd8;--pri-soft:#e8ecff;--good:#15803d;--good-bg:#dcfce7;--bad:#b91c1c;--bad-bg:#fee2e2;--neu-bg:#eef1f6;--sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tl2{display:flex;gap:16px;align-items:center}.tl2 .brand{margin:0;flex:none}.tl2 .brand img{max-height:56px;max-width:64px}.shell{display:grid;grid-template-columns:1fr;min-height:100vh;max-width:1600px;margin:0 auto}
+aside{background:var(--card);border-right:1px solid var(--bd);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{margin:0 8px 26px}.brand .fb{display:flex;align-items:center;gap:11px}.brand img{display:block;max-width:100%;max-height:52px;object-fit:contain}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b5bff,#2540c9);color:#fff;display:grid;place-items:center}
+.brand b{display:block;font-size:15px;line-height:1.2}.brand span{font-size:11px;color:var(--mut)}
+.navl{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:6px 12px 6px}
+aside a{color:var(--tx2);text-decoration:none;padding:10px 12px;border-radius:10px;display:flex;gap:11px;align-items:center;font-weight:500}
+aside a:hover{background:var(--bg)}aside a.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
+.side-foot{margin-top:auto;border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--bg)}
+.side-foot b{display:block;font-size:12.5px}.side-foot p{margin:2px 0 12px;font-size:11.5px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx2);box-shadow:var(--sh)}
+.btn:hover{border-color:#cbd3e6}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:#2540c9}.btn:disabled{opacity:.55;cursor:wait}
+.side-foot .btn{width:100%}
+main{padding:28px 34px 44px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{margin:0;font-size:24px;letter-spacing:-.02em}.top p{margin:4px 0 0;color:var(--mut);max-width:640px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stamp{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:7px 13px}
+.live{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.sec{margin-top:30px;scroll-margin-top:18px}.sec-h{margin-bottom:12px}.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}.sel{padding:9px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-weight:600;max-width:360px;min-width:220px;box-shadow:var(--sh);outline:0}.sel:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}.sec-h h2{margin:0;font-size:16px;letter-spacing:-.01em}.sec-h p{margin:1px 0 0;font-size:12.5px;color:var(--mut)}
+.grid{display:grid;gap:16px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);display:flex;flex-direction:column;min-width:0}
+.kh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kl{font-size:12.5px;font-weight:600;color:var(--tx2);line-height:1.3}
+.ki{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.t-blue{background:#e8ecff;color:#2f4bd8}.t-green{background:#dcfce7;color:#15803d}.t-amber{background:#fef3c7;color:#b45309}.t-violet{background:#ede9fe;color:#6d28d9}.t-rose{background:#ffe4e6;color:#be123c}.t-cyan{background:#cffafe;color:#0e7490}.t-slate{background:#eef1f6;color:#475569}
+.kv{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:8px 0 8px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:24px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip{white-space:normal;line-height:1.35}.chip.good{background:var(--good-bg);color:var(--good)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.neu{background:var(--neu-bg);color:var(--mut)}
+.kdt{font-size:11.5px;color:var(--mut)}
+.kn{font-size:11.5px;color:var(--mut);margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);line-height:1.4}
+.skel{background:linear-gradient(90deg,#eceff6 25%,#f6f8fc 50%,#eceff6 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:16px;height:148px}
+@keyframes sh{to{background-position:-200% 0}}
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.search{position:relative;flex:1;max-width:340px}.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;outline:0;box-shadow:var(--sh)}input:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+.tw{border-radius:16px;border:1px solid var(--bd);background:var(--card);overflow:auto;max-height:620px;box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:12px 16px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:#f8f9fd;cursor:pointer;user-select:none;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;z-index:1}
+th:hover{color:var(--pri)}td{font-variant-numeric:tabular-nums;color:var(--tx2)}td:first-child{font-weight:600;color:var(--tx)}
+tbody tr:hover{background:#f8f9fd}tr.click{cursor:pointer}tr.click.open{background:#f3f5ff}tr.sub td{background:#fafbff;font-size:13px}tr.sub td:first-child{border-left:3px solid var(--pri-soft)}.chev{display:inline-block;width:16px;color:var(--pri);font-size:11px}.cnt{margin-left:8px;font-size:11px;font-weight:500;color:var(--mut)}.ind{display:inline-block;width:22px;color:var(--mut);padding-left:6px}#tbm th:nth-child(2),#tbm td:nth-child(2){text-align:left}#tbm{min-width:0}#tbm th,#tbm td{padding:12px 10px}#tbm .pa .bar{width:44px}#tbm th{letter-spacing:.02em}.nm{max-width:190px;overflow:hidden;text-overflow:ellipsis}.rk{width:56px;color:var(--mut);font-weight:700}.top3{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-weight:700;font-size:12px}tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;position:sticky;bottom:0;background:#f8f9fd;color:var(--tx);border-top:1px solid var(--bd);border-bottom:0}
+.pa{display:flex;align-items:center;gap:10px;justify-content:flex-end}.pa .bar{width:70px;height:6px;background:#e6eaf3;border-radius:4px;overflow:hidden}.pa .bar i{display:block;height:100%;border-radius:4px}
+.unmapped{color:var(--mut);font-weight:500;font-style:italic}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:var(--sh)}
+.defs div{font-size:12.5px;color:var(--mut)}.defs b{display:block;color:var(--tx2);font-size:12.5px;margin-bottom:1px}
+footer{margin-top:22px;font-size:11.5px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 16px;margin:14px 0;display:none;font-weight:500}
+@media(max-width:1180px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:980px){.shell{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px}.brand{margin:0 12px 0 0}.navl,.side-foot{display:none}main{padding:20px 14px 36px}}
+@media(max-width:620px){.g5,.g4{grid-template-columns:1fr}}
+@media print{body{background:#fff}aside,.actions .btn,.tools .btn,.search{display:none}.shell{display:block}main{padding:0}.kpi,.tw,.defs{box-shadow:none}.tw{max-height:none;overflow:visible}th,tfoot td{position:static}.sec{break-inside:avoid}}
+.tl{display:flex;gap:10px;flex-wrap:wrap}.tl .sel{min-width:190px}
+.mlist{display:flex;flex-direction:column;gap:12px}
+.mc{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);display:grid;grid-template-columns:minmax(170px,1fr) minmax(260px,1.7fr) minmax(250px,1.1fr);gap:18px;align-items:center}
+.mc-n{display:flex;align-items:center;gap:12px;min-width:0}.s.ct{color:#475569}.s.ct.no{color:#b45309}#mstat{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){#mstat{grid-template-columns:1fr}}.kpi.clk{cursor:pointer}.kpi.clk.sel{outline:2px solid var(--pri)}.mc.fu{border-left-color:#16a34a}.s.fud{color:#15803d;font-weight:600}.s.fun{color:#b45309}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;max-width:min(560px,92vw);opacity:0;pointer-events:none;transition:.25s;z-index:60}#toast.show{opacity:1;transform:translateX(-50%)}.mnote.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:9px 12px}.mc-n b{font-size:14px;line-height:1.3;text-transform:uppercase;letter-spacing:.01em}.mc-n span.s{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.rkb{width:30px;height:30px;border-radius:50%;background:var(--neu-bg);color:var(--tx2);display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}.rkb.t{background:var(--pri-soft);color:var(--pri)}
+.mbig{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.mbig small{font-size:12px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:6px}
+.seg{height:8px;border-radius:5px;background:#e6eaf3;display:flex;overflow:hidden;margin:9px 0 8px}.seg i{display:block;height:100%}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tg{display:inline-flex;gap:5px;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tg.g{background:#dcfce7;color:#15803d}.tg.a{background:#fef3c7;color:#b45309}.tg.r{background:#ffe4e6;color:#be123c}.tg.v{background:#ede9fe;color:#6d28d9}.tg.b{background:#e8ecff;color:#2f4bd8}.tg.s{background:#eef1f6;color:#475569}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:9px;box-shadow:none}.btn.sm svg.i{width:15px;height:15px}
+.btn.wabtn{background:#16a34a;border-color:#16a34a;color:#fff}.btn.wabtn:hover{background:#15803d}
+.btn.ol{background:#fff;color:#15803d;border-color:#86d9a5}.btn.ol:hover{background:#f0fdf4}
+a.btn{text-decoration:none}
+.mst{grid-column:1/-1;border-top:1px dashed var(--bd);padding-top:12px;overflow:auto}
+.mst table{min-width:620px}.mst th{position:static;cursor:default;background:transparent}.mst th,.mst td{padding:8px 12px}.mst td:first-child{font-weight:500}
+.empty{background:var(--card);border:1px dashed var(--bd);border-radius:16px;padding:32px;text-align:center;color:var(--mut)}
+.mmask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:16px;z-index:50}.mmask[hidden]{display:none}
+.modal{background:#fff;border-radius:18px;width:min(660px,100%);max-height:92vh;overflow:auto;padding:22px 24px;box-shadow:0 24px 70px rgba(15,23,42,.35)}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--bd);margin-bottom:14px}
+.mlab{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pri)}.mh h3{margin:2px 0 2px;font-size:20px;letter-spacing:-.01em}.mh p{margin:0;color:var(--mut);font-size:12.5px}
+.flab{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.num{padding-left:14px;margin-bottom:16px;box-shadow:none}
+.wa{border-radius:14px;overflow:hidden;border:1px solid #cfd8d3}.wah{background:#075e54;color:#fff;display:flex;gap:12px;align-items:center;padding:12px 16px}.wah b{display:block}.wah span{font-size:11.5px;opacity:.8}
+.av{width:36px;height:36px;border-radius:50%;background:#dfe5e7;color:#075e54;display:grid;place-items:center;font-weight:700}
+.wab{background:#efeae2;padding:16px;max-height:330px;overflow:auto}
+.bub{background:#d9fdd3;border-radius:10px;padding:12px 14px;max-width:96%;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.55;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+#mmText{width:100%;min-height:280px;border:1px solid #b9c6bf;border-radius:10px;padding:12px;font:inherit;line-height:1.55;resize:vertical}
+.mnote{font-size:12px;color:var(--mut);margin:14px 0}
+.mf{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:1180px){.mc{grid-template-columns:1fr 1fr}.mc-n{grid-column:1/-1}.acts{justify-content:flex-start}}
+@media(max-width:700px){.mc{grid-template-columns:1fr}}
+@media print{.acts,.tools,.mmask{display:none!important}.mc{break-inside:avoid;box-shadow:none}}
+</style></head><body>
+<div class="shell">
+<main>
+  <div class="top">
+    <div class="tl2"><div class="brand"><img id="logoimg" alt="Logo perusahaan" hidden><div id="logofb" class="fb"><div class="logo" id="logo"></div><div><b>HC Report</b><span>Executive Dashboard</span></div></div></div><div><h1>Laporan Home Connected (HC)</h1><p id="sub">Rekap basis pelanggan dan status isolir per mitra.</p></div></div>
+    <div class="actions"><span class="stamp"><i class="live"></i><span id="stamp">Memuat data…</span></span><button class="btn pri" id="rf"></button><button class="btn" id="pr"></button></div>
+  </div>
+  <div id="err" class="err"></div>
+  <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Rekap pelanggan per mitra. Gunakan <b>Lihat pesan</b> untuk pratinjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirim ke mitra, dan <b>Preview PDF</b> untuk melihat laporan lengkap mitra tersebut.</p></div>
+    <div class="grid g4" id="mstat"></div>
+    <div class="tools" style="margin-top:16px"><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…"></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button></div></div>
+    <div id="mlist" class="mlist"></div></section>
+  <footer><span>Sumber: database ETL · zona waktu WIB</span><span id="ver"></span></footer>
+</main></div>
+<div class="mmask" id="mm" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mmName">
+  <div class="mh"><div><span class="mlab">Preview pesan WhatsApp</span><h3 id="mmName"></h3><p id="mmSub"></p></div><button class="btn" id="mmClose">Tutup ✕</button></div>
+  <label class="flab" for="mmNum">Nomor WhatsApp tujuan</label>
+  <input id="mmNum" class="num" inputmode="tel" placeholder="Contoh: 0812-3456-7890 (kosongkan untuk memilih kontak di WhatsApp)">
+  <div class="wa"><div class="wah"><div class="av" id="mmAv"></div><div><b id="mmTo"></b><span id="mmToN"></span></div></div>
+    <div class="wab"><div id="mmBubble" class="bub"></div><textarea id="mmText" hidden></textarea></div></div>
+  <p class="mnote warn" id="mmWarn" hidden><b>Alamat publik belum diatur.</b> Tautan di pesan baru bisa dibuka dari komputer ini saja, belum dari HP direksi. Atur <code>PUBLIC_URL</code> di file pengaturan dashboard.</p>
+  <p class="mnote">Pesan dapat diubah sebelum dikirim. <b>Kirim WA</b> membuat PDF laporan terbaru (PDF sebelumnya tetap tersimpan), lalu membuka WhatsApp dengan pesan berisi tautan laporan. Tautan ini tetap sama untuk mitra ini dan selalu membuka PDF yang terbaru. Nomor direksi diambil dari data kontak mitra; jika Anda mengubahnya, nomor baru disimpan di browser ini.</p>
+  <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
+</div></div>
+<script>
+const P={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tool:'<path d="M14.5 6.5a4 4 0 0 0-5.2 5L3 18l3 3 6.5-6.3a4 4 0 0 0 5-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+out:'<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',print:'<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>',
+dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+logo.innerHTML=ic("trend");
+(function(){const c=["logo.png","logo.svg","logo.webp","logo.jpg","logo.jpeg"];let i=0;logoimg.onload=()=>{logoimg.hidden=false;logofb.style.display="none"};logoimg.onerror=()=>{if(++i<c.length)logoimg.src="/"+c[i]};logoimg.src="/"+c[0]})();
+rf.innerHTML=ic("refresh")+"Segarkan data";pr.innerHTML=ic("print")+"Cetak / PDF";csvm.innerHTML=ic("dl")+"Ekspor rekap (CSV)";
+document.querySelectorAll("[data-ic]").forEach(a=>a.insertAdjacentHTML("afterbegin",ic(a.dataset.ic)));
+
+const nf=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("id-ID");
+const pc=(x,d=1)=>x.toFixed(d).replace(".",",")+"%";
+const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const fd=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${+d} ${MON[+m-1]} ${y}`};
+const UNMAPPED="(tanpa stasiun)",label=n=>n===UNMAPPED?"Belum terpetakan ke stasiun":n;
+let S=null,sortK="total",sortD=-1;
+
+// up: arah naik dianggap baik (true) atau buruk (false)
+function delta(cur,prev,upGood=true){
+  if(prev==null)return '<span class="chip neu">Belum ada pembanding kemarin</span>';
+  const d=cur-prev,p=prev?d/prev*100:0;
+  if(d===0)return `<span class="chip neu">Tidak berubah</span><span class="kdt">vs kemarin (${nf(prev)})</span>`;
+  const good=(d>0)===upGood;
+  return `<span class="chip ${good?"good":"bad"}">${d>0?"▲":"▼"} ${d>0?"+":""}${nf(d)} (${d>0?"+":""}${p.toFixed(1).replace(".",",")}%)</span><span class="kdt">vs kemarin ${nf(prev)}</span>`;
+}
+const kpi=(l,icn,tone,v,dline,note)=>`<div class="kpi"><div class="kh"><span class="kl">${l}</span><span class="ki t-${tone}">${ic(icn)}</span></div><div class="kv">${nf(v)}</div><div class="kd">${dline||""}</div>${note?`<div class="kn">${note}</div>`:""}</div>`;
+
+function render(){
+  const o=S.overall,p=S.prev,t=S.today_events,tot=o.total||1;
+  const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
+  stamp.textContent=`Data per ${fd(S.today)} · diperbarui ${wib} WIB`;
+  sub.textContent=`Rekap basis pelanggan dan status isolir per mitra di ${nf(S.stations.filter(x=>x.name!==UNMAPPED).length)} stasiun.`;
+  ver.textContent=`${nf(S.rowCount)} catatan pelanggan diproses`;
+
+  renderMitra();
+}
+
+const openM=new Set();
+let sortM="total",curM=null,editing=false,fstate="all",FU={};
+const fuDate=at=>fd(new Date(at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}));
+async function loadFU(){try{FU=await (await fetch("/api/followup")).json()}catch(e){}if(S)renderMitra()}
+async function setFU(name,done){if(done)FU[name]={at:new Date().toISOString()};else delete FU[name];renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
+const SORTS=[["total","Urutkan: Total HC"],["isolirAll","Urutkan: Pelanggan isolir"],["aktif","Urutkan: HC Aktif"],["siap","Urutkan: Siap diambil"],["isoT","Urutkan: Isolir hari ini"],["woOpen","Urutkan: WO Open"],["name","Urutkan: Nama (A–Z)"]];
+const isoAll=r=>(r.isoOnly||0)+(r.siap||0);
+const keyv=(r,k)=>k==="isolirAll"?isoAll(r):(r[k]||0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mlist(){
+  const s=qm.value.trim().toLowerCase();
+  return (S.mitras||[]).filter(r=>r.name!=="(tanpa mitra)"&&r.name.toLowerCase().includes(s)&&(fstate==="all"||(fstate==="done")===!!FU[r.name]))
+    .sort((a,b)=>sortM==="name"?a.name.localeCompare(b.name):keyv(b,sortM)-keyv(a,sortM));
+}
+function stRows(r){
+  return (r.stations||[]).slice().sort((p,q)=>q.total-p.total).map(z=>`<tr><td>${esc(label(z.name))}</td><td>${nf(z.total)}</td><td>${nf(z.aktif)}</td><td>${nf(z.isolir)}</td><td>${nf(z.dismantled)}</td><td>${nf(z.isoT)}</td><td>${nf(z.woOpen)}</td></tr>`).join("");
+}
+function mcard(r,i){
+  const t=r.total||1,w=x=>(x/t*100).toFixed(2)+"%",open=openM.has(r.name),n=(r.stations||[]).length;
+  const tg=(c,l,v)=>`<span class="tg ${c}">${l} ${nf(v)}</span>`;
+  return `<div class="mc${FU[r.name]?" fu":""}" data-m="${encodeURIComponent(r.name)}">
+    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun</span>${r.contact&&(r.contact.director||r.contact.phone)?`<span class="s ct">Direksi: ${esc(r.contact.director||"–")}${r.contact.phone?" · "+esc(r.contact.phone):""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`}${FU[r.name]?`<span class="s fud">✓ Sudah di-follow up · ${fuDate(FU[r.name].at)}</span>`:`<span class="s fun">Belum di-follow up</span>`}</div></div>
+    <div><div class="mbig">${nf(r.total)}<small>total pelanggan (HC) · ${nf(isoAll(r))} isolir</small></div>
+      <div class="seg" title="Aktif · Isolir · Dismantle"><i style="width:${w(r.aktif)};background:#22c55e"></i><i style="width:${w(isoAll(r))};background:#f59e0b"></i><i style="width:${w(r.dismantled)};background:#8b5cf6"></i></div>
+      <div class="tags">${tg("g","Aktif",r.aktif)}${tg("a","Isolir",isoAll(r))}${tg("v","Dismantle",r.dismantled)}${tg("b","Isolir hari ini",r.isoT)}${tg("s","WO open",r.woOpen)}</div></div>
+    <div class="acts">
+      <button class="btn sm" data-act="view">${ic("eye")}Lihat pesan</button>
+      <button class="btn sm wabtn" data-act="wa">${ic("send")}Kirim WA</button>
+      <button class="btn sm ol" data-act="pdf">${ic("eye")}Preview PDF</button>
+      <button class="btn sm" data-act="st">${ic("list")}${open?"Tutup stasiun":"Lihat stasiun"}</button></div>
+    ${open?`<div class="mst"><table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir*</th><th>Dismantle</th><th>Isolir Hari Ini</th><th>WO Open</th></tr></thead><tbody>${stRows(r)}</tbody></table><div class="s" style="margin-top:6px">* termasuk perangkat siap diambil</div></div>`:""}
+  </div>`;
+}
+function renderMitra(){
+  const L=mlist();
+  const all=(S.mitras||[]).filter(r=>r.name!=="(tanpa mitra)"),nd=all.filter(r=>FU[r.name]).length;
+  const cl=(h,f)=>h.replace('<div class="kpi"','<div class="kpi clk'+(fstate===f?" sel":"")+'" data-f="'+f+'" title="Klik untuk menyaring daftar"');
+  mstat.innerHTML=
+    cl(kpi("Jumlah Mitra","user","blue",all.length,"","Tampilkan semua mitra"),"all")
+   +cl(kpi("Sudah di-follow up ke mitra","check","green",nd,"",`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra`),"done")
+   +cl(kpi("Belum di-follow up ke mitra","pause","amber",all.length-nd,"","Mitra yang belum dihubungi"),"todo");
+  mlist_.innerHTML=L.length?L.map(mcard).join(""):'<div class="empty">Mitra tidak ditemukan</div>';
+}
+const mlist_=document.getElementById("mlist");
+msort.innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
+msort.onchange=()=>{sortM=msort.value;renderMitra()};
+qm.oninput=()=>S&&renderMitra();
+mstat.addEventListener("click",e=>{const c=e.target.closest("[data-f]");if(!c)return;fstate=fstate===c.dataset.f?"all":c.dataset.f;renderMitra()});
+loadFU();
+
+// ---- pesan WhatsApp ----
+function greeting(){const h=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(new Date()),10);return h<11?"pagi":h<15?"siang":h<18?"sore":"malam"}
+function buildMsg(m,url){
+  const top=(m.stations||[]).filter(z=>z.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
+  const L=[`Selamat ${greeting()} Bapak/Ibu${dirName(m)?" "+dirName(m):""},`,"",`Kami menyampaikan rekap pelanggan Mitra *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan:*",
+    `- Total pelanggan (HC): *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*`,`- Isolir: *${nf(isoAll(m))}*`,`- Sudah dismantle: *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`,`- WO open: *${nf(m.woOpen)}*`];
+  if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak:*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
+  L.push("","Laporan lengkap (posisi keseluruhan, pergerakan hari ini, tim & work order, dan detail per stasiun) dapat dibuka pada tautan berikut:",url||"(tautan laporan)","","Mohon bantuannya untuk menindaklanjuti pelanggan yang masih berstatus isolir.","","Terima kasih.");
+  return L.join("\n");
+}
+const fmtWA=t=>esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
+const waNum=v=>{let d=(v||"").replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);else if(d.startsWith("8"))d="62"+d;return d};
+const numKey=n=>"hc_wa_"+n;
+const savedNum=m=>{let v="";try{v=localStorage.getItem(numKey(m.name))||""}catch(e){}return v||(m.contact&&m.contact.phone)||""};
+const dirName=m=>(m.contact&&m.contact.director||"").trim();
+function showBubble(){mmBubble.innerHTML=fmtWA(mmText.value)}
+async function openModal(name){
+  const m=S.mitras.find(x=>x.name===name);if(!m)return;
+  curM=m;editing=false;
+  let url="",pub=true;try{const j=await (await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name))).json();url=j.url||"";pub=!!j.public}catch(e){}
+  mmWarn.hidden=pub;
+  mmName.textContent=m.name.trim();
+  mmSub.textContent=`${nf(isoAll(m))} pelanggan isolir · ${nf(m.total)} total pelanggan`;
+  mmTo.textContent=dirName(m)?("Direksi: "+dirName(m)):m.name.trim();mmAv.textContent=(dirName(m)||m.name).trim().charAt(0).toUpperCase();
+  const saved=savedNum(m);
+  mmNum.value=saved;mmToN.textContent=saved?("+"+waNum(saved)):"Nomor belum diisi";
+  mmText.value=buildMsg(m,url);mmText.hidden=true;mmBubble.hidden=false;mmEdit.textContent="Ubah pesan";showBubble();
+  mm.hidden=false;document.body.style.overflow="hidden";
+}
+function closeModal(){mm.hidden=true;document.body.style.overflow=""}
+function toast(t){let e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;e.className="show";clearTimeout(e._t);e._t=setTimeout(()=>e.className="",9000)}
+function getPdf(m){const a=document.createElement("a");a.href="/api/mitra-pdf?mitra="+encodeURIComponent(m.name);a.download="";document.body.appendChild(a);a.click();a.remove();toast("Menyiapkan file PDF laporan "+m.name.trim()+"… (sekitar 10 detik).")}
+// Kirim WA: buat PDF baru (arsip lama tetap disimpan), tautan tetap mitra otomatis menunjuk ke PDF baru, lalu buka WhatsApp.
+async function sendWA(m,msgFn,numRaw){
+  const w=window.open("about:blank","_blank");
+  toast("Membuat laporan PDF terbaru untuk "+m.name.trim()+"… (sekitar 10 detik)");
+  try{
+    const r=await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name),{method:"POST"});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||"gagal");
+    const msg=typeof msgFn==="function"?msgFn(j.url):msgFn;
+    try{if(numRaw)localStorage.setItem(numKey(m.name),numRaw)}catch(e){}
+    setFU(m.name,true);
+    const url="https://wa.me/"+waNum(numRaw)+"?text="+encodeURIComponent(msg);
+    if(w){w.opener=null;w.location.href=url}else window.location.href=url;
+    toast(j.public?"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.":"PDF terbaru dibuat. Perhatian: alamat publik belum diatur, tautan hanya bisa dibuka dari komputer ini.");
+  }catch(e){if(w)w.close();toast("Gagal membuat laporan: "+e.message)}
+}
+mmClose.onclick=closeModal;
+mmPdf.onclick=()=>getPdf(curM);
+mm.addEventListener("click",e=>{if(e.target===mm)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mm.hidden)closeModal()});
+mmNum.oninput=()=>{mmToN.textContent=mmNum.value.trim()?("+"+waNum(mmNum.value)):"Nomor belum diisi"};
+mmEdit.onclick=()=>{editing=!editing;mmText.hidden=!editing;mmBubble.hidden=editing;mmEdit.textContent=editing?"Selesai ubah":"Ubah pesan";if(!editing)showBubble()};
+mmCopy.onclick=async()=>{try{await navigator.clipboard.writeText(mmText.value)}catch(e){mmText.hidden=false;mmText.select();document.execCommand("copy");mmText.hidden=!editing}mmCopy.textContent="Tersalin ✓";setTimeout(()=>mmCopy.textContent="Salin pesan",1600)};
+mmSend.onclick=()=>{if(editing){editing=false;mmText.hidden=true;mmBubble.hidden=false;mmEdit.textContent="Ubah pesan";showBubble()}sendWA(curM,mmText.value,mmNum.value.trim())};
+mlist_.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const name=decodeURIComponent(b.closest(".mc").dataset.m),act=b.dataset.act;
+  if(act==="xls")return;
+  if(act==="view")openModal(name);
+  else if(act==="wa"){const m=S.mitras.find(x=>x.name===name);sendWA(m,u=>buildMsg(m,u),savedNum(m))}
+  else if(act==="pdf")window.open("/report.html?mitra="+encodeURIComponent(name),"_blank","noopener");
+  else if(act==="fu")setFU(name,!FU[name]);
+  else if(act==="st"){openM.has(name)?openM.delete(name):openM.add(name);renderMitra()}
+});
+
+// ---- ekspor rekap ----
+csvm.onclick=()=>{
+  const q2=v=>'"'+String(v).replace(/"/g,'""')+'"',R=mlist();
+  const L=[["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini","WO Open"].join(",")];
+  R.forEach((r,i)=>{L.push([i+1,q2(r.name),"",r.total,r.aktif,r.isoOnly||0,r.siap||0,r.dismantled,r.isoT,r.woOpen].join(","));
+    (r.stations||[]).forEach(z=>L.push(["",q2(r.name),q2(label(z.name)),z.total,z.aktif,z.isolir,"",z.dismantled,z.isoT,z.woOpen].join(",")))});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.join("\n")],{type:"text/csv"}));a.download="rekap-mitra-"+S.today+".csv";a.click();
+};
+
+function skeleton(){mstat.innerHTML=Array(4).fill('<div class="skel"></div>').join("")}
+async function load(f){
+  err.style.display="none";rf.disabled=true;if(!S)skeleton();
+  try{const r=await fetch("/api/stats"+(f?"?refresh":""));const j=await r.json();if(j.error)throw new Error(j.error);S=j;render()}
+  catch(e){err.style.display="block";err.textContent="Data belum dapat dimuat: "+e.message+". Silakan coba segarkan kembali beberapa saat lagi."}
+  rf.disabled=false;
+}
+document.querySelectorAll("aside a").forEach(a=>a.onclick=()=>{document.querySelectorAll("aside a").forEach(x=>x.classList.remove("on"));a.classList.add("on")});
+rf.onclick=()=>load(true);pr.onclick=()=>window.print();load();
+</script></body></html>

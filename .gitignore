@@ -1,0 +1,6 @@
+# Rahasia & data pribadi - JANGAN diunggah
+.env
+data/
+server.log
+node_modules/
+*.pdf
