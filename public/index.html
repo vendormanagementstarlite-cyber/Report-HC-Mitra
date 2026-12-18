@@ -189,6 +189,10 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
 .actions{align-items:center}
 #mstat .kpi,#mstat .kpi.sel{max-width:none;min-width:0}
 @media(max-width:760px){.lg{width:54px;height:54px}.lg img{width:36px;height:36px}.ttl small{font-size:10px}.top{gap:12px}}
+/* tombol kartu mitra selalu satu baris, tidak terpecah 2+2 */
+.acts .btn{white-space:nowrap}
+@media(min-width:1181px){.mc{grid-template-columns:minmax(190px,.8fr) minmax(300px,2fr)}.acts{grid-column:1/-1;flex-wrap:nowrap;justify-content:flex-end;padding-top:12px;border-top:1px solid #e6eaf3}}
+@media(min-width:1560px){.mc{grid-template-columns:minmax(200px,.75fr) minmax(320px,1.8fr) auto}.acts{grid-column:auto;padding-top:0;border-top:0}}
 </style></head><body>
 <div class="shell">
 <main>
