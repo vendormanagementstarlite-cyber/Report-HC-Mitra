@@ -315,7 +315,7 @@ function buildMsg(m,url){
     `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(isoAll(m))}*${pc(isoAll(m),m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`,`- Work order terbuka: *${nf(m.woOpen)}*`];
   if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
   if(url)L.push("","Rincian lengkap per stasiun dapat dibuka melalui tautan berikut:",url);
-  L.push("","Mohon kesediaan Bapak/Ibu untuk menindaklanjuti pelanggan yang masih berstatus isolir. Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.","","Hormat kami,","Tim Vendor Management Starlite");
+  L.push("","Mohon kesediaan Bapak/Ibu untuk menindaklanjuti pelanggan yang masih berstatus isolir. Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.");
   return L.join("\n");
 }
 const fmtWA=t=>esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
