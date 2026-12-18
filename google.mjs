@@ -1,5 +1,5 @@
 // Integrasi Google (Drive + Sheets) memakai akun layanan (service account). Tanpa dependensi.
-// Aktif hanya jika GOOGLE_SA_FILE menunjuk ke file kunci JSON yang valid. Lihat README.
+// Aktif jika GOOGLE_SA_JSON (isi kunci JSON, boleh base64) atau GOOGLE_SA_FILE (path file kunci) valid. Lihat README.
 import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -10,6 +10,16 @@ const env = () => process.env;
 let sa = null, saPath = null, tok = null;
 
 function loadSA() {
+  const j = env().GOOGLE_SA_JSON;
+  if (j) {
+    if (sa && saPath === "env") return sa;
+    try {
+      const t = j.trim();
+      sa = JSON.parse(t.startsWith("{") ? t : Buffer.from(t, "base64").toString("utf8"));
+      saPath = "env";
+    } catch { sa = null; }
+    return sa && sa.client_email && sa.private_key ? sa : null;
+  }
   const raw = env().GOOGLE_SA_FILE;
   if (!raw) return null;
   const p = path.resolve(here, raw);
