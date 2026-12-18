@@ -155,7 +155,7 @@ th{transition:color .2s,background .2s}th:hover{background:#eef4ff}
 <main>
   <div class="top">
     <div class="tl2"><div class="brand"><img id="logoimg" alt="Logo perusahaan" hidden><div id="logofb" class="fb"><div class="logo" id="logo"></div><div><b>HC Report</b><span>Executive Dashboard</span></div></div></div><div><h1>Laporan Home Connected (HC)</h1><p id="sub">Rekap basis pelanggan dan status isolir per mitra.</p></div></div>
-    <div class="actions"><span class="stamp"><i class="live"></i><span id="stamp">Memuat data…</span></span><button class="btn pri" id="rf"></button><button class="btn" id="pr"></button><a class="btn" id="lo" href="/logout" hidden>Keluar</a></div>
+    <div class="actions"><span class="stamp"><i class="live"></i><span id="stamp">Memuat data…</span></span><button class="btn pri" id="rf"></button><a class="btn" id="lo" href="/logout" hidden>Keluar</a></div>
   </div>
   <div id="err" class="err"></div>
   <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Rekap pelanggan per mitra. Gunakan <b>Lihat pesan</b> untuk pratinjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirim ke mitra, dan <b>Preview PDF</b> untuk melihat laporan lengkap mitra tersebut.</p></div>
@@ -187,7 +187,7 @@ dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',plus:'<circle cx="12" cy="12" 
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 logo.innerHTML=ic("trend");
 (function(){const c=["logo.png","logo.svg","logo.webp","logo.jpg","logo.jpeg"];let i=0;logoimg.onload=()=>{logoimg.hidden=false;logofb.style.display="none"};logoimg.onerror=()=>{if(++i<c.length)logoimg.src="/"+c[i]};logoimg.src="/"+c[0]})();
-rf.innerHTML=ic("refresh")+"Segarkan data";pr.innerHTML=ic("print")+"Cetak / PDF";csvm.innerHTML=ic("dl")+"Ekspor rekap (CSV)";
+rf.innerHTML=ic("refresh")+"Segarkan data";csvm.innerHTML=ic("dl")+"Ekspor rekap (CSV)";
 document.querySelectorAll("[data-ic]").forEach(a=>a.insertAdjacentHTML("afterbegin",ic(a.dataset.ic)));
 
 const nf=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("id-ID");
@@ -358,6 +358,6 @@ async function load(f){
   rf.disabled=false;
 }
 document.querySelectorAll("aside a").forEach(a=>a.onclick=()=>{document.querySelectorAll("aside a").forEach(x=>x.classList.remove("on"));a.classList.add("on")});
-rf.onclick=()=>load(true);pr.onclick=()=>window.print();if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))document.getElementById("lo").hidden=false;load();
+rf.onclick=()=>load(true);if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))document.getElementById("lo").hidden=false;load();
 document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".mc,.kpi");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
 </script></body></html>
