@@ -87,7 +87,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   async function makePdf(name){
     const f=document.createElement("iframe");
     f.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0";
-    f.src="report.html?mitra="+encodeURIComponent(name);
+    f.src="report.html?pdf=1&mitra="+encodeURIComponent(name);
     document.body.appendChild(f);
     try{
       await new Promise((ok,no)=>{f.onload=ok;setTimeout(()=>no(new Error("laporan tidak termuat")),20000)});
@@ -98,7 +98,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       await new Promise((ok,no)=>{const s=d.createElement("script");s.src="vendor/html2pdf.bundle.min.js";s.onload=ok;s.onerror=()=>no(new Error("pustaka PDF gagal dimuat"));d.head.appendChild(s)});
       const el=d.getElementById("p");
       // opsi dibuat di realm iframe (pustaka memeriksa instanceof Array di dalam iframe)
-      const opt=w.JSON.parse(JSON.stringify({margin:[6,6,6,6],image:{type:"jpeg",quality:0.9},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".card"]}}));
+      const opt=w.JSON.parse(JSON.stringify({margin:[6,6,6,6],image:{type:"jpeg",quality:0.9},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],before:[".pb"],avoid:["tr",".c",".pr",".note"]}}));
       const uri=await w.html2pdf().set(opt).from(el).outputPdf("datauristring");
       return String(uri).split(",")[1];
     }finally{f.remove()}

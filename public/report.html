@@ -4,22 +4,63 @@
 <style>
 @page{size:A4;margin:12mm 11mm}
 *{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:#eef1f7;font:12px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a}
-.page{max-width:794px;margin:16px auto;background:#fff;padding:26px 28px;border-radius:10px;box-shadow:0 2px 14px rgba(15,23,42,.12)}
+body{margin:0;background:#eef1f7;font:12.5px/1.5 "Plus Jakarta Sans",Inter,"Segoe UI",system-ui,sans-serif;color:#0f172a}
+.page{max-width:794px;margin:16px auto;background:#fff;padding:28px 30px 22px;border-radius:10px;box-shadow:0 2px 14px rgba(15,23,42,.12)}
 @media print{body{background:#fff}.page{margin:0;padding:0;max-width:none;box-shadow:none;border-radius:0}.bar{display:none}}
 .bar{max-width:794px;margin:14px auto 0;display:flex;justify-content:flex-end}.bar button{font:inherit;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
-.hd{display:flex;gap:14px;align-items:center;border-bottom:2px solid #3b50e0;padding-bottom:12px;margin-bottom:6px}
-.hd img{width:50px;height:50px;object-fit:contain;flex:none}.hd .t{flex:1;min-width:0}.hd .r{line-height:1.55;white-space:nowrap}.ft span:last-child{text-align:right}.hd small{color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:700}
-.hd h1{margin:1px 0 0;font-size:19px;letter-spacing:-.01em}.hd .r{text-align:right;color:#475569;font-size:11px}.hd .r b{color:#0f172a}
-h2{font-size:13px;margin:18px 0 2px;color:#1e293b;letter-spacing:-.005em}h2+p{margin:0 0 8px;color:#64748b;font-size:10.5px}
-.g{display:grid;gap:9px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
-.c{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;break-inside:avoid;border-top:3px solid var(--k,#3b50e0)}
-.c .l{font-size:10.5px;color:#64748b;font-weight:600}.c .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:3px 0;font-variant-numeric:tabular-nums}.c .n{font-size:10px;color:#64748b}
-.ch{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700}.good{background:#dcfce7;color:#15803d}.bad{background:#ffe4e6;color:#be123c}.neu{background:#eef1f6;color:#475569}
+body.pdf .bar{display:none}
+
+/* kepala laporan */
+.hd{display:flex;gap:16px;align-items:center;padding-bottom:14px;border-bottom:3px solid #1d4ed8}
+.hd img{width:54px;height:54px;object-fit:contain;flex:none}
+.hd .t{flex:1;min-width:0}
+.hd small{display:block;color:#1d4ed8;text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:800}
+.hd h1{margin:2px 0 0;font-size:21px;line-height:1.2;letter-spacing:-.01em;color:#0b1e45}
+.hd .r{text-align:right;color:#475569;font-size:11px;line-height:1.6;white-space:nowrap}.hd .r b{color:#0f172a;font-size:12px}
+
+/* ringkasan kalimat */
+.sum{margin:14px 0 4px;padding:12px 14px;background:#f1f6ff;border:1px solid #dbe7ff;border-left:4px solid #1d4ed8;border-radius:8px;font-size:12px;line-height:1.65;color:#1e293b}
+.sum b{color:#0b1e45}
+
+h2{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:20px 0 2px;color:#0b1e45;letter-spacing:-.005em}
+h2:before{content:"";width:4px;height:14px;border-radius:2px;background:#1d4ed8}
+h2+p{margin:0 0 9px;color:#64748b;font-size:11px}
+h2.pb{page-break-before:always;break-before:page}
+.html2pdf__page-break{height:0}
+
+.g{display:grid;gap:10px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.c{border:1px solid #e2e8f0;border-radius:10px;padding:11px 13px;break-inside:avoid;border-top:3px solid var(--k,#1d4ed8);background:#fff}
+.c .l{font-size:11px;color:#475569;font-weight:700}
+.c .v{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:4px 0 3px;font-variant-numeric:tabular-nums;color:#0b1e45}
+.c .n{font-size:10.5px;color:#64748b;line-height:1.5}
+.c .n b{color:#334155}
+.ch{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700;margin-bottom:2px}
+.good{background:#dcfce7;color:#15803d}.bad{background:#ffe4e6;color:#be123c}.neu{background:#eef1f6;color:#475569}
+
+/* stasiun prioritas */
+.pr{border:1px solid #e2e8f0;border-radius:10px;padding:6px 14px;break-inside:avoid}
+.pr .row{display:grid;grid-template-columns:22px 130px 1fr 170px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9}
+.pr .row:last-child{border-bottom:0}
+.pr .no{width:20px;height:20px;border-radius:50%;background:#fff4e0;color:#b45309;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.pr .nm{font-weight:700;color:#0f172a;font-size:11.5px}
+.pr .bar2{height:8px;border-radius:99px;background:#f1f5f9;overflow:hidden}.pr .bar2 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#ea580c)}
+.pr .vv{text-align:right;white-space:nowrap;font-size:11px;color:#475569;font-variant-numeric:tabular-nums}.pr .vv b{color:#0f172a;font-size:12px}
+
+/* tabel */
 table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px}thead{display:table-header-group}
-th{background:#f1f4fb;text-align:right;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.04em}td{padding:5px 8px;border-bottom:1px solid #edf0f6;text-align:right;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}tr{break-inside:avoid}tfoot td{font-weight:700;background:#f8fafc;border-top:2px solid #cbd5e1}
-.ft{margin-top:16px;padding-top:8px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:10px;display:flex;justify-content:space-between}
+th{background:#0b2a5b;color:#fff;text-align:right;padding:7px 9px;font-size:10px;letter-spacing:.03em;font-weight:700}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{padding:6px 9px;border-bottom:1px solid #edf0f6;text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even) td{background:#f8fafc}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}tr{break-inside:avoid}
+td.iso{background:#fff7ea!important;font-weight:700;color:#9a3412}th.iso{background:#b45309}
+td.z{color:#cbd5e1;font-weight:400}
+tfoot td{font-weight:800;background:#e8eefb!important;border-top:2px solid #0b2a5b;color:#0b1e45}
+
+/* keterangan & kaki */
+.note{margin-top:16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:10.5px;color:#475569;line-height:1.7;break-inside:avoid}
+.note b{color:#0f172a}
+.ft{margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:10px;display:flex;justify-content:space-between;gap:12px}
 .msg{padding:40px;text-align:center;color:#64748b}
 </style></head><body>
 <div class="bar"><button onclick="print()">Cetak / Simpan PDF</button></div>
@@ -29,18 +70,22 @@ const nf=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("id-ID");
 const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const fd=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${+d} ${MON[+m-1]} ${y}`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=(a,b)=>b?(a/b*100).toFixed(1).replace(".",",")+"%":"–";
 const card=(l,v,n,k)=>`<div class="c" style="--k:${k}"><div class="l">${l}</div><div class="v">${nf(v)}</div><div class="n">${n||""}</div></div>`;
+// perubahan dibanding kemarin (jika ada data kemarin)
 function dl(cur,prev,upGood){
-  if(prev==null)return'<span class="ch neu">Pembanding mulai besok</span>';
-  const d=cur-prev,p=prev?d/prev*100:0;
-  if(!d)return`<span class="ch neu">Tidak berubah</span> vs kemarin ${nf(prev)}`;
+  if(prev==null)return"";
+  const d=cur-prev;
+  if(!d)return'<span class="ch neu">Tidak berubah dari kemarin</span><br>';
   const good=(d>0)===upGood;
-  return`<span class="ch ${good?"good":"bad"}">${d>0?"▲ +":"▼ "}${nf(d)} (${d>0?"+":""}${p.toFixed(1).replace(".",",")}%)</span> vs kemarin ${nf(prev)}`;
+  return`<span class="ch ${good?"good":"bad"}">${d>0?"▲ +":"▼ "}${nf(d)} dari kemarin</span><br>`;
 }
 (async()=>{
-  const name=new URLSearchParams(location.search).get("mitra")||"";
+  const q=new URLSearchParams(location.search);
+  if(q.get("pdf"))document.body.classList.add("pdf");
+  const name=q.get("mitra")||"";
   let S=null;try{const d=sessionStorage.getItem("hc_data");if(d)S=JSON.parse(d).stats}catch(e){}  // versi GitHub: data dari sesi login
-  if(!S)S=await (await fetch("/api/stats"+(new URLSearchParams(location.search).get("k")?"?k="+encodeURIComponent(new URLSearchParams(location.search).get("k")):""))).json();
+  if(!S)S=await (await fetch("/api/stats"+(q.get("k")?"?k="+encodeURIComponent(q.get("k")):""))).json();
   const m=(S.mitras||[]).find(x=>x.name===name);
   if(!m){p.innerHTML='<div class="msg">Mitra tidak ditemukan.</div>';return}
   const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]
@@ -50,40 +95,53 @@ function dl(cur,prev,upGood){
   const wo=m.wo||{};
   const rows=(m.stations||[]).slice().sort((a,b)=>b.total-a.total);
   const T=rows.reduce((a,r)=>{["total","aktif","isolir","dismantled","isoT","woOpen"].forEach(k=>a[k]=(a[k]||0)+(r[k]||0));return a},{});
+  const stName=r=>r.name==="(tanpa stasiun)"?"Belum terpetakan ke stasiun":r.name;
+  const top=rows.filter(r=>r.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
+  const topMax=top.length?top[0].isolir:1;
   const np=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});
   document.title=`${name.trim()} (${np.day}-${np.month}-${np.year} ${np.hour}.${np.minute})`; // nama berkas saat disimpan sebagai PDF
+  const z=v=>v?nf(v):"–"; // angka nol tampil samar
+  const zc=v=>v?"":' class="z"';
   p.innerHTML=`
   <div class="hd"><img src="/logo.png" alt="" onerror="this.style.display='none'"><div class="t"><small>Laporan Home Connect (HC)</small><h1>${esc(name.trim())}</h1></div>
     <div class="r"><b>Per ${fd(S.today)}</b><br>Diperbarui ${wib} WIB${dir?`<br>Kepada Yth. Direksi ${esc(dir)}`:""}</div></div>
 
-  <h2>Posisi Keseluruhan</h2><p>Kondisi pelanggan saat ini dan perubahannya dibandingkan kemarin.</p>
+  <div class="sum">Per <b>${fd(S.today)}</b>, ${esc(name.trim())} memiliki <b>${nf(m.total)} pelanggan</b> (HC), terdiri dari <b>${nf(m.aktif)} aktif</b> (${pct(m.aktif,m.total)}), <b>${nf(m.isolir)} isolir</b> (${pct(m.isolir,m.total)}), dan <b>${nf(m.dismantled)} sudah dismantle</b> (${pct(m.dismantled,m.total)}). Hari ini tercatat <b>${nf(m.isoT)} pelanggan baru berstatus isolir</b> dan terdapat <b>${nf(m.woOpen)} work order</b> yang masih terbuka.</div>
+
+  <h2>Posisi Pelanggan</h2><p>Kondisi seluruh pelanggan saat ini.</p>
   <div class="g g4">
-   ${card("Total HC",m.total,dl(m.total,pv&&pv[0],true),"#3b50e0")}
-   ${card("HC Aktif",m.aktif,dl(m.aktif,pv&&pv[1],true),"#16a34a")}
-   ${card("HC Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false)+"<br>Isolir + perangkat siap diambil","#f59e0b")}
-   ${card("Dismantled",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+"<br>Perangkat sudah diambil","#8b5cf6")}
+   ${card("Total Pelanggan (HC)",m.total,dl(m.total,pv&&pv[0],true)+"Seluruh pelanggan terdaftar","#1d4ed8")}
+   ${card("Pelanggan Aktif",m.aktif,dl(m.aktif,pv&&pv[1],true)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false)+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
+   ${card("Sudah Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
   <h2>Pergerakan Hari Ini</h2><p>Perkembangan pelanggan pada ${fd(S.today)}.</p>
   <div class="g g4">
-   ${card("Total HC Baru",m.newT,"Aktivasi hari ini","#3b50e0")}
-   ${card("HC Aktif Baru",m.newAktifT,"Aktivasi hari ini yang berstatus aktif","#16a34a")}
-   ${card("HC Isolir Hari Ini",m.isoT,"Tanggal isolir jatuh hari ini","#f59e0b")}
-   ${card("Dismantled Hari Ini",dd,dd==null?"Tersedia mulai besok":"Selisih terhadap kemarin","#8b5cf6")}
+   ${card("Pelanggan Baru",m.newT,"Aktivasi hari ini","#1d4ed8")}
+   ${card("Baru &amp; Berstatus Aktif",m.newAktifT,"Dari aktivasi hari ini","#16a34a")}
+   ${card("Isolir Baru",m.isoT,"Jatuh tempo isolir hari ini","#f59e0b")}
+   ${card("Dismantle Hari Ini",dd,dd==null?"Tersedia mulai besok":"Selisih terhadap kemarin","#8b5cf6")}
   </div>
 
-  <h2>Tim &amp; Work Order</h2><p>Jumlah Sales dan IKR aktif per kemarin (${fd(S.yesterday)}), serta WO Open pada posisi hari ini.</p>
+  <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>
   <div class="g g3">
-   ${card("Sales Aktif",m.salesY,"Posisi kemarin · hari ini: "+nf(m.salesT),"#3b50e0")}
-   ${card("IKR Aktif",m.ikrY,"Posisi kemarin · hari ini: "+nf(m.ikrT),"#16a34a")}
-   ${card("WO Open",m.woOpen,`Menunggu pembayaran pertama ${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}<br>Menunggu penugasan ${nf(wo["MENUNGGU PENUGASAN"]||0)}<br>Menunggu kunjungan ${nf(wo["MENUNGGU KUNJUNGAN"]||0)}<br>WO masuk hari ini ${nf(m.woT)} · kemarin ${nf(m.woY)}`,"#0891b2")}
+   ${card("Sales Aktif",m.salesY,"Posisi kemarin · hari ini: <b>"+nf(m.salesT)+"</b>","#1d4ed8")}
+   ${card("IKR Aktif",m.ikrY,"Posisi kemarin · hari ini: <b>"+nf(m.ikrT)+"</b>","#16a34a")}
+   ${card("WO Terbuka",m.woOpen,`Menunggu pembayaran pertama: <b>${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}</b><br>Menunggu penugasan: <b>${nf(wo["MENUNGGU PENUGASAN"]||0)}</b><br>Menunggu kunjungan: <b>${nf(wo["MENUNGGU KUNJUNGAN"]||0)}</b>`,"#0891b2")}
   </div>
 
-  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari total HC terbesar.</p>
-  <table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir</th><th>Dismantle</th><th>Isolir hari ini</th><th>WO Open</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${esc(r.name==="(tanpa stasiun)"?"Belum terpetakan ke stasiun":r.name)}</td><td>${nf(r.total)}</td><td>${nf(r.aktif)}</td><td>${nf(r.isolir)}</td><td>${nf(r.dismantled)}</td><td>${nf(r.isoT)}</td><td>${nf(r.woOpen)}</td></tr>`).join("")}
+  ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>
+  <div class="pr">${top.map((r,i)=>`<div class="row"><div class="no">${i+1}</div><div class="nm">${esc(stName(r))}</div><div class="bar2"><i style="width:${Math.max(4,Math.round(r.isolir/topMax*100))}%"></i></div><div class="vv"><b>${nf(r.isolir)}</b> pelanggan · ${pct(r.isolir,m.isolir)}</div></div>`).join("")}</div>`:""}
+
+  <h2 class="pb">Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak.</p>
+  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th>Isolir baru</th><th>WO terbuka</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(r.isoT)}>${z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
   </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
-  <div class="ft"><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span>Catatan: HC Isolir mencakup status Isolir dan Perangkat Siap Diambil</span></div>`;
+
+  <div class="note"><b>Keterangan istilah</b><br>
+   <b>HC</b> (Home Connect): pelanggan yang terdaftar pada mitra, terdiri dari aktif, isolir, dan dismantle. · <b>Isolir</b>: layanan sedang dinonaktifkan sementara, termasuk pelanggan dengan status perangkat siap diambil. · <b>Dismantle</b>: perangkat sudah diambil dari pelanggan. · <b>WO</b>: work order, yaitu pekerjaan pemasangan atau kunjungan yang masih berjalan.</div>
+  <div class="ft"><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span>Dibuat otomatis pada ${np.day}-${np.month}-${np.year} ${np.hour}.${np.minute} WIB</span></div>`;
   document.body.dataset.ready="1";
 })().catch(e=>{p.innerHTML='<div class="msg">Gagal memuat: '+esc(e.message)+'</div>'});
 </script></body></html>
