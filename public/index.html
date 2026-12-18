@@ -150,6 +150,27 @@ th{transition:color .2s,background .2s}th:hover{background:#eef4ff}
 @media(max-width:980px){.top{margin:-20px -14px 8px;padding:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{.top{position:static;background:none;backdrop-filter:none;margin:0;padding:0}.top h1{color:#0f172a;background:none}}
+
+/* ===== Latar beranda: jaringan global, kartu solid agar tetap jelas ===== */
+body{background:#030b1f url(/bg-home.webp) center/cover no-repeat fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(3,10,30,.78) 0%,rgba(3,10,30,.62) 38%,rgba(3,10,30,.82) 100%),radial-gradient(900px 500px at 85% 0,rgba(43,140,240,.25),transparent 65%)}
+.top{background:rgba(4,12,34,.72);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.top h1{background:linear-gradient(120deg,#ffffff,#9fd2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{color:rgba(255,255,255,.78)}
+.tl2 .brand img{background:#fff;border-radius:14px;padding:6px;box-shadow:0 8px 20px rgba(0,0,0,.35);filter:none}
+.stamp{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:none;backdrop-filter:blur(8px)}
+.sec-h h2{color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4)}.sec-h p{color:rgba(255,255,255,.8)}.sec-h p b{color:#fff}
+.picbar .pl{color:#cfe4ff}
+.kpi,.mc{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.12),0 16px 36px rgba(0,0,0,.28);border-color:rgba(255,255,255,.6)}
+.kpi:hover,.mc:hover{box-shadow:0 4px 8px rgba(0,0,0,.15),0 24px 50px rgba(29,111,224,.4);border-color:#fff}
+.mc{border-left-color:var(--pri)}.mc.fu{border-left-color:#16a34a}
+.search input,.sel,.pchip,.btn{box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.pchip.on{box-shadow:0 8px 22px rgba(29,111,224,.5)}
+.btn.pri{box-shadow:0 8px 22px rgba(29,111,224,.45)}
+.empty{background:#fff;color:var(--mut);border-style:solid}
+footer,.mnote-out{color:rgba(255,255,255,.7)}
+::-webkit-scrollbar-track{background:transparent}
+@media print{body{background:#fff!important}body:before{display:none}.sec-h h2,.sec-h p,.sec-h p b{color:#0f172a;text-shadow:none}.top h1{color:#0f172a}.top p{color:#334155}.stamp{color:#334155}}
 </style></head><body>
 <div class="shell">
 <main>
