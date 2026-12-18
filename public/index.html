@@ -100,7 +100,7 @@ a.btn{text-decoration:none}
 <main>
   <div class="top">
     <div class="tl2"><div class="brand"><img id="logoimg" alt="Logo perusahaan" hidden><div id="logofb" class="fb"><div class="logo" id="logo"></div><div><b>HC Report</b><span>Executive Dashboard</span></div></div></div><div><h1>Laporan Home Connected (HC)</h1><p id="sub">Rekap basis pelanggan dan status isolir per mitra.</p></div></div>
-    <div class="actions"><span class="stamp"><i class="live"></i><span id="stamp">Memuat data…</span></span><button class="btn pri" id="rf"></button><button class="btn" id="pr"></button></div>
+    <div class="actions"><span class="stamp"><i class="live"></i><span id="stamp">Memuat data…</span></span><button class="btn pri" id="rf"></button><button class="btn" id="pr"></button><a class="btn" id="lo" href="/logout" hidden>Keluar</a></div>
   </div>
   <div id="err" class="err"></div>
   <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Rekap pelanggan per mitra. Gunakan <b>Lihat pesan</b> untuk pratinjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirim ke mitra, dan <b>Preview PDF</b> untuk melihat laporan lengkap mitra tersebut.</p></div>
@@ -294,5 +294,5 @@ async function load(f){
   rf.disabled=false;
 }
 document.querySelectorAll("aside a").forEach(a=>a.onclick=()=>{document.querySelectorAll("aside a").forEach(x=>x.classList.remove("on"));a.classList.add("on")});
-rf.onclick=()=>load(true);pr.onclick=()=>window.print();load();
+rf.onclick=()=>load(true);pr.onclick=()=>window.print();if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))document.getElementById("lo").hidden=false;load();
 </script></body></html>
