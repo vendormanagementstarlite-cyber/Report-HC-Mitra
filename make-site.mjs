@@ -158,7 +158,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
 }
 
 // ---------- aset ----------
-for (const f of ["logo.png", "login-bg.webp", "bg-home.webp"]) fs.copyFileSync(path.join(here, "public", f), path.join(OUT, f));
+for (const f of ["logo.png", "favicon.png", "apple-touch-icon.png", "icon-512.png", "login-bg.webp", "bg-home.webp"]) fs.copyFileSync(path.join(here, "public", f), path.join(OUT, f));
 fs.mkdirSync(path.join(OUT, "vendor"), { recursive: true });
 fs.copyFileSync(path.join(here, "public", "vendor", "html2pdf.bundle.min.js"), path.join(OUT, "vendor", "html2pdf.bundle.min.js"));
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
