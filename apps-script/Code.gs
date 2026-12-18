@@ -36,6 +36,10 @@ function publish(p) {
   if (p.archive !== false) archiveId = folder.createFile(Utilities.newBlob(bytes, "application/pdf", p.fileName)).getId();
   // 2) "TERBARU": isi diganti, ID/tautan tetap sama
   var id = p.latestId, fresh = false;
+  if (!id) { // tanpa ID: pakai berkas TERBARU yang sudah ada di folder (jika ada), supaya tautan tetap sama
+    var it = folder.getFilesByName("TERBARU - " + String(p.name).trim() + ".pdf");
+    if (it.hasNext()) id = it.next().getId();
+  }
   if (id) {
     try {
       var r = UrlFetchApp.fetch("https://www.googleapis.com/upload/drive/v3/files/" + id + "?uploadType=media&supportsAllDrives=true", {

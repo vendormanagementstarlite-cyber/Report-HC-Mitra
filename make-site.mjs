@@ -55,8 +55,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   h = h.replace(/function getPdf\(m\)\{[^\n]*\n/, 'function getPdf(m){const l=(window.__D.links||{})[m.name];if(l&&l.url)window.open(l.url,"_blank","noopener");else window.open("report.html?mitra="+encodeURIComponent(m.name),"_blank")}\n');
   if (!h.includes("function getPdf(m){const l=")) throw new Error("make-site: getPdf tidak terganti");
   h = must(h, 'window.open("/report.html?mitra="+encodeURIComponent(name),"_blank","noopener")', 'window.open("report.html?mitra="+encodeURIComponent(name),"_blank")');
-  h = must(h, 'toast("Membuat laporan PDF terbaru untuk "+m.name.trim()+"… (sekitar 10 detik)");', 'toast("Membuka WhatsApp untuk "+m.name.trim()+"…");');
-  h = must(h, 'j.public?"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.":', 'j.public?(j.url?"WhatsApp dibuka dengan tautan laporan PDF.":"WhatsApp dibuka tanpa tautan PDF (PDF mitra ini belum dibuat otomatis)."):');
+  h = must(h, '"PDF dibuat, tetapi: "', '"Perhatian: "');
   const shim = `<script>${DEC}
 (function(){
   let D=null;try{D=JSON.parse(sessionStorage.getItem("hc_data")||"null")}catch(e){}
@@ -83,6 +82,27 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
     const l=lsGet();Object.keys(l).forEach(k=>{if(later(out[k],l[k]))out[k]=l[k]});
     return out;
   }
+  // PDF dibuat di browser: laporan dimuat di iframe tersembunyi lalu diubah ke PDF (pustaka html2pdf dimuat dari situs ini)
+  async function makePdf(name){
+    const f=document.createElement("iframe");
+    f.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0";
+    f.src="report.html?mitra="+encodeURIComponent(name);
+    document.body.appendChild(f);
+    try{
+      await new Promise((ok,no)=>{f.onload=ok;setTimeout(()=>no(new Error("laporan tidak termuat")),20000)});
+      const d=f.contentDocument,w=f.contentWindow;
+      for(let i=0;i<60&&!d.querySelector("#p table");i++)await new Promise(r=>setTimeout(r,200));
+      if(!d.querySelector("#p table"))throw new Error("laporan belum selesai dimuat");
+      const bar=d.querySelector(".bar");if(bar)bar.style.display="none";
+      await new Promise((ok,no)=>{const s=d.createElement("script");s.src="vendor/html2pdf.bundle.min.js";s.onload=ok;s.onerror=()=>no(new Error("pustaka PDF gagal dimuat"));d.head.appendChild(s)});
+      const el=d.getElementById("p");
+      // opsi dibuat di realm iframe (pustaka memeriksa instanceof Array di dalam iframe)
+      const opt=w.JSON.parse(JSON.stringify({margin:[6,6,6,6],image:{type:"jpeg",quality:0.9},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".card"]}}));
+      const uri=await w.html2pdf().set(opt).from(el).outputPdf("datauristring");
+      return String(uri).split(",")[1];
+    }finally{f.remove()}
+  }
+  const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   window.fetch=async function(u,o){
     const url=typeof u==="string"?u:(u&&u.url)||"";
     if(!url.startsWith("/api/"))return real(u,o);
@@ -99,9 +119,17 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       if(p==="/api/mitra-link"){
         const name=q.searchParams.get("mitra")||"",m=D.stats.mitras.find(x=>x.name===name);
         if(!m)return J({error:"mitra tidak dikenal"},404);
-        const lk=(D.links||{})[name],url=lk&&lk.url?lk.url:"";
-        if(method!=="POST")return J({url:url||null,public:true});
+        const lk=(D.links||{})[name],known=lk&&lk.url?lk.url:"";
+        if(method!=="POST")return J({url:known||"(tautan laporan)",public:true});
         const b=JSON.parse((o&&o.body)||"{}"),warnings=[];
+        let url=known;
+        try{ // buat PDF terbaru lalu unggah ke Drive (berkas TERBARU ditimpa, tautan tetap)
+          const c=D.cfg||{};
+          const pdf=await makePdf(name);
+          const r=await script({action:"publish",name:name.trim(),fileName:"laporan-hc-"+slug(name)+"-"+D.stats.today+".pdf",pdf,latestId:(lk&&lk.id)||"",folderId:c.folderId||"",archive:false});
+          url=r.link;D.links=D.links||{};D.links[name]={id:r.latestId,url:r.link,at:new Date().toISOString()};
+          try{sessionStorage.setItem("hc_data",JSON.stringify(D))}catch(e){}
+        }catch(e){warnings.push("PDF gagal dibuat ("+e.message+"), pesan dikirim tanpa tautan baru")}
         try{
           const wib=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta",dateStyle:"short",timeStyle:"short"}).format(new Date()).split(" ");
           const c=D.cfg||{};
@@ -127,6 +155,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
 
 // ---------- aset ----------
 for (const f of ["logo.png", "login-bg.webp", "bg-home.webp"]) fs.copyFileSync(path.join(here, "public", f), path.join(OUT, f));
+fs.mkdirSync(path.join(OUT, "vendor"), { recursive: true });
+fs.copyFileSync(path.join(here, "public", "vendor", "html2pdf.bundle.min.js"), path.join(OUT, "vendor", "html2pdf.bundle.min.js"));
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
 console.log("situs statis dibuat di", OUT);

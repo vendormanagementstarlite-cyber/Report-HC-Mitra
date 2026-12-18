@@ -135,7 +135,7 @@ async function main() {
 
   const payload = {
     v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, contacts, pics,
-    cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
+    cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
   };
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD)));

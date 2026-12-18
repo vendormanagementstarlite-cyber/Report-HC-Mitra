@@ -85,7 +85,7 @@ Pemasangan satu kali:
 3. Tab **Actions → "Bangun dan terbitkan dashboard" → Run workflow**, centang "Buat ulang PDF" untuk menjalankan pertama kali.
 4. Alamat dashboard: `https://<nama-akun>.github.io/<nama-repo>/`
 
-Jadwal: data tiap jam (menit ke-5); PDF semua mitra + data pada 07:30 dan 13:30 WIB. Tautan PDF di pesan WhatsApp menunjuk ke
+Jadwal: data diperbarui tiap jam (menit ke-5). PDF dibuat di browser saat tombol Kirim WA diklik (html2pdf) lalu diunggah ke Drive lewat Apps Script. Tautan PDF di pesan WhatsApp menunjuk ke
 berkas "TERBARU - <mitra>.pdf" di Drive (PDF terakhir yang dibuat). Status follow up dicatat di Google Sheet (tab log) dan
 dibaca ulang saat dashboard dibuka. Mengganti kata sandi: ubah secret `DASH_PASSWORD`, jalankan workflow sekali.
 Catatan: GitHub menonaktifkan jadwal otomatis bila repo tidak ada aktivitas 60 hari; aktifkan lagi dari tab Actions.

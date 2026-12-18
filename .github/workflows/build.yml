@@ -2,14 +2,8 @@ name: Bangun dan terbitkan dashboard
 
 on:
   schedule:
-    - cron: "5 * * * *"      # tiap jam: perbarui data
-    - cron: "30 0,6 * * *"   # 07:30 dan 13:30 WIB: perbarui data + buat ulang PDF semua mitra
+    - cron: "5 * * * *"      # tiap jam: perbarui data (PDF dibuat saat tombol Kirim WA diklik, bukan di sini)
   workflow_dispatch:
-    inputs:
-      pdf:
-        description: "Buat ulang PDF semua mitra (lebih lama, sekitar 10-20 menit)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -40,7 +34,7 @@ jobs:
           CONTACTS_SHEET_ID: ${{ secrets.CONTACTS_SHEET_ID }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           CHROME_PATH: /usr/bin/google-chrome
-          PDF: ${{ ((github.event_name == 'workflow_dispatch' && inputs.pdf) || github.event.schedule == '30 0,6 * * *') && '1' || '0' }}
+          PDF: "0"
         run: |
           node build.mjs
           node make-site.mjs
