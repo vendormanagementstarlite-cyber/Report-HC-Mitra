@@ -21,7 +21,7 @@ function add(o, s) {
 }
 
 export async function computeStats(fetchAll, snaps) {
-  const rows = await fetchAll("customer", "customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra");
+  const rows = await fetchAll("customer", "customer_id,customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra");
   const [ikr, sales] = await Promise.all([
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
   ]);
@@ -32,7 +32,9 @@ export async function computeStats(fetchAll, snaps) {
   const pipe = {};
   const act = { sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set() };
   const overall = blank(), st = new Map(), todayEv = { total: 0, aktif: 0, isolir: 0, woOpen: 0 };
+  const seenId = new Set(); let dobelId = 0;
   for (const r of rows) {
+    if (r.customer_id != null) { if (seenId.has(r.customer_id)) { dobelId++; continue; } seenId.add(r.customer_id); }
     const s = r.customer_status_display;
     add(overall, s);
     const k = r.stasiun || "(tanpa stasiun)";

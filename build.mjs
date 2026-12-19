@@ -57,7 +57,7 @@ async function api(p) {
 async function fetchAll(table, columns) {
   const out = []; let off = 0;
   for (;;) {
-    const j = await api(`/data/${table}?limit=100000&offset=${off}&columns=${columns}`);
+    const j = await api(`/data/${table}?limit=100000&offset=${off}&columns=${columns}${table === "customer" ? "&sort=customer_id" : ""}`);
     out.push(...j.data); if (j.data.length < 100000) break; off += 100000;
   }
   return out;

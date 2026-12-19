@@ -47,7 +47,7 @@ async function api(p) {
 async function fetchAll(table, columns) {
   const out = []; let off = 0;
   for (;;) {
-    const j = await api(`/data/${table}?limit=100000&offset=${off}&columns=${columns}`);
+    const j = await api(`/data/${table}?limit=100000&offset=${off}&columns=${columns}${table === "customer" ? "&sort=customer_id" : ""}`);
     out.push(...j.data); if (j.data.length < 100000) break; off += 100000;
   }
   return out;
@@ -64,7 +64,7 @@ function add(o, s) {
 }
 
 async function build() {
-  const rows = await fetchAll("customer", "customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra");
+  const rows = await fetchAll("customer", "customer_id,customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra");
   const [ikr, sales] = await Promise.all([
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
   ]);
@@ -75,7 +75,9 @@ async function build() {
   const pipe = {};
   const act = { sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set() };
   const overall = blank(), st = new Map(), todayEv = { total: 0, aktif: 0, isolir: 0, woOpen: 0 };
+  const seenId = new Set(); let dobelId = 0;
   for (const r of rows) {
+    if (r.customer_id != null) { if (seenId.has(r.customer_id)) { dobelId++; continue; } seenId.add(r.customer_id); }
     const s = r.customer_status_display;
     add(overall, s);
     const k = r.stasiun || "(tanpa stasiun)";
