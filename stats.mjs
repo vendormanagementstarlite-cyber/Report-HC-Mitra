@@ -47,7 +47,7 @@ export async function computeStats(fetchAll, snaps) {
     if (WO_OPEN.includes(s)) { const p = pipe[s] || (pipe[s] = { total: 0, st: {} }); p.total++; p.st[k] = (p.st[k] || 0) + 1; }
     if (ISOLIR.includes(s) && d10(r.isolir_date) === yesterday) isoY++;
     const mk = r.mitra || "(tanpa mitra)";
-    if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, newY: 0, newAktifY: 0, woT: 0, woY: 0, wo: {}, sc: {}, scT: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
+    if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, newY: 0, newAktifY: 0, salesCustY: 0, ikrCustY: 0, woT: 0, woY: 0, wo: {}, sc: {}, scT: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
     const m = mt.get(mk); add(m, s); m.sc[s] = (m.sc[s] || 0) + 1;
     if (s === "ISOLIR") m.isoOnly++; else if (s === "PERANGKAT SIAP DIAMBIL") m.siap++;
     if (r.sales_id != null) { if (rd === yesterday) m.sY.add(r.sales_id); if (rd === today) m.sT.add(r.sales_id); }
@@ -55,6 +55,8 @@ export async function computeStats(fetchAll, snaps) {
     if (WO_OPEN.includes(s)) { m.wo[s] = (m.wo[s] || 0) + 1; if (rd === today) m.woT++; if (rd === yesterday) m.woY++; }
     if (ad === today && (AKTIF.includes(s) || ISOLIR.includes(s) || DISMANTLED.includes(s))) { m.newT++; if (AKTIF.includes(s)) m.newAktifT++; }
     if (ad === yesterday && (AKTIF.includes(s) || ISOLIR.includes(s) || DISMANTLED.includes(s))) { m.newY++; if (AKTIF.includes(s)) m.newAktifY++; }
+    if (r.sales_id != null && rd === yesterday) m.salesCustY++;
+    if (r.ikr_id && ad === yesterday) m.ikrCustY++;
     const ms = m.st.get(k) || (m.st.set(k, { ...blank(), isoT: 0 }), m.st.get(k)); add(ms, s);
     if (ISOLIR.includes(s)) { if (d10(r.isolir_date) === today) { m.isoT++; ms.isoT++; m.scT[s] = (m.scT[s] || 0) + 1; } else if (d10(r.isolir_date) === yesterday) m.isoY++; }
     // kejadian hari ini

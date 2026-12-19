@@ -141,8 +141,8 @@ function da(n){
 
   <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>
   <div class="g g3">
-   ${card("Sales Aktif",m.salesY,"Posisi kemarin · hari ini: <b>"+nf(m.salesT)+"</b>","#1d4ed8")}
-   ${card("IKR Aktif",m.ikrY,"Posisi kemarin · hari ini: <b>"+nf(m.ikrT)+"</b>","#16a34a")}
+   ${card("Sales Aktif",m.salesY,"Mendaftarkan <b>"+nf(m.salesCustY)+"</b> pelanggan kemarin<br>Hari ini: <b>"+nf(m.salesT)+"</b> sales","#1d4ed8")}
+   ${card("IKR Aktif",m.ikrY,"Mengaktifkan <b>"+nf(m.ikrCustY)+"</b> pelanggan kemarin<br>Hari ini: <b>"+nf(m.ikrT)+"</b> IKR","#16a34a")}
    ${card("WO Terbuka",m.woOpen,`Menunggu pembayaran pertama: <b>${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}</b><br>Menunggu penugasan: <b>${nf(wo["MENUNGGU PENUGASAN"]||0)}</b><br>Menunggu kunjungan: <b>${nf(wo["MENUNGGU KUNJUNGAN"]||0)}</b><br>Sedang dikerjakan: <b>${nf(wo["SEDANG DIKERJAKAN"]||0)}</b>`,"#0891b2")}
   </div>
 
