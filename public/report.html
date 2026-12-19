@@ -162,7 +162,7 @@ function da(n){
   <div class="g g4">
    ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
    ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
-   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,isoPrev,false,"bersih")+`<b>${pct(m.isolir,m.total)}</b> dari total<br>Selisih bersih dari kemarin (masuk − keluar isolir)`,"#f59e0b")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,isoPrev,false)+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
    ${card("Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
   <div class="comp"><div class="cb">${comp.map(c=>`<i style="width:${m.total?c[1]/m.total*100:0}%;background:${c[2]}"></i>`).join("")}</div><div class="cl">${comp.map(c=>`<span><s style="background:${c[2]}"></s>${c[0]} <b>${pct(c[1],m.total)}</b></span>`).join("")}</div></div>
@@ -171,7 +171,7 @@ function da(n){
   <div class="g g4">
    ${mv("Pelanggan Baru",m.newY,m.newT,true,"Pelanggan yang diaktivasi","#1d4ed8")}
    ${mv("Pelanggan Aktif",m.newAktifY,m.newAktifT,true,"Pelanggan baru yang berstatus Aktif","#16a34a")}
-   ${mv("Pelanggan Isolir",m.isoY,netIso!=null?netIso:m.isoT,false,"Kemarin: pelanggan yang masuk isolir.<br>Hari ini: perubahan bersih, sudah dikurangi yang keluar isolir","#f59e0b","Bersih hari ini")}
+   ${mv("Pelanggan Isolir",m.isoY,netIso!=null?netIso:m.isoT,false,"Masuk isolir (sudah termasuk Pelanggan Isolir)","#f59e0b")}
    ${(()=>{const gd=f=>(f.iD||0)+(f.aD||0)+(f.nD||0);const yv=fY?gd(fY):(dTrk?(m.dismY||0):dYs);const tv=fT?gd(fT):(dm!=null?dm:(m.dismT||0));const src=fT?"Berasal dari Isolir <b>"+nf(fT.iD||0)+"</b> · Aktif <b>"+nf(fT.aD||0)+"</b>"+((fT.nD||0)?" · lainnya <b>"+nf(fT.nD)+"</b>":""):"";return mv("Dismantle",yv,tv,true,"Berubah jadi Perangkat Sudah Diambil"+(src?"<br>"+src:"")+(yv==null?"<br>Angka kemarin menyusul setelah data 2 hari tercatat":""),"#8b5cf6")})()}
   </div>
 
