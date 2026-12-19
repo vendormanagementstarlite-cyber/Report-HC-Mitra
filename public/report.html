@@ -128,7 +128,7 @@ function dl(cur,prev,upGood){
   <div class="g g3">
    ${card("Sales Aktif",m.salesY,"Posisi kemarin · hari ini: <b>"+nf(m.salesT)+"</b>","#1d4ed8")}
    ${card("IKR Aktif",m.ikrY,"Posisi kemarin · hari ini: <b>"+nf(m.ikrT)+"</b>","#16a34a")}
-   ${card("WO Terbuka",m.woOpen,`Menunggu pembayaran pertama: <b>${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}</b><br>Menunggu penugasan: <b>${nf(wo["MENUNGGU PENUGASAN"]||0)}</b><br>Menunggu kunjungan: <b>${nf(wo["MENUNGGU KUNJUNGAN"]||0)}</b>`,"#0891b2")}
+   ${card("WO Terbuka",m.woOpen,`Menunggu pembayaran pertama: <b>${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}</b><br>Menunggu penugasan: <b>${nf(wo["MENUNGGU PENUGASAN"]||0)}</b><br>Menunggu kunjungan: <b>${nf(wo["MENUNGGU KUNJUNGAN"]||0)}</b><br>Sedang dikerjakan: <b>${nf(wo["SEDANG DIKERJAKAN"]||0)}</b>`,"#0891b2")}
   </div>
 
   ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>

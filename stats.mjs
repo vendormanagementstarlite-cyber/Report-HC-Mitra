@@ -3,7 +3,10 @@
 const AKTIF = ["AKTIF"];
 const ISOLIR = ["ISOLIR", "PERANGKAT SIAP DIAMBIL"];
 const DISMANTLED = ["PERANGKAT SUDAH DIAMBIL"];
-const WO_OPEN = ["MENUNGGU PEMBAYARAN PERTAMA", "MENUNGGU PENUGASAN", "MENUNGGU KUNJUNGAN"];
+const SEDANG_DIAMBIL = ["PERANGKAT SEDANG DIAMBIL"]; // ikut Total HC (belum ada di data saat ini)
+const WO_OPEN = ["MENUNGGU PEMBAYARAN PERTAMA", "MENUNGGU PENUGASAN", "MENUNGGU KUNJUNGAN", "SEDANG DIKERJAKAN"];
+// Total HC = Aktif + Isolir (ISOLIR, PERANGKAT SIAP DIAMBIL) + Perangkat Sedang Diambil + Dismantled (PERANGKAT SUDAH DIAMBIL).
+// WO open = 4 status di atas. INSTALASI DIBATALKAN tidak dihitung.
 // Total HC = Aktif + Isolir + Dismantled (pelanggan yang pernah terpasang; tidak termasuk batal & WO open)
 
 
@@ -15,6 +18,7 @@ function add(o, s) {
   if (AKTIF.includes(s)) { o.aktif++; o.total++; }
   else if (ISOLIR.includes(s)) { o.isolir++; o.total++; }
   else if (DISMANTLED.includes(s)) { o.dismantled++; o.total++; }
+  else if (SEDANG_DIAMBIL.includes(s)) o.total++;
   else if (WO_OPEN.includes(s)) o.woOpen++;
 }
 
@@ -40,7 +44,7 @@ export async function computeStats(fetchAll, snaps) {
     if (r.sales_id != null) { if (rd === yesterday) act.sY.add(r.sales_id); if (rd === today) act.sT.add(r.sales_id); }
     if (r.ikr_id) { if (ad === yesterday) act.iY.add(r.ikr_id); if (ad === today) act.iT.add(r.ikr_id); }
     if (WO_OPEN.includes(s)) { if (rd === today) woT++; if (rd === yesterday) woY++; }
-    if (WO_OPEN.includes(s) || s === "SEDANG DIKERJAKAN") { const p = pipe[s] || (pipe[s] = { total: 0, st: {} }); p.total++; p.st[k] = (p.st[k] || 0) + 1; }
+    if (WO_OPEN.includes(s)) { const p = pipe[s] || (pipe[s] = { total: 0, st: {} }); p.total++; p.st[k] = (p.st[k] || 0) + 1; }
     if (ISOLIR.includes(s) && d10(r.isolir_date) === yesterday) isoY++;
     const mk = r.mitra || "(tanpa mitra)";
     if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, woT: 0, woY: 0, wo: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
@@ -72,7 +76,7 @@ export async function computeStats(fetchAll, snaps) {
 
   return { snaps, stats: {
     today, prevDate: prevKey, generatedAt: new Date().toISOString(), rowCount: rows.length,
-    woPipeline: [...WO_OPEN, "SEDANG DIKERJAKAN"].map(n => ({ status: n, total: (pipe[n]||{total:0}).total, top: Object.entries((pipe[n]||{st:{}}).st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([name,n])=>({name,n})) })),
+    woPipeline: [...WO_OPEN].map(n => ({ status: n, total: (pipe[n]||{total:0}).total, top: Object.entries((pipe[n]||{st:{}}).st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([name,n])=>({name,n})) })),
     isolirKemarin: isoY,
     mitras: [...mt].map(([name, { st: sm, sY, sT, iY, iT, ...v }]) => ({ name, ...v, salesY: sY.size, salesT: sT.size, ikrY: iY.size, ikrT: iT.size, stations: [...sm].map(([sn, sv]) => ({ name: sn, ...sv })).sort((a, b) => b.total - a.total) })).sort((a, b) => b.total - a.total),
     prevMitra: prev && prev.mitra ? prev.mitra : null,
