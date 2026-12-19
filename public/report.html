@@ -11,25 +11,26 @@ body{margin:0;background:#eef1f7;font:12.5px/1.5 "Plus Jakarta Sans",Inter,"Sego
 body.pdf .bar{display:none}
 
 /* kepala laporan */
-.hd{display:flex;gap:16px;align-items:center;padding-bottom:14px;border-bottom:3px solid #1d4ed8}
-.hd img{width:46px;height:46px;object-fit:contain;flex:none}
+.hd{display:flex;gap:16px;align-items:center;padding:16px 20px;border-radius:14px;background:linear-gradient(120deg,#0b2a5b 0%,#1d4ed8 100%);color:#fff}
+.hd img{width:52px;height:52px;object-fit:contain;flex:none;background:#fff;border-radius:12px;padding:6px}
 .hd .t{flex:1;min-width:0}
-.hd small{display:block;color:#1d4ed8;text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:800}
-.hd h1{margin:2px 0 0;font-size:21px;line-height:1.2;letter-spacing:-.01em;color:#0b1e45}
-.hd .r{text-align:right;color:#475569;font-size:11px;line-height:1.6;white-space:nowrap}.hd .r b{color:#0f172a;font-size:12px}
+.hd small{display:block;color:#bfdbfe;text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:800}
+.hd h1{margin:2px 0 0;font-size:21px;line-height:1.2;letter-spacing:-.01em;color:#fff}
+.hd .r{text-align:right;color:#dbeafe;font-size:11px;line-height:1.6;white-space:nowrap}.hd .r b{color:#fff;font-size:12.5px}
 
 /* ringkasan kalimat */
 .sum{margin:14px 0 4px;padding:12px 14px;background:#f1f6ff;border:1px solid #dbe7ff;border-left:4px solid #1d4ed8;border-radius:8px;font-size:12px;line-height:1.65;color:#1e293b}
 .sum b{color:#0b1e45}
 
-h2{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:20px 0 2px;color:#0b1e45;letter-spacing:-.005em}
+h2{display:flex;align-items:center;gap:8px;font-size:14px;margin:18px 0 3px;color:#0b1e45;letter-spacing:-.005em}
+h2{break-after:avoid;page-break-after:avoid}
 h2:before{content:"";width:4px;height:14px;border-radius:2px;background:#1d4ed8}
 h2+p{margin:0 0 9px;color:#64748b;font-size:11px}
 h2.pb{page-break-before:always;break-before:page}
 .html2pdf__page-break{height:0}
 
 .g{display:grid;gap:10px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
-.c{border:1px solid #e2e8f0;border-radius:10px;padding:11px 13px;break-inside:avoid;border-top:3px solid var(--k,#1d4ed8);background:#fff}
+.c{border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:12px 14px;break-inside:avoid;border-top:3px solid var(--k,#1d4ed8);background:#fff}
 .c .l{font-size:11px;color:#475569;font-weight:700}
 .c .v{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:4px 0 3px;font-variant-numeric:tabular-nums;color:#0b1e45}
 .c .n{font-size:10.5px;color:#64748b;line-height:1.5}
@@ -41,6 +42,18 @@ h2.pb{page-break-before:always;break-before:page}
 .mvr .ch{margin:0;font-size:11px;padding:2px 9px;white-space:nowrap;flex-shrink:0}
 .good{background:#dcfce7;color:#15803d}.bad{background:#ffe4e6;color:#be123c}.neu{background:#eef1f6;color:#475569}
 
+/* komposisi & rincian isolir */
+.comp{margin-top:10px;padding:10px 14px;border:1px solid #e2e8f0;border-radius:12px;break-inside:avoid}
+.comp .cb{display:flex;height:11px;border-radius:99px;overflow:hidden;background:#eef1f6}.comp .cb i{display:block;height:100%}
+.comp .cl{display:flex;gap:18px;margin-top:7px;font-size:10.5px;color:#475569;flex-wrap:wrap}.comp .cl b{color:#0f172a}
+.comp .cl s{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;text-decoration:none}
+.fs{margin-top:10px;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;break-inside:avoid}
+.fs .cell{border:1px solid #fde8c4;background:#fffaf0;border-radius:12px;padding:10px 14px}
+.fs .cell .l{font-size:10.5px;font-weight:700;color:#92400e}.fs .cell .v{font-size:22px;font-weight:800;color:#0b1e45;margin:2px 0;font-variant-numeric:tabular-nums}.fs .cell .n{font-size:10px;color:#64748b;line-height:1.45}.fs .cell .n b{color:#334155}
+.fs .op{align-self:center;font-size:20px;font-weight:800;color:#b45309}
+.fs .cell.net{background:#fff1f2;border-color:#fecdd3}.fs .cell.net .l{color:#9f1239}
+.fs .cell.net.okc{background:#f0fdf4;border-color:#bbf7d0}.fs .cell.net.okc .l{color:#166534}
+.sec-note{margin:0 0 6px;color:#64748b;font-size:11px}
 /* stasiun prioritas */
 .pr{border:1px solid #e2e8f0;border-radius:10px;padding:6px 14px;break-inside:avoid}
 .pr .row{display:grid;grid-template-columns:22px 130px 1fr 170px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9}
@@ -83,7 +96,7 @@ function mv(l,y,t,upGood,desc,k){
   const tc=!t?`<span class="ch neu">0 · belum ada</span>`:`<span class="ch ${good?"good":"bad"}">${t>0?"▲ +":"▼ "}${nf(Math.abs(t))}</span>`;
   return`<div class="c" style="--k:${k}"><div class="l">${l}</div>
    <div class="mvr"><div class="k"><b>Kemarin</b>${Yd}</div><div class="y">${nf(y)}</div></div>
-   <div class="mvr"><div class="k"><b>Hari ini</b>${Td} (tambahan)</div>${tc}</div>
+   <div class="mvr"><div class="k"><b>Tambahan hari ini</b>${Td}</div>${tc}</div>
    <div class="n">${desc}</div></div>`;
 }
 function cm(n,upGood){
@@ -118,8 +131,20 @@ function da(n){
   const dir=m.contact&&m.contact.director;
   const dIso=pv?m.isolir-pv[2]:null, isoOut=dIso==null?null:m.isoT-dIso;
   const fT=m.flT, fY=m.flY;
-  const isoNote=fT?`<b>${nf((fT.aI||0)+(fT.nI||0))}</b> masuk isolir hari ini<br>Keluar isolir: <b>${nf(fT.iA||0)}</b> kembali Aktif · <b>${nf(fT.iD||0)}</b> jadi Dismantle`
-   :(isoOut!=null&&isoOut>=0?`<b>${nf(m.isoT)}</b> masuk isolir hari ini − <b>${nf(isoOut)}</b> keluar isolir<br>Rincian tujuan (Aktif/Dismantle) tersedia mulai laporan 20 Des`:`<b>${nf(m.isoT)}</b> masuk isolir hari ini`);
+  // rincian isolir hari ini: masuk, keluar, bersih
+  const inIso=fT?(fT.aI||0)+(fT.nI||0):m.isoT;
+  const outIso=fT?(fT.iA||0)+(fT.iD||0):(isoOut!=null&&isoOut>=0?isoOut:null);
+  const netIso=outIso==null?dIso:inIso-outIso;
+  const isoPrev=outIso==null?(pv&&pv[2]):m.isolir-netIso;
+  const outNote=fT?`<b>${nf(fT.iA||0)}</b> kembali Aktif · <b>${nf(fT.iD||0)}</b> jadi Dismantle`:"Rincian tujuan (Aktif/Dismantle) tersedia mulai laporan 20 Des";
+  const comp=[["Aktif",m.aktif,"#16a34a"],["Isolir",m.isolir,"#f59e0b"],["Dismantle",m.dismantled,"#8b5cf6"]];
+  const flowStrip=`<div class="fs">
+   <div class="cell"><div class="l">Masuk isolir hari ini</div><div class="v">${nf(inIso)}</div><div class="n">Masuk ke status isolir pada hari ini</div></div>
+   <div class="op">−</div>
+   <div class="cell"><div class="l">Keluar dari isolir</div><div class="v">${outIso==null?"–":nf(outIso)}</div><div class="n">${outNote}</div></div>
+   <div class="op">=</div>
+   <div class="cell net${netIso>0?"":" okc"}"><div class="l">Bertambah bersih</div><div class="v">${netIso==null?"–":(netIso>0?"+":netIso<0?"−":"")+nf(Math.abs(netIso))}</div><div class="n">Perubahan jumlah Pelanggan Isolir dari kemarin</div></div>
+  </div>`;
   const dm=pv?m.dismantled-pv[3]:null; // perubahan bersih sejak simpanan kemarin (sama dengan chip Posisi Pelanggan)
   const pv2=S.prevMitra2&&S.prevMitra2[name];
   const dYs=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // kemarin dari selisih dua simpanan
@@ -145,9 +170,12 @@ function da(n){
   <div class="g g4">
    ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
    ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
-   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false,"bersih dari kemarin")+`<b>${pct(m.isolir,m.total)}</b> dari total<br>${isoNote}`,"#f59e0b")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,isoPrev,false,"bersih dari kemarin")+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
    ${card("Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
+  <div class="comp"><div class="cb">${comp.map(c=>`<i style="width:${m.total?c[1]/m.total*100:0}%;background:${c[2]}"></i>`).join("")}</div><div class="cl">${comp.map(c=>`<span><s style="background:${c[2]}"></s>${c[0]} <b>${pct(c[1],m.total)}</b></span>`).join("")}</div></div>
+  <h2>Rincian Isolir Hari Ini</h2><p class="sec-note">Dari mana pertambahan Pelanggan Isolir berasal.</p>
+  ${flowStrip}
 
   <h2>Pergerakan ${S.yesterday.split("-").reverse().join("-")} sampai ${S.today.split("-").reverse().join("-")}</h2>
   <div class="g g4">
@@ -167,7 +195,7 @@ function da(n){
   ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>
   <div class="pr">${top.map((r,i)=>`<div class="row"><div class="no">${i+1}</div><div class="nm">${esc(stName(r))}</div><div class="bar2"><i style="width:${Math.max(4,Math.round(r.isolir/topMax*100))}%"></i></div><div class="vv"><b>${nf(r.isolir)}</b> pelanggan · ${pct(r.isolir,m.isolir)}</div></div>`).join("")}</div>`:""}
 
-  <h2 class="pb">Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> Kolom <i>Termasuk isolir hari ini</i> adalah bagian dari kolom Isolir, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
+  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> Kolom <i>Termasuk isolir hari ini</i> adalah bagian dari kolom Isolir, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
   <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">Termasuk isolir<br>hari ini</th><th class="sub">WO terbuka<br>(di luar Total)</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(r.isoT)}>${z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
   </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
