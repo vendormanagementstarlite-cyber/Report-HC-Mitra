@@ -128,14 +128,14 @@ function da(n){
    ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
    ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
    ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false)+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
-   ${card("Sudah Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
+   ${card("Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
   <h2>Pergerakan ${S.today.split("-").reverse().join("-")}</h2>
   <div class="g ${dY==null?"g3":"g4"}">
    ${card("Pelanggan Baru",m.newY,cm(m.newT,true)+"Aktivasi kemarin","#1d4ed8")}
-   ${card("Baru &amp; Berstatus Aktif",m.newAktifY,cm(m.newAktifT,true)+"Dari aktivasi kemarin","#16a34a")}
-   ${card("Masuk Isolir",m.isoY,cm(m.isoT,false)+"Sudah termasuk dalam Pelanggan Isolir","#f59e0b")}
+   ${card("Pelanggan Aktif",m.newAktifY,cm(m.newAktifT,true)+"Dari aktivasi kemarin","#16a34a")}
+   ${card("Pelanggan Isolir",m.isoY,cm(m.isoT,false)+"Sudah termasuk dalam Pelanggan Isolir","#f59e0b")}
    ${dY==null?"":card("Dismantle",dY,cm(dd,true)+"Selisih kemarin","#8b5cf6")}
   </div>
 
