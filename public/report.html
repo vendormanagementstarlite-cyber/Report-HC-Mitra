@@ -112,7 +112,6 @@ function da(n){
   <div class="hd"><img src="/logo.png" alt="" onerror="this.style.display='none'"><div class="t"><small>Laporan Home Connect (HC)</small><h1>${esc(name.trim())}</h1></div>
     <div class="r"><b>Per ${fd(S.today)}</b><br>Diperbarui ${wib} WIB${dir?`<br>Kepada Yth. Direksi ${esc(dir)}`:""}</div></div>
 
-  <div class="sum">Per <b>${fd(S.today)}</b>, ${esc(name.trim())} memiliki <b>${nf(m.total)} pelanggan</b> (HC), terdiri dari <b>${nf(m.aktif)} aktif</b> (${pct(m.aktif,m.total)}), <b>${nf(m.isolir)} isolir</b> (${pct(m.isolir,m.total)}), dan <b>${nf(m.dismantled)} sudah dismantle</b> (${pct(m.dismantled,m.total)}). Hari ini tercatat <b>${nf(m.isoT)} pelanggan baru berstatus isolir</b> dan terdapat <b>${nf(m.woOpen)} work order</b> yang masih terbuka.</div>
 
   <h2>Posisi Pelanggan</h2><p>Kondisi seluruh pelanggan saat ini.</p>
   <div class="g g4">
