@@ -31,7 +31,9 @@ h2.pb{page-break-before:always;break-before:page}
 
 .g{display:grid;gap:10px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
 .c{border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:12px 14px;break-inside:avoid;border-top:3px solid var(--k,#1d4ed8);background:#fff}
-.c .l{font-size:11px;color:#475569;font-weight:700}
+.c .l{font-size:11px;color:#475569;font-weight:700;display:flex;align-items:center;gap:7px}
+.ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none}
+.ic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .c .v{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:4px 0 3px;font-variant-numeric:tabular-nums;color:#0b1e45}
 .c .n{font-size:10.5px;color:#64748b;line-height:1.5}
 .c .n b{color:#334155}
@@ -88,13 +90,16 @@ const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","De
 const fd=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${+d} ${MON[+m-1]} ${y}`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct=(a,b)=>b?(a/b*100).toFixed(1).replace(".",",")+"%":"–";
-const card=(l,v,n,k)=>`<div class="c" style="--k:${k}"><div class="l">${l}</div><div class="v">${nf(v)}</div><div class="n">${n||""}</div></div>`;
+const IC={users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',box:'<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>',briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>'};
+const ICN={"Total Pelanggan (HC)":"users","Pelanggan Aktif":"check","Pelanggan Isolir":"lock","Dismantle":"box","Pelanggan Baru":"userplus","Sales Aktif":"briefcase","IKR Aktif":"tool","WO Terbuka":"clip"};
+const ico=(l,k)=>ICN[l]?`<span class="ic" style="background:${k}1f;color:${k}"><svg viewBox="0 0 24 24">${IC[ICN[l]]}</svg></span>`:"";
+const card=(l,v,n,k)=>`<div class="c" style="--k:${k}"><div class="l">${ico(l,k)}${l}</div><div class="v">${nf(v)}</div><div class="n">${n||""}</div></div>`;
 // tanda pergerakan menuju hari ini (Td diisi saat render)
 let Td="",Yd="";
 function mv(l,y,t,upGood,desc,k,lbl){
   const good=(t>0)===upGood;
   const tc=!t?`<span class="ch neu">0 · belum ada</span>`:`<span class="ch ${good?"good":"bad"}">${t>0?"▲ +":"▼ "}${nf(Math.abs(t))}</span>`;
-  return`<div class="c" style="--k:${k}"><div class="l">${l}</div>
+  return`<div class="c" style="--k:${k}"><div class="l">${ico(l,k)}${l}</div>
    <div class="mvr"><div class="k"><b>Kemarin</b>${Yd}</div><div class="y">${nf(y)}</div></div>
    <div class="mvr"><div class="k"><b>${lbl||"Tambahan hari ini"}</b>${Td}</div>${tc}</div>
    <div class="n">${desc}</div></div>`;
