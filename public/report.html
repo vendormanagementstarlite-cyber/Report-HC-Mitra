@@ -122,7 +122,7 @@ function da(n){
    ${card("Sudah Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
-  <h2>Pergerakan Hari Ini</h2><p>Perkembangan pelanggan pada ${fd(S.today)}.</p>
+  <h2>Pergerakan ${S.today.split("-").reverse().join("-")}</h2>
   <div class="g g4">
    ${card("Pelanggan Baru",m.newT,"Aktivasi hari ini","#1d4ed8")}
    ${card("Baru &amp; Berstatus Aktif",m.newAktifT,"Dari aktivasi hari ini","#16a34a")}
@@ -145,8 +145,6 @@ function da(n){
   ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(r.isoT)}>${z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
   </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
 
-  <div class="note"><b>Keterangan istilah</b><br>
-   <b>HC</b> (Home Connect): pelanggan yang terdaftar pada mitra, terdiri dari aktif, isolir, dan dismantle. · <b>Isolir</b>: layanan sedang dinonaktifkan sementara, termasuk pelanggan dengan status perangkat siap diambil. · <b>Dismantle</b>: perangkat sudah diambil dari pelanggan. · <b>WO</b>: work order, yaitu pekerjaan pemasangan atau kunjungan yang masih berjalan.</div>
   <div class="ft"><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span>Dibuat otomatis pada ${np.day}-${np.month}-${np.year} ${np.hour}.${np.minute} WIB</span></div>`;
   document.body.dataset.ready="1";
 })().catch(e=>{p.innerHTML='<div class="msg">Gagal memuat: '+esc(e.message)+'</div>'});
