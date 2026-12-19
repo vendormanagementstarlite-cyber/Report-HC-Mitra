@@ -117,7 +117,9 @@ function da(n){
   const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
   const dir=m.contact&&m.contact.director;
   const dIso=pv?m.isolir-pv[2]:null, isoOut=dIso==null?null:m.isoT-dIso;
-  const isoNote=isoOut!=null&&isoOut>=0?`<b>${nf(m.isoT)}</b> masuk isolir hari ini − <b>${nf(isoOut)}</b> keluar isolir (kembali Aktif/Dismantle)`:`<b>${nf(m.isoT)}</b> masuk isolir hari ini`;
+  const fT=m.flT, fY=m.flY;
+  const isoNote=fT?`<b>${nf((fT.aI||0)+(fT.nI||0))}</b> masuk isolir hari ini<br>Keluar isolir: <b>${nf(fT.iA||0)}</b> kembali Aktif · <b>${nf(fT.iD||0)}</b> jadi Dismantle`
+   :(isoOut!=null&&isoOut>=0?`<b>${nf(m.isoT)}</b> masuk isolir hari ini − <b>${nf(isoOut)}</b> keluar isolir<br>Rincian tujuan (Aktif/Dismantle) tersedia mulai laporan 20 Des`:`<b>${nf(m.isoT)}</b> masuk isolir hari ini`);
   const dm=pv?m.dismantled-pv[3]:null; // perubahan bersih sejak simpanan kemarin (sama dengan chip Posisi Pelanggan)
   const pv2=S.prevMitra2&&S.prevMitra2[name];
   const dYs=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // kemarin dari selisih dua simpanan
@@ -152,7 +154,7 @@ function da(n){
    ${mv("Pelanggan Baru",m.newY,m.newT,true,"Pelanggan yang diaktivasi","#1d4ed8")}
    ${mv("Pelanggan Aktif",m.newAktifY,m.newAktifT,true,"Pelanggan baru yang berstatus Aktif","#16a34a")}
    ${mv("Pelanggan Isolir",m.isoY,m.isoT,false,"Masuk isolir (sudah termasuk Pelanggan Isolir)","#f59e0b")}
-   ${(()=>{const yv=dTrk?(m.dismY||0):dYs;return mv("Dismantle",yv,dm!=null?dm:(m.dismT||0),true,"Berubah jadi Perangkat Sudah Diambil"+(yv==null?". Angka kemarin menyusul setelah data 2 hari tercatat":""),"#8b5cf6")})()}
+   ${(()=>{const gd=f=>(f.iD||0)+(f.aD||0)+(f.nD||0);const yv=fY?gd(fY):(dTrk?(m.dismY||0):dYs);const tv=fT?gd(fT):(dm!=null?dm:(m.dismT||0));const src=fT?"Berasal dari Isolir <b>"+nf(fT.iD||0)+"</b> · Aktif <b>"+nf(fT.aD||0)+"</b>"+((fT.nD||0)?" · lainnya <b>"+nf(fT.nD)+"</b>":""):"";return mv("Dismantle",yv,tv,true,"Berubah jadi Perangkat Sudah Diambil"+(src?"<br>"+src:"")+(yv==null?"<br>Angka kemarin menyusul setelah data 2 hari tercatat":""),"#8b5cf6")})()}
   </div>
 
   <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>

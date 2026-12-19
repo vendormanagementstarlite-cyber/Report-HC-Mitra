@@ -7,6 +7,7 @@ import path from "node:path";
 import os from "node:os";
 import http from "node:http";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as google from "./google.mjs";
@@ -75,8 +76,21 @@ async function loadPrev() {
   } catch (e) { log("hasil sebelumnya tidak dapat dimuat:", e.message); return null; }
 }
 
+// status per pelanggan (besar) disimpan di berkas terpisah yang tidak dimuat browser
+async function loadPrevState() {
+  try {
+    let j;
+    const f = env.PREV_STATE_FILE;
+    if (f && fs.existsSync(f)) j = JSON.parse(fs.readFileSync(f, "utf8"));
+    else if (env.SITE_URL) { const r = await fetch(env.SITE_URL.replace(/\/+$/, "") + "/state.enc.json?t=" + Date.now(), { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error("HTTP " + r.status); j = await r.json(); }
+    else return null;
+    return JSON.parse(zlib.gunzipSync(Buffer.from(decrypt(j, env.DASH_PASSWORD), "base64")).toString("utf8"));
+  } catch (e) { log("state status sebelumnya tidak dapat dimuat:", e.message); return null; }
+}
+
 async function main() {
   const prev = await loadPrev();
+  const prevState = await loadPrevState();
   log(prev ? "hasil sebelumnya dimuat" : "mulai dari nol", "| snapshot:", prev && prev.snaps ? Object.keys(prev.snaps).length : 0);
 
   log("mengambil data pelanggan…");
@@ -84,7 +98,7 @@ async function main() {
     fetchAll("customer", "customer_id,customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra"),
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
   ]);
-  const { snaps, dism, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {}, (prev && prev.dism) || null);
+  const { snaps, dism, flow, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {}, (prev && prev.dism) || null, { state: prevState, flows: (prev && prev.flows) || {} });
   log("selesai dihitung:", S0.mitras.length, "mitra,", S0.rowCount, "baris");
 
   // kontak direksi + PIC + log follow up dari Google Sheet (cadangan: hasil sebelumnya)
@@ -134,11 +148,16 @@ async function main() {
   else log("lewati pembuatan PDF (PDF!=1); tautan lama dipakai:", Object.keys(links).length);
 
   const payload = {
-    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, contacts, pics,
+    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
   };
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD)));
+  const stateOut = (flow && flow.state) || prevState;
+  if (stateOut) {
+    fs.writeFileSync(path.join(OUT, "state.enc.json"), JSON.stringify(encrypt(zlib.gzipSync(JSON.stringify(stateOut)).toString("base64"), env.DASH_PASSWORD)));
+    log("state.enc.json ditulis:", (fs.statSync(path.join(OUT, "state.enc.json")).size / 1024).toFixed(0), "KB");
+  }
   log("data.enc.json ditulis:", (fs.statSync(path.join(OUT, "data.enc.json")).size / 1024).toFixed(0), "KB");
 }
 

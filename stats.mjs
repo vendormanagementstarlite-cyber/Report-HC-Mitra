@@ -24,7 +24,11 @@ function add(o, s) {
 const pack = ids => { const a = [...ids].sort((x, y) => x - y); let p = 0; return a.map(x => { const d = x - p; p = x; return d; }); };
 const unpack = d => { let p = 0; return d.map(x => (p += x)); };
 
-export async function computeStats(fetchAll, snaps, dismPrev) {
+// pelacak aliran status per pelanggan: 1=Aktif, 2=Isolir, 3=Dismantle. Status disimpan terpisah (state.enc.json), bukan di payload browser.
+const packSt = m => { const ids = [...m.keys()].sort((a, b) => a - b); let p = 0; return ids.map(x => { const d = x - p; p = x; return d * 4 + m.get(x); }); };
+const unpackSt = a => { const m = new Map(); let p = 0; for (const v of a) { p += Math.floor(v / 4); m.set(p, v % 4); } return m; };
+
+export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
   const rows = await fetchAll("customer", "customer_id,customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra");
   const [ikr, sales] = await Promise.all([
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
@@ -36,7 +40,7 @@ export async function computeStats(fetchAll, snaps, dismPrev) {
   const pipe = {};
   const act = { sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set() };
   const overall = blank(), st = new Map(), todayEv = { total: 0, aktif: 0, isolir: 0, woOpen: 0 };
-  const seenId = new Set(); let dobelId = 0; const dismNow = new Map();
+  const seenId = new Set(); let dobelId = 0; const dismNow = new Map(); const clsNow = new Map(), mitraOf = new Map();
   for (const r of rows) {
     if (r.customer_id != null) { if (seenId.has(r.customer_id)) { dobelId++; continue; } seenId.add(r.customer_id); }
     const s = r.customer_status_display;
@@ -53,6 +57,7 @@ export async function computeStats(fetchAll, snaps, dismPrev) {
     const mk = r.mitra || "(tanpa mitra)";
     if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, newY: 0, newAktifY: 0, salesCustY: 0, ikrCustY: 0, dismY: 0, dismT: 0, woT: 0, woY: 0, wo: {}, sc: {}, scT: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
     const m = mt.get(mk); add(m, s);
+    { const nid = Number(r.customer_id), cc = AKTIF.includes(s) ? 1 : ISOLIR.includes(s) ? 2 : DISMANTLED.includes(s) ? 3 : 0; if (cc && r.customer_id != null && Number.isFinite(nid)) { clsNow.set(nid, cc); mitraOf.set(nid, mk); } }
     if (DISMANTLED.includes(s) && r.customer_id != null && Number.isFinite(Number(r.customer_id))) dismNow.set(Number(r.customer_id), mk); m.sc[s] = (m.sc[s] || 0) + 1;
     if (s === "ISOLIR") m.isoOnly++; else if (s === "PERANGKAT SIAP DIAMBIL") m.siap++;
     if (r.sales_id != null) { if (rd === yesterday) m.sY.add(r.sales_id); if (rd === today) m.sT.add(r.sales_id); }
@@ -86,6 +91,32 @@ export async function computeStats(fetchAll, snaps, dismPrev) {
       for (const id of (dism.days[d] ? unpack(dism.days[d]) : [])) { const k = dismNow.get(id); if (k != null) mt.get(k)[key]++; }
     dismTrack = { from: dism.baseDate, ready: yesterday > dism.baseDate };
   }
+  // aliran status hari ini dibanding akhir kemarin (state terakhir dari tanggal sebelumnya)
+  let flow = null, flowTrack = null;
+  if (flowPrev !== undefined && clsNow.size) {
+    const ps = flowPrev && flowPrev.state;
+    let base = null, baseDate = null, state;
+    if (!ps) state = { date: today, cur: packSt(clsNow), base: null, baseDate: null };
+    else if (ps.date === today) { base = ps.base; baseDate = ps.baseDate; state = { date: today, cur: packSt(clsNow), base, baseDate }; }
+    else { base = ps.cur; baseDate = ps.date; state = { date: today, cur: packSt(clsNow), base, baseDate }; }
+    const flows = { ...((flowPrev && flowPrev.flows) || {}) };
+    if (base) {
+      const bm = unpackSt(base), per = {};
+      for (const [id, c] of clsNow) {
+        const b = bm.get(id) || 0; if (b === c) continue;
+        const key = b === 2 && c === 1 ? "iA" : b === 2 && c === 3 ? "iD" : b === 1 && c === 2 ? "aI" : b === 1 && c === 3 ? "aD" : b === 3 ? "dX" : c === 1 ? "nA" : c === 2 ? "nI" : "nD";
+        const k = mitraOf.get(id), o = per[k] || (per[k] = {}); o[key] = (o[key] || 0) + 1;
+      }
+      flows[today] = { baseDate, m: per };
+    }
+    for (const k of Object.keys(flows).sort().slice(0, -14)) delete flows[k];
+    for (const [k, v] of mt) {
+      if (base) v.flT = (flows[today].m[k]) || {};
+      if (flows[yesterday]) v.flY = (flows[yesterday].m[k]) || {};
+    }
+    flow = { state, flows };
+    flowTrack = { ready: !!base, baseDate, yesterday: !!flows[yesterday] };
+  }
   const isActive = x => String(x.status).toLowerCase() === "active";
   const salesAktif = sales.filter(x => x.account_type === "sales" && isActive(x)).length;
   const ikrAktif = ikr.filter(isActive).length;
@@ -99,8 +130,8 @@ export async function computeStats(fetchAll, snaps, dismPrev) {
   const prev2Key = prevKey ? (Object.keys(snaps).filter(k => k < prevKey).sort().pop() || null) : null;
   const prev2 = prev2Key ? snaps[prev2Key] : null;
 
-  return { snaps, dism, stats: {
-    dismTrack,
+  return { snaps, dism, flow, stats: {
+    dismTrack, flowTrack,
     today, prevDate: prevKey, generatedAt: new Date().toISOString(), rowCount: rows.length,
     woPipeline: [...WO_OPEN].map(n => ({ status: n, total: (pipe[n]||{total:0}).total, top: Object.entries((pipe[n]||{st:{}}).st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([name,n])=>({name,n})) })),
     isolirKemarin: isoY,
