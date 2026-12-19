@@ -80,8 +80,18 @@ function cm(n,upGood){
   const good=(n>0)===upGood;
   return`<span class="ch ${good?"good":"bad"}">${n>0?"▲ +":"▼ "}${nf(n)} ke ${Td}</span><br>`;
 }
-const dl=(cur,prev,upGood)=>prev==null?"":cm(cur-prev,upGood);
-const da=n=>cm(+n||0,true);
+function dl(cur,prev,upGood){
+  if(prev==null)return"";
+  const d=cur-prev;
+  if(!d)return'<span class="ch neu">Tidak berubah dari kemarin</span><br>';
+  const good=(d>0)===upGood;
+  return`<span class="ch ${good?"good":"bad"}">${d>0?"▲ +":"▼ "}${nf(d)} dari kemarin</span><br>`;
+}
+function da(n){
+  n=+n||0;
+  if(!n)return'<span class="ch neu">Belum ada aktivasi baru</span><br>';
+  return`<span class="ch good">▲ +${nf(n)} dari kemarin</span><br>`;
+}
 (async()=>{
   const q=new URLSearchParams(location.search);
   if(q.get("pdf"))document.body.classList.add("pdf");
@@ -97,8 +107,6 @@ const da=n=>cm(+n||0,true);
   const pv2=S.prevMitra2&&S.prevMitra2[name];
   const dY=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // dismantle pada hari kemarin
   { const[,mo,d]=S.today.split("-"); Td=(+d)+" "+MON[+mo-1]; }
-  const pos=pv||[m.total,m.aktif,m.isolir,m.dismantled,m.woOpen]; // posisi akhir kemarin
-  const posDate=pv?(S.prevDate||S.yesterday):S.today;
   const yd=S.yesterday.split("-").reverse().join("-");
   const wo=m.wo||{};
   const rows=(m.stations||[]).slice().sort((a,b)=>b.total-a.total);
@@ -112,15 +120,15 @@ const da=n=>cm(+n||0,true);
   const zc=v=>v?"":' class="z"';
   p.innerHTML=`
   <div class="hd"><img src="/logo.png" alt="" onerror="this.style.display='none'"><div class="t"><small>Laporan Home Connect (HC)</small><h1>${esc(name.trim())}</h1></div>
-    <div class="r"><b>Per ${fd(posDate)}</b><br>Pergerakan hingga ${fd(S.today)}, ${wib} WIB${dir?`<br>Kepada Yth. Direksi ${esc(dir)}`:""}</div></div>
+    <div class="r"><b>Per ${fd(S.today)}</b><br>Diperbarui ${wib} WIB${dir?`<br>Kepada Yth. Direksi ${esc(dir)}`:""}</div></div>
 
 
-  <h2>Posisi Pelanggan</h2><p>Posisi akhir ${fd(posDate)}. Tanda ▲/▼ menunjukkan pergerakan hingga ${fd(S.today)}.</p>
+  <h2>Posisi Pelanggan</h2><p>Kondisi seluruh pelanggan saat ini.</p>
   <div class="g g4">
-   ${card("Total Pelanggan (HC)",pos[0],(pv?da(m.newT):"")+"Seluruh pelanggan terdaftar","#1d4ed8")}
-   ${card("Pelanggan Aktif",pos[1],(pv?da(m.newAktifT):"")+`<b>${pct(pos[1],pos[0])}</b> dari total`,"#16a34a")}
-   ${card("Pelanggan Isolir",pos[2],dl(m.isolir,pv&&pv[2],false)+`<b>${pct(pos[2],pos[0])}</b> dari total`,"#f59e0b")}
-   ${card("Sudah Dismantle",pos[3],dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(pos[3],pos[0])}</b> dari total`,"#8b5cf6")}
+   ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
+   ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false)+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
+   ${card("Sudah Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
   <h2>Pergerakan ${yd}</h2>
@@ -141,7 +149,7 @@ const da=n=>cm(+n||0,true);
   ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>
   <div class="pr">${top.map((r,i)=>`<div class="row"><div class="no">${i+1}</div><div class="nm">${esc(stName(r))}</div><div class="bar2"><i style="width:${Math.max(4,Math.round(r.isolir/topMax*100))}%"></i></div><div class="vv"><b>${nf(r.isolir)}</b> pelanggan · ${pct(r.isolir,m.isolir)}</div></div>`).join("")}</div>`:""}
 
-  <h2 class="pb">Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, posisi per ${fd(S.today)}, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> Kolom <i>Termasuk isolir hari ini</i> adalah bagian dari kolom Isolir, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
+  <h2 class="pb">Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> Kolom <i>Termasuk isolir hari ini</i> adalah bagian dari kolom Isolir, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
   <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">Termasuk isolir<br>hari ini</th><th class="sub">WO terbuka<br>(di luar Total)</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(r.isoT)}>${z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
   </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
