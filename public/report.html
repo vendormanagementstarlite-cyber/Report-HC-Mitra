@@ -193,10 +193,10 @@ function da(n){
   ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>
   <div class="pr">${top.map((r,i)=>`<div class="row"><div class="no">${i+1}</div><div class="nm">${esc(stName(r))}</div><div class="bar2"><i style="width:${Math.max(4,Math.round(r.isolir/topMax*100))}%"></i></div><div class="vv"><b>${nf(r.isolir)}</b> pelanggan · ${pct(r.isolir,m.isolir)}</div></div>`).join("")}</div>`:""}
 
-  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> Kolom <i>Perubahan isolir hari ini</i> adalah selisih jumlah Isolir dari awal hari (masuk dikurangi keluar), dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
-  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">Perubahan isolir<br>hari ini</th><th class="sub">WO terbuka<br>(di luar Total)</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(r.isoNet)}>${sg(r.isoNet)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
-  </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${hasNet?sg(T.isoNet):"–"}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
+  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> ${hasNet?"Kolom <i>Perubahan isolir hari ini</i> adalah selisih jumlah Isolir dari awal hari (masuk dikurangi keluar)":"Kolom <i>Masuk isolir hari ini</i> adalah pelanggan yang masuk isolir hari ini dan sudah termasuk kolom Isolir"}, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
+  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">${hasNet?"Perubahan isolir<br>hari ini":"Masuk isolir<br>hari ini"}</th><th class="sub">WO terbuka<br>(di luar Total)</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(hasNet?r.isoNet:r.isoT)}>${hasNet?sg(r.isoNet):z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
+  </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${hasNet?sg(T.isoNet):nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
 
   <div class="ft"><span></span><span>Dibuat pada ${np.day}-${np.month}-${np.year} ${np.hour}.${np.minute} WIB</span></div>`;
   document.body.dataset.ready="1";
