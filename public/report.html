@@ -116,6 +116,9 @@ function da(n){
   const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]
   const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
   const dir=m.contact&&m.contact.director;
+  const dm=pv?m.dismantled-pv[3]:null; // perubahan bersih sejak simpanan kemarin (sama dengan chip Posisi Pelanggan)
+  const pv2=S.prevMitra2&&S.prevMitra2[name];
+  const dYs=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // kemarin dari selisih dua simpanan
   const dTrk=!!(S.dismTrack&&S.dismTrack.ready); // dismantle kemarin tersedia setelah pelacakan status berjalan >1 hari
   { const[,mo,d]=S.today.split("-"); Td=(+d)+" "+MON[+mo-1]; const[,yo,yy]=S.yesterday.split("-"); Yd=(+yy)+" "+MON[+yo-1]; }
   const yd=S.yesterday.split("-").reverse().join("-");
@@ -147,7 +150,7 @@ function da(n){
    ${mv("Pelanggan Baru",m.newY,m.newT,true,"Pelanggan yang diaktivasi","#1d4ed8")}
    ${mv("Pelanggan Aktif",m.newAktifY,m.newAktifT,true,"Pelanggan baru yang berstatus Aktif","#16a34a")}
    ${mv("Pelanggan Isolir",m.isoY,m.isoT,false,"Masuk isolir (sudah termasuk Pelanggan Isolir)","#f59e0b")}
-   ${mv("Dismantle",dTrk?(m.dismY||0):null,m.dismT||0,true,dTrk?"Berubah jadi Perangkat Sudah Diambil":"Berubah jadi Perangkat Sudah Diambil. Pencatatan harian baru mulai "+fd(S.dismTrack&&S.dismTrack.from).replace(/ \d{4}$/,""),"#8b5cf6")}
+   ${(()=>{const yv=dTrk?(m.dismY||0):dYs;return mv("Dismantle",yv,dm!=null?dm:(m.dismT||0),true,"Berubah jadi Perangkat Sudah Diambil"+(yv==null?". Angka kemarin menyusul setelah data 2 hari tercatat":""),"#8b5cf6")})()}
   </div>
 
   <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>
