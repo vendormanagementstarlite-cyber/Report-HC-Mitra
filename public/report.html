@@ -131,12 +131,12 @@ function da(n){
    ${card("Sudah Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
-  <h2>Pergerakan ${yd}</h2>
+  <h2>Pergerakan ${S.today.split("-").reverse().join("-")}</h2>
   <div class="g g4">
-   ${card("Pelanggan Baru",m.newY,cm(m.newT,true)+"Aktivasi "+fd(S.yesterday),"#1d4ed8")}
-   ${card("Baru &amp; Berstatus Aktif",m.newAktifY,cm(m.newAktifT,true)+"Dari aktivasi "+fd(S.yesterday),"#16a34a")}
+   ${card("Pelanggan Baru",m.newY,cm(m.newT,true)+"Aktivasi kemarin","#1d4ed8")}
+   ${card("Baru &amp; Berstatus Aktif",m.newAktifY,cm(m.newAktifT,true)+"Dari aktivasi kemarin","#16a34a")}
    ${card("Masuk Isolir",m.isoY,cm(m.isoT,false)+"Sudah termasuk dalam Pelanggan Isolir","#f59e0b")}
-   ${card("Dismantle",dY,dY==null?"Tersedia setelah data 2 hari":cm(dd,true)+"Selisih pada "+fd(S.yesterday),"#8b5cf6")}
+   ${card("Dismantle",dY,dY==null?"Tersedia setelah data 2 hari":cm(dd,true)+"Selisih kemarin","#8b5cf6")}
   </div>
 
   <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>
