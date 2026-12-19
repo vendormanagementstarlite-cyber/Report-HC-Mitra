@@ -53,7 +53,7 @@ th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
 td{padding:6px 9px;border-bottom:1px solid #edf0f6;text-align:right;font-variant-numeric:tabular-nums}
 tbody tr:nth-child(even) td{background:#f8fafc}
 th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}tr{break-inside:avoid}
-td.iso{background:#fff7ea!important;font-weight:700;color:#9a3412}th.iso{background:#b45309}
+td.iso{background:#fff7ea!important;font-weight:700;color:#9a3412}th.iso{background:#b45309}th.sub{font-size:9px;line-height:1.35;font-weight:600;color:#dbe7ff}
 td.z{color:#cbd5e1;font-weight:400}
 tfoot td{font-weight:800;background:#e8eefb!important;border-top:2px solid #0b2a5b;color:#0b1e45}
 
@@ -125,7 +125,7 @@ function da(n){
   <div class="g g4">
    ${card("Pelanggan Baru",m.newT,"Aktivasi hari ini","#1d4ed8")}
    ${card("Baru &amp; Berstatus Aktif",m.newAktifT,"Dari aktivasi hari ini","#16a34a")}
-   ${card("Isolir Baru",m.isoT,"Jatuh tempo isolir hari ini","#f59e0b")}
+   ${card("Masuk Isolir Hari Ini",m.isoT,"Sudah termasuk dalam Pelanggan Isolir","#f59e0b")}
    ${card("Dismantle Hari Ini",dd,dd==null?"Tersedia mulai besok":"Selisih terhadap kemarin","#8b5cf6")}
   </div>
 
@@ -139,8 +139,8 @@ function da(n){
   ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>
   <div class="pr">${top.map((r,i)=>`<div class="row"><div class="no">${i+1}</div><div class="nm">${esc(stName(r))}</div><div class="bar2"><i style="width:${Math.max(4,Math.round(r.isolir/topMax*100))}%"></i></div><div class="vv"><b>${nf(r.isolir)}</b> pelanggan · ${pct(r.isolir,m.isolir)}</div></div>`).join("")}</div>`:""}
 
-  <h2 class="pb">Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak.</p>
-  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th>Isolir baru</th><th>WO terbuka</th></tr></thead><tbody>
+  <h2 class="pb">Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> Kolom <i>Termasuk isolir hari ini</i> adalah bagian dari kolom Isolir, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
+  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">Termasuk isolir<br>hari ini</th><th class="sub">WO terbuka<br>(di luar Total)</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(r.isoT)}>${z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
   </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
 
