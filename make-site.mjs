@@ -96,8 +96,38 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       const bar=d.querySelector(".bar");if(bar)bar.style.display="none";
       await new Promise((ok,no)=>{const s=d.createElement("script");s.src="vendor/html2pdf.bundle.min.js";s.onload=ok;s.onerror=()=>no(new Error("pustaka PDF gagal dimuat"));d.head.appendChild(s)});
       const el=d.getElementById("p");
+      // atur potongan halaman: jangan memotong kartu/baris; judul ikut bagian pertamanya; header tabel diulang
+      (function(){
+        const H=1142,S=6,r0=()=>el.getBoundingClientRect().top;
+        const kids=[].slice.call(el.children),units=[];
+        for(let i=0;i<kids.length;i++){
+          const c=kids[i];
+          if(c.tagName==="H2"){
+            let j=i+1,last=c;
+            if(kids[j]&&kids[j].tagName==="P"){last=kids[j];j++}
+            const n=kids[j];
+            if(n&&n.tagName==="TABLE"){const tr=n.tBodies[0]&&n.tBodies[0].rows[0];units.push({first:c,last:tr||n});i=j-1;
+              const rows=[].slice.call(n.tBodies[0].rows).slice(1).concat([].slice.call(n.tFoot?n.tFoot.rows:[]));
+              rows.forEach(r=>units.push({first:r,last:r,row:true,tbl:n}));i=j}
+            else if(n&&n.tagName!=="H2"){units.push({first:c,last:n});i=j}
+            else{units.push({first:c,last:last});i=j-1}
+          } else units.push({first:c,last:c});
+        }
+        units.forEach(u=>{
+          for(let g=0;g<3;g++){
+            const t=u.first.getBoundingClientRect().top-r0(),b=u.last.getBoundingClientRect().bottom-r0(),k=Math.floor(t/H);
+            if(!(b>(k+1)*H-S&&b-t<H-40&&t-k*H>2))break;
+            const sh=Math.ceil((k+1)*H-t);
+            if(u.row){
+              const sp=d.createElement("tr"),td=d.createElement("td");td.colSpan=20;td.style.cssText="height:"+sh+"px;padding:0;border:0";sp.appendChild(td);
+              u.first.parentNode.insertBefore(sp,u.first);
+              const hr=u.tbl.tHead&&u.tbl.tHead.rows[0];if(hr)u.first.parentNode.insertBefore(hr.cloneNode(true),u.first);
+            } else u.first.style.marginTop=((parseFloat(u.first.style.marginTop)||0)+sh)+"px";
+          }
+        });
+      })();
       // opsi dibuat di realm iframe (pustaka memeriksa instanceof Array di dalam iframe)
-      const opt=w.JSON.parse(JSON.stringify({margin:[6,6,6,6],image:{type:"jpeg",quality:0.9},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],before:[".pb"],avoid:["tr",".c",".pr",".note"]}}));
+      const opt=w.JSON.parse(JSON.stringify({margin:[6,6,6,6],image:{type:"jpeg",quality:0.9},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],before:[".pb"],avoid:["tr",".c",".pr",".note",".comp",".hd"]}}));
       const uri=await w.html2pdf().set(opt).from(el).outputPdf("datauristring");
       return String(uri).split(",")[1];
     }finally{f.remove()}
