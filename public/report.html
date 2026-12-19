@@ -92,12 +92,13 @@ function cm(n,upGood){
   const good=(n>0)===upGood;
   return`<span class="ch ${good?"good":"bad"}">${n>0?"▲ +":"▼ "}${nf(n)} ke ${Td}</span><br>`;
 }
-function dl(cur,prev,upGood){
+function dl(cur,prev,upGood,lbl){
+  lbl=lbl||"dari kemarin";
   if(prev==null)return"";
   const d=cur-prev;
-  if(!d)return'<span class="ch neu">Tidak berubah dari kemarin</span><br>';
+  if(!d)return'<span class="ch neu">Tidak berubah '+lbl+'</span><br>';
   const good=(d>0)===upGood;
-  return`<span class="ch ${good?"good":"bad"}">${d>0?"▲ +":"▼ "}${nf(d)} dari kemarin</span><br>`;
+  return`<span class="ch ${good?"good":"bad"}">${d>0?"▲ +":"▼ "}${nf(d)} ${lbl}</span><br>`;
 }
 function da(n){
   n=+n||0;
@@ -137,7 +138,7 @@ function da(n){
   <div class="g g4">
    ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
    ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
-   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false)+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false,"bersih dari kemarin")+`<b>${pct(m.isolir,m.total)}</b> dari total<br>Sudah dikurangi yang keluar isolir`,"#f59e0b")}
    ${card("Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
