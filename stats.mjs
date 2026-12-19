@@ -47,15 +47,15 @@ export async function computeStats(fetchAll, snaps) {
     if (WO_OPEN.includes(s)) { const p = pipe[s] || (pipe[s] = { total: 0, st: {} }); p.total++; p.st[k] = (p.st[k] || 0) + 1; }
     if (ISOLIR.includes(s) && d10(r.isolir_date) === yesterday) isoY++;
     const mk = r.mitra || "(tanpa mitra)";
-    if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, woT: 0, woY: 0, wo: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
-    const m = mt.get(mk); add(m, s);
+    if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, woT: 0, woY: 0, wo: {}, sc: {}, scT: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
+    const m = mt.get(mk); add(m, s); m.sc[s] = (m.sc[s] || 0) + 1;
     if (s === "ISOLIR") m.isoOnly++; else if (s === "PERANGKAT SIAP DIAMBIL") m.siap++;
     if (r.sales_id != null) { if (rd === yesterday) m.sY.add(r.sales_id); if (rd === today) m.sT.add(r.sales_id); }
     if (r.ikr_id) { if (ad === yesterday) m.iY.add(r.ikr_id); if (ad === today) m.iT.add(r.ikr_id); }
     if (WO_OPEN.includes(s)) { m.wo[s] = (m.wo[s] || 0) + 1; if (rd === today) m.woT++; if (rd === yesterday) m.woY++; }
     if (ad === today && (AKTIF.includes(s) || ISOLIR.includes(s) || DISMANTLED.includes(s))) { m.newT++; if (AKTIF.includes(s)) m.newAktifT++; }
     const ms = m.st.get(k) || (m.st.set(k, { ...blank(), isoT: 0 }), m.st.get(k)); add(ms, s);
-    if (ISOLIR.includes(s)) { if (d10(r.isolir_date) === today) { m.isoT++; ms.isoT++; } else if (d10(r.isolir_date) === yesterday) m.isoY++; }
+    if (ISOLIR.includes(s)) { if (d10(r.isolir_date) === today) { m.isoT++; ms.isoT++; m.scT[s] = (m.scT[s] || 0) + 1; } else if (d10(r.isolir_date) === yesterday) m.isoY++; }
     // kejadian hari ini
     if (d10(r.active_at) === today && (AKTIF.includes(s) || ISOLIR.includes(s) || DISMANTLED.includes(s))) {
       todayEv.total++; if (AKTIF.includes(s)) todayEv.aktif++;
