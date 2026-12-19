@@ -91,12 +91,12 @@ const pct=(a,b)=>b?(a/b*100).toFixed(1).replace(".",",")+"%":"–";
 const card=(l,v,n,k)=>`<div class="c" style="--k:${k}"><div class="l">${l}</div><div class="v">${nf(v)}</div><div class="n">${n||""}</div></div>`;
 // tanda pergerakan menuju hari ini (Td diisi saat render)
 let Td="",Yd="";
-function mv(l,y,t,upGood,desc,k){
+function mv(l,y,t,upGood,desc,k,lbl){
   const good=(t>0)===upGood;
   const tc=!t?`<span class="ch neu">0 · belum ada</span>`:`<span class="ch ${good?"good":"bad"}">${t>0?"▲ +":"▼ "}${nf(Math.abs(t))}</span>`;
   return`<div class="c" style="--k:${k}"><div class="l">${l}</div>
    <div class="mvr"><div class="k"><b>Kemarin</b>${Yd}</div><div class="y">${nf(y)}</div></div>
-   <div class="mvr"><div class="k"><b>Tambahan hari ini</b>${Td}</div>${tc}</div>
+   <div class="mvr"><div class="k"><b>${lbl||"Tambahan hari ini"}</b>${Td}</div>${tc}</div>
    <div class="n">${desc}</div></div>`;
 }
 function cm(n,upGood){
@@ -181,7 +181,7 @@ function da(n){
   <div class="g g4">
    ${mv("Pelanggan Baru",m.newY,m.newT,true,"Pelanggan yang diaktivasi","#1d4ed8")}
    ${mv("Pelanggan Aktif",m.newAktifY,m.newAktifT,true,"Pelanggan baru yang berstatus Aktif","#16a34a")}
-   ${mv("Pelanggan Isolir",m.isoY,m.isoT,false,"Masuk isolir (sudah termasuk Pelanggan Isolir)","#f59e0b")}
+   ${mv("Pelanggan Isolir",m.isoY,netIso!=null?netIso:m.isoT,false,"Kemarin: pelanggan yang masuk isolir.<br>Hari ini: perubahan bersih, sudah dikurangi yang keluar isolir","#f59e0b","Bersih hari ini")}
    ${(()=>{const gd=f=>(f.iD||0)+(f.aD||0)+(f.nD||0);const yv=fY?gd(fY):(dTrk?(m.dismY||0):dYs);const tv=fT?gd(fT):(dm!=null?dm:(m.dismT||0));const src=fT?"Berasal dari Isolir <b>"+nf(fT.iD||0)+"</b> · Aktif <b>"+nf(fT.aD||0)+"</b>"+((fT.nD||0)?" · lainnya <b>"+nf(fT.nD)+"</b>":""):"";return mv("Dismantle",yv,tv,true,"Berubah jadi Perangkat Sudah Diambil"+(src?"<br>"+src:"")+(yv==null?"<br>Angka kemarin menyusul setelah data 2 hari tercatat":""),"#8b5cf6")})()}
   </div>
 
