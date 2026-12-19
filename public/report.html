@@ -136,7 +136,7 @@ function da(n){
   const outIso=fT?(fT.iA||0)+(fT.iD||0):(isoOut!=null&&isoOut>=0?isoOut:null);
   const netIso=outIso==null?dIso:inIso-outIso;
   const isoPrev=outIso==null?(pv&&pv[2]):m.isolir-netIso;
-  const outNote=fT?`<b>${nf(fT.iA||0)}</b> kembali Aktif · <b>${nf(fT.iD||0)}</b> jadi Dismantle`:"Rincian tujuan (Aktif/Dismantle) tersedia mulai laporan 20 Des";
+  const outNote=fT?`<b>${nf(fT.iA||0)}</b> kembali Aktif · <b>${nf(fT.iD||0)}</b> jadi Dismantle`:"";
   const comp=[["Aktif",m.aktif,"#16a34a"],["Isolir",m.isolir,"#f59e0b"],["Dismantle",m.dismantled,"#8b5cf6"]];
   const flowStrip=`<div class="fs">
    <div class="cell"><div class="l">Masuk isolir hari ini</div><div class="v">${nf(inIso)}</div><div class="n">Masuk ke status isolir pada hari ini</div></div>
