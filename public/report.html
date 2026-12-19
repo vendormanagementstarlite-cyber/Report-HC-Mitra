@@ -116,6 +116,8 @@ function da(n){
   const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]
   const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
   const dir=m.contact&&m.contact.director;
+  const dIso=pv?m.isolir-pv[2]:null, isoOut=dIso==null?null:m.isoT-dIso;
+  const isoNote=isoOut!=null&&isoOut>=0?`<b>${nf(m.isoT)}</b> masuk isolir hari ini − <b>${nf(isoOut)}</b> keluar isolir (kembali Aktif/Dismantle)`:`<b>${nf(m.isoT)}</b> masuk isolir hari ini`;
   const dm=pv?m.dismantled-pv[3]:null; // perubahan bersih sejak simpanan kemarin (sama dengan chip Posisi Pelanggan)
   const pv2=S.prevMitra2&&S.prevMitra2[name];
   const dYs=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // kemarin dari selisih dua simpanan
@@ -141,7 +143,7 @@ function da(n){
   <div class="g g4">
    ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
    ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
-   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false,"bersih dari kemarin")+`<b>${pct(m.isolir,m.total)}</b> dari total<br>Sudah dikurangi yang keluar isolir`,"#f59e0b")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,pv&&pv[2],false,"bersih dari kemarin")+`<b>${pct(m.isolir,m.total)}</b> dari total<br>${isoNote}`,"#f59e0b")}
    ${card("Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
 
