@@ -40,7 +40,7 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
   const pipe = {};
   const act = { sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set() };
   const overall = blank(), st = new Map(), todayEv = { total: 0, aktif: 0, isolir: 0, woOpen: 0 };
-  const seenId = new Set(); let dobelId = 0; const dismNow = new Map(); const clsNow = new Map(), mitraOf = new Map();
+  const seenId = new Set(); let dobelId = 0; const dismNow = new Map(); const clsNow = new Map(), mitraOf = new Map(), stOf = new Map();
   for (const r of rows) {
     if (r.customer_id != null) { if (seenId.has(r.customer_id)) { dobelId++; continue; } seenId.add(r.customer_id); }
     const s = r.customer_status_display;
@@ -57,7 +57,7 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
     const mk = r.mitra || "(tanpa mitra)";
     if (!mt.has(mk)) mt.set(mk, { ...blank(), isoT: 0, isoY: 0, isoOnly: 0, siap: 0, newT: 0, newAktifT: 0, newY: 0, newAktifY: 0, salesCustY: 0, ikrCustY: 0, dismY: 0, dismT: 0, woT: 0, woY: 0, wo: {}, sc: {}, scT: {}, sY: new Set(), sT: new Set(), iY: new Set(), iT: new Set(), st: new Map() });
     const m = mt.get(mk); add(m, s);
-    { const nid = Number(r.customer_id), cc = AKTIF.includes(s) ? 1 : ISOLIR.includes(s) ? 2 : DISMANTLED.includes(s) ? 3 : 0; if (cc && r.customer_id != null && Number.isFinite(nid)) { clsNow.set(nid, cc); mitraOf.set(nid, mk); } }
+    { const nid = Number(r.customer_id), cc = AKTIF.includes(s) ? 1 : ISOLIR.includes(s) ? 2 : DISMANTLED.includes(s) ? 3 : 0; if (cc && r.customer_id != null && Number.isFinite(nid)) { clsNow.set(nid, cc); mitraOf.set(nid, mk); stOf.set(nid, k); } }
     if (DISMANTLED.includes(s) && r.customer_id != null && Number.isFinite(Number(r.customer_id))) dismNow.set(Number(r.customer_id), mk); m.sc[s] = (m.sc[s] || 0) + 1;
     if (s === "ISOLIR") m.isoOnly++; else if (s === "PERANGKAT SIAP DIAMBIL") m.siap++;
     if (r.sales_id != null) { if (rd === yesterday) m.sY.add(r.sales_id); if (rd === today) m.sT.add(r.sales_id); }
@@ -107,6 +107,9 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
         const key = b === 2 && c === 1 ? "iA" : b === 2 && c === 3 ? "iD" : b === 1 && c === 2 ? "aI" : b === 1 && c === 3 ? "aD" : b === 3 ? "dX" : c === 1 ? "nA" : c === 2 ? "nI" : "nD";
         const k = mitraOf.get(id), o = per[k] || (per[k] = {}); o[key] = (o[key] || 0) + 1;
       }
+      // perubahan bersih jumlah Isolir per stasiun (sekarang dibanding awal hari): masuk dikurangi keluar
+      for (const m2 of mt.values()) for (const sv of m2.st.values()) sv.isoNet = 0;
+      for (const [id, c] of clsNow) { const d = (c === 2 ? 1 : 0) - ((bm.get(id) || 0) === 2 ? 1 : 0); if (!d) continue; const m2 = mt.get(mitraOf.get(id)), sv = m2 && m2.st.get(stOf.get(id)); if (sv) sv.isoNet += d; }
       flows[today] = { baseDate, m: per };
     }
     for (const k of Object.keys(flows).sort().slice(0, -14)) delete flows[k];
