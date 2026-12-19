@@ -136,16 +136,8 @@ function da(n){
   const outIso=fT?(fT.iA||0)+(fT.iD||0):(isoOut!=null&&isoOut>=0?isoOut:null);
   const netIso=outIso==null?dIso:inIso-outIso;
   const isoPrev=outIso==null?(pv&&pv[2]):m.isolir-netIso;
-  const outNote=fT?`<b>${nf(fT.iA||0)}</b> kembali Aktif · <b>${nf(fT.iD||0)}</b> jadi Dismantle`:"";
   const comp=[["Aktif",m.aktif,"#16a34a"],["Isolir",m.isolir,"#f59e0b"],["Dismantle",m.dismantled,"#8b5cf6"]];
-  const flowStrip=`<div class="fs">
-   <div class="cell"><div class="l">Masuk isolir hari ini</div><div class="v">${nf(inIso)}</div><div class="n">Masuk ke status isolir pada hari ini</div></div>
-   <div class="op">−</div>
-   <div class="cell"><div class="l">Keluar dari isolir</div><div class="v">${outIso==null?"–":nf(outIso)}</div><div class="n">${outNote}</div></div>
-   <div class="op">=</div>
-   <div class="cell net${netIso>0?"":" okc"}"><div class="l">Bertambah bersih</div><div class="v">${netIso==null?"–":(netIso>0?"+":netIso<0?"−":"")+nf(Math.abs(netIso))}</div><div class="n">Perubahan jumlah Pelanggan Isolir dari kemarin</div></div>
-  </div>`;
-  const dm=pv?m.dismantled-pv[3]:null; // perubahan bersih sejak simpanan kemarin (sama dengan chip Posisi Pelanggan)
+    const dm=pv?m.dismantled-pv[3]:null; // perubahan bersih sejak simpanan kemarin (sama dengan chip Posisi Pelanggan)
   const pv2=S.prevMitra2&&S.prevMitra2[name];
   const dYs=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // kemarin dari selisih dua simpanan
   const dTrk=!!(S.dismTrack&&S.dismTrack.ready); // dismantle kemarin tersedia setelah pelacakan status berjalan >1 hari
@@ -170,12 +162,10 @@ function da(n){
   <div class="g g4">
    ${card("Total Pelanggan (HC)",m.total,da(m.newT)+"Seluruh pelanggan terdaftar","#1d4ed8")}
    ${card("Pelanggan Aktif",m.aktif,da(m.newAktifT)+`<b>${pct(m.aktif,m.total)}</b> dari total`,"#16a34a")}
-   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,isoPrev,false,"bersih dari kemarin")+`<b>${pct(m.isolir,m.total)}</b> dari total`,"#f59e0b")}
+   ${card("Pelanggan Isolir",m.isolir,dl(m.isolir,isoPrev,false,"bersih")+`<b>${pct(m.isolir,m.total)}</b> dari total<br>Selisih bersih dari kemarin (masuk − keluar isolir)`,"#f59e0b")}
    ${card("Dismantle",m.dismantled,dl(m.dismantled,pv&&pv[3],true)+`<b>${pct(m.dismantled,m.total)}</b> dari total`,"#8b5cf6")}
   </div>
   <div class="comp"><div class="cb">${comp.map(c=>`<i style="width:${m.total?c[1]/m.total*100:0}%;background:${c[2]}"></i>`).join("")}</div><div class="cl">${comp.map(c=>`<span><s style="background:${c[2]}"></s>${c[0]} <b>${pct(c[1],m.total)}</b></span>`).join("")}</div></div>
-  <h2>Rincian Isolir Hari Ini</h2><p class="sec-note">Dari mana pertambahan Pelanggan Isolir berasal.</p>
-  ${flowStrip}
 
   <h2>Pergerakan ${S.yesterday.split("-").reverse().join("-")} sampai ${S.today.split("-").reverse().join("-")}</h2>
   <div class="g g4">
