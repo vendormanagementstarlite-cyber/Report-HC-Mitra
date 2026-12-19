@@ -21,11 +21,10 @@ if (!API_KEY) { console.error("API_KEY belum diset (.env)"); process.exit(1); }
 
 // ---- definisi metrik (ubah di sini bila definisi bisnis berbeda) ----
 const AKTIF = ["AKTIF"];
-const ISOLIR = ["ISOLIR", "PERANGKAT SIAP DIAMBIL"];
+const ISOLIR = ["ISOLIR", "PERANGKAT SIAP DIAMBIL", "PERANGKAT SEDANG DIAMBIL"];
 const DISMANTLED = ["PERANGKAT SUDAH DIAMBIL"];
-const SEDANG_DIAMBIL = ["PERANGKAT SEDANG DIAMBIL"]; // ikut Total HC (belum ada di data saat ini)
 const WO_OPEN = ["MENUNGGU PEMBAYARAN PERTAMA", "MENUNGGU PENUGASAN", "MENUNGGU KUNJUNGAN", "SEDANG DIKERJAKAN"];
-// Total HC = Aktif + Isolir (ISOLIR, PERANGKAT SIAP DIAMBIL) + Perangkat Sedang Diambil + Dismantled (PERANGKAT SUDAH DIAMBIL).
+// Total HC = Aktif + Isolir (ISOLIR, PERANGKAT SIAP DIAMBIL, PERANGKAT SEDANG DIAMBIL) + Dismantled (PERANGKAT SUDAH DIAMBIL).
 // WO open = 4 status di atas. INSTALASI DIBATALKAN tidak dihitung.
 // Total HC = Aktif + Isolir + Dismantled (pelanggan yang pernah terpasang; tidak termasuk batal & WO open)
 
@@ -61,7 +60,6 @@ function add(o, s) {
   if (AKTIF.includes(s)) { o.aktif++; o.total++; }
   else if (ISOLIR.includes(s)) { o.isolir++; o.total++; }
   else if (DISMANTLED.includes(s)) { o.dismantled++; o.total++; }
-  else if (SEDANG_DIAMBIL.includes(s)) o.total++;
   else if (WO_OPEN.includes(s)) o.woOpen++;
 }
 
