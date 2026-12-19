@@ -103,9 +103,7 @@ function da(n){
   const pv=S.prevMitra&&S.prevMitra[name]; // [total,aktif,isolir,dismantled,woOpen]
   const wib=new Date(S.generatedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}).replace(".",":");
   const dir=m.contact&&m.contact.director;
-  const dd=pv?m.dismantled-pv[3]:null;
-  const pv2=S.prevMitra2&&S.prevMitra2[name];
-  const dY=(pv&&pv2&&S.prevDate===S.yesterday)?pv[3]-pv2[3]:null; // dismantle pada hari kemarin
+  const dTrk=!!(S.dismTrack&&S.dismTrack.ready); // dismantle kemarin tersedia setelah pelacakan status berjalan >1 hari
   { const[,mo,d]=S.today.split("-"); Td=(+d)+" "+MON[+mo-1]; }
   const yd=S.yesterday.split("-").reverse().join("-");
   const wo=m.wo||{};
@@ -132,11 +130,11 @@ function da(n){
   </div>
 
   <h2>Pergerakan ${S.today.split("-").reverse().join("-")}</h2>
-  <div class="g ${dY==null?"g3":"g4"}">
+  <div class="g ${dTrk?"g4":"g3"}">
    ${card("Pelanggan Baru",m.newY,cm(m.newT,true)+"Aktivasi kemarin","#1d4ed8")}
    ${card("Pelanggan Aktif",m.newAktifY,cm(m.newAktifT,true)+"Dari aktivasi kemarin","#16a34a")}
    ${card("Pelanggan Isolir",m.isoY,cm(m.isoT,false)+"Sudah termasuk dalam Pelanggan Isolir","#f59e0b")}
-   ${dY==null?"":card("Dismantle",dY,cm(dd,true)+"Selisih kemarin","#8b5cf6")}
+   ${dTrk?card("Dismantle",m.dismY||0,cm(m.dismT||0,true)+"Berubah jadi Perangkat Sudah Diambil","#8b5cf6"):""}
   </div>
 
   <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>

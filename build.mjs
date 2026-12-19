@@ -81,10 +81,10 @@ async function main() {
 
   log("mengambil data pelanggan…");
   const [rows, ikr, sales] = await Promise.all([
-    fetchAll("customer", "customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra"),
+    fetchAll("customer", "customer_id,customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra"),
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
   ]);
-  const { snaps, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {});
+  const { snaps, dism, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {}, (prev && prev.dism) || null);
   log("selesai dihitung:", S0.mitras.length, "mitra,", S0.rowCount, "baris");
 
   // kontak direksi + PIC + log follow up dari Google Sheet (cadangan: hasil sebelumnya)
@@ -134,7 +134,7 @@ async function main() {
   else log("lewati pembuatan PDF (PDF!=1); tautan lama dipakai:", Object.keys(links).length);
 
   const payload = {
-    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, contacts, pics,
+    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, contacts, pics,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
   };
   fs.mkdirSync(OUT, { recursive: true });
