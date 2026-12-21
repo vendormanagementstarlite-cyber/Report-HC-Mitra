@@ -63,7 +63,7 @@ footer{margin-top:22px;font-size:11.5px;color:var(--mut);display:flex;justify-co
 @media(max-width:980px){.shell{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px}.brand{margin:0 12px 0 0}.navl,.side-foot{display:none}main{padding:20px 14px 36px}}
 @media(max-width:620px){.g5,.g4{grid-template-columns:1fr}}
 @media print{body{background:#fff}aside,.actions .btn,.tools .btn,.search{display:none}.shell{display:block}main{padding:0}.kpi,.tw,.defs{box-shadow:none}.tw{max-height:none;overflow:visible}th,tfoot td{position:static}.sec{break-inside:avoid}}
-.tl{display:flex;gap:10px;flex-wrap:wrap}.tl .sel{min-width:190px}
+.tl{display:flex;gap:10px;flex-wrap:wrap}.mdd{position:relative}.mdd-b{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:230px;cursor:pointer;text-align:left}.mdd-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}.mdd-p{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:340px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 36px rgba(15,23,42,.18);padding:10px}.mdd-p[hidden]{display:none}.mdd-p .search{max-width:none;margin-bottom:8px}.mdd-p .search input{width:100%}.mdd-a{display:flex;justify-content:space-between;gap:8px;margin:2px 2px 6px}.lk{background:none;border:0;padding:2px 0;font:inherit;font-size:12px;font-weight:600;color:var(--pri);cursor:pointer}.lk:hover{text-decoration:underline}.mdd-l{max-height:280px;overflow:auto;display:flex;flex-direction:column}.mo{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--tx2)}.mo:hover{background:var(--neu-bg)}.mo input{width:16px;height:16px;flex:none;accent-color:var(--pri);transform:none!important;box-shadow:none!important}.mo span{flex:1;min-width:0;overflow-wrap:anywhere}.mo i{width:8px;height:8px;border-radius:50%;background:#16a34a;flex:none}.mo-e{padding:14px;text-align:center;color:var(--mut);font-size:13px}.tl .sel{min-width:190px}
 .mlist{display:flex;flex-direction:column;gap:12px}
 .mc{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);display:grid;grid-template-columns:minmax(170px,1fr) minmax(260px,1.7fr) minmax(250px,1.1fr);gap:18px;align-items:center}
 .mc-n{display:flex;align-items:center;gap:12px;min-width:0}.s.ct{color:#475569}.s.ct.no{color:#b45309}#mstat{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){#mstat{grid-template-columns:1fr}}.kpi.clk{cursor:pointer}.kpi.clk.sel{outline:2px solid var(--pri)}.mc.fu{border-left-color:#16a34a}.s.fud{color:#15803d;font-weight:600}.s.fun{color:#b45309}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;max-width:min(560px,92vw);opacity:0;pointer-events:none;transition:.25s;z-index:60}#toast.show{opacity:1;transform:translateX(-50%)}.mnote.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:9px 12px}.mc-n b{font-size:14px;line-height:1.3;text-transform:uppercase;letter-spacing:.01em}.mc-n span.s{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
@@ -231,7 +231,7 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
   <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Pantau kondisi pelanggan setiap mitra. Gunakan <b>Lihat pesan</b> untuk meninjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirimkan laporan kepada direksi mitra, dan <b>Preview PDF</b> untuk membuka laporan lengkapnya.</p></div>
     <div class="picbar" id="picbar"></div>
     <div class="grid g4" id="mstat"></div>
-    <div class="tools" style="margin-top:16px"><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…"></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button></div></div>
+    <div class="tools" style="margin-top:16px"><div class="tl" style="flex:1"><div class="mdd" id="mdd"><button type="button" class="sel mdd-b" id="mddb" aria-haspopup="listbox" aria-expanded="false"><span id="mddt">Semua mitra</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="mdd-p" id="mddp" hidden><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…" autocomplete="off"></div><div class="mdd-a"><button type="button" class="lk" id="mddall">Pilih semua hasil</button><button type="button" class="lk" id="mddclr">Hapus pilihan</button></div><div class="mdd-l" id="mddl" role="listbox" aria-multiselectable="true"></div></div></div><select id="mfu" class="sel" aria-label="Status follow up"><option value="all">Semua status follow up</option><option value="done">Sudah di-follow up</option><option value="todo">Belum di-follow up</option></select></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button></div></div>
     <div id="mlist" class="mlist"></div></section>
   <footer><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span id="ver"></span></footer>
 </main></div>
@@ -286,7 +286,7 @@ function render(){
 }
 
 const openM=new Set();
-let sortM="total",curM=null,curUrl="",editing=false,fstate="all",fpic="all",FU={};
+let sortM="total",curM=null,curUrl="",editing=false,fstate="all",fpic="all",FU={},selM=new Set();
 const fuDate=at=>fd(new Date(at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}));
 async function loadFU(){try{FU=await (await fetch("/api/followup")).json()}catch(e){}if(S)renderMitra()}
 async function setFU(name,done){if(done)FU[name]={at:new Date().toISOString()};else delete FU[name];renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
@@ -298,7 +298,7 @@ const picOk=r=>fpic==="all"||(fpic==="none"?!(r.pics&&r.pics.length):(r.pics||[]
 const baseM=()=>(S.mitras||[]).filter(r=>r.name!=="(tanpa mitra)");
 function mlist(){
   const s=qm.value.trim().toLowerCase();
-  return baseM().filter(r=>picOk(r)&&r.name.toLowerCase().includes(s)&&(fstate==="all"||(fstate==="done")===!!FU[r.name]))
+  return baseM().filter(r=>picOk(r)&&(selM.size?selM.has(r.name):r.name.toLowerCase().includes(s))&&(fstate==="all"||(fstate==="done")===!!FU[r.name]))
     .sort((a,b)=>sortM==="name"?a.name.localeCompare(b.name):keyv(b,sortM)-keyv(a,sortM));
 }
 function stRows(r){
@@ -354,9 +354,23 @@ function renderMitra(){
     cl(kpi2("Jumlah Mitra","user","blue",all.length,"Klik untuk tampilkan semua",`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i><i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"all")
    +cl(kpi2("Sudah di-follow up","check","green",nd,`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra`,`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i>`),"done")
    +cl(kpi2("Belum di-follow up","pause","amber",all.length-nd,`${pc(all.length?(all.length-nd)/all.length*100:0)} · mitra yang belum dihubungi`,`<i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"todo");
+  renderMdd();mfu.value=fstate;
   mlist_.innerHTML=L.length?L.map(mcard).join(""):'<div class="empty">Mitra tidak ditemukan</div>';
 }
 const mlist_=document.getElementById("mlist");
+function mddNames(){const q=qm.value.trim().toLowerCase();return baseM().filter(picOk).map(r=>r.name).sort((a,b)=>a.localeCompare(b)).filter(n=>!q||n.toLowerCase().includes(q))}
+function renderMdd(){
+  const v=mddNames();
+  mddl.innerHTML=v.length?v.map(n=>'<label class="mo"><input type="checkbox" data-n="'+esc(n)+'"'+(selM.has(n)?" checked":"")+'><span>'+esc(n)+'</span>'+(FU[n]?'<i title="Sudah di-follow up"></i>':"")+'</label>').join(""):'<div class="mo-e">Mitra tidak ditemukan</div>';
+  mddt.textContent=selM.size?selM.size+" mitra dipilih":"Semua mitra";
+}
+mddb.onclick=()=>{const o=mddp.hidden;mddp.hidden=!o;mddb.setAttribute("aria-expanded",o);if(o)setTimeout(()=>qm.focus(),0)};
+document.addEventListener("click",e=>{if(!mddp.hidden&&!mdd.contains(e.target)){mddp.hidden=true;mddb.setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!mddp.hidden){mddp.hidden=true;mddb.setAttribute("aria-expanded","false");mddb.focus()}});
+mddl.addEventListener("change",e=>{const c=e.target.closest("[data-n]");if(!c)return;c.checked?selM.add(c.dataset.n):selM.delete(c.dataset.n);renderMitra()});
+mddall.onclick=()=>{mddNames().forEach(n=>selM.add(n));renderMitra()};
+mddclr.onclick=()=>{selM.clear();renderMitra()};
+mfu.onchange=()=>{fstate=mfu.value;renderMitra()};
 msort.innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
 msort.onchange=()=>{sortM=msort.value;renderMitra()};
 qm.oninput=()=>S&&renderMitra();
