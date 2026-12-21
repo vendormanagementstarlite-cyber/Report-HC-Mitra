@@ -143,7 +143,7 @@ async function main() {
     activeUnmatched = [...want].filter(([k]) => !hit.has(k)).map(([, n]) => n);
     log("mitra aktif:", keep.length, "cocok dengan database dari", want.size, "| tidak ada di database:", activeUnmatched.length);
     const sum = ms => ms.reduce((o, m) => { for (const f of ["total", "aktif", "isolir", "dismantled", "woOpen"]) o[f] += m[f] || 0; return o; }, { total: 0, aktif: 0, isolir: 0, dismantled: 0, woOpen: 0 });
-    S0.mitras = keep;
+    S0.mitras = keep; S0.activeTotal = want.size;
     S0.overall = sum(keep);
     const pm = S0.prevDate && snaps[S0.prevDate] && snaps[S0.prevDate].mitra;
     if (pm) { const o = { total: 0, aktif: 0, isolir: 0, dismantled: 0, woOpen: 0 }; for (const [k, a] of Object.entries(pm)) if (keepSet.has(k)) { o.total += a[0]; o.aktif += a[1]; o.isolir += a[2]; o.dismantled += a[3]; o.woOpen += a[4]; } S0.prev = o; S0.prevDismantled = o.dismantled; }

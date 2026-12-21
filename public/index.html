@@ -351,7 +351,7 @@ function renderMitra(){
   renderPic();const all=baseM().filter(picOk),nd=all.filter(r=>FU[r.name]).length;
   const cl=(h,f)=>h.replace('<div class="kpi"','<div class="kpi clk'+(fstate===f?" sel":"")+'" data-f="'+f+'" title="Klik untuk menyaring daftar"');
   mstat.innerHTML=
-    cl(kpi2("Jumlah Mitra","user","blue",all.length,"Klik untuk tampilkan semua",`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i><i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"all")
+    cl(kpi2("Jumlah Mitra","user","blue",all.length,S.activeTotal?`dari ${nf(S.activeTotal)} mitra active`:"Klik untuk tampilkan semua",`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i><i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"all")
    +cl(kpi2("Sudah di-follow up","check","green",nd,`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra`,`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i>`),"done")
    +cl(kpi2("Belum di-follow up","pause","amber",all.length-nd,`${pc(all.length?(all.length-nd)/all.length*100:0)} · mitra yang belum dihubungi`,`<i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"todo");
   renderMdd();mfu.value=fstate;
