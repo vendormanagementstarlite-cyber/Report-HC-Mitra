@@ -124,6 +124,33 @@ async function main() {
     } catch (e) { log("PIC gagal dibaca:", e.message); }
     try { followRows = await google.readRange(env.SHEET_ID, `'${env.SHEET_TAB || "Sheet1"}'!A2:I20000`, { startCol: 1, numCols: 9 }); } catch (e) { log("log follow up gagal dibaca:", e.message); }
   }
+  // hanya mitra yang tercantum di tab "MITRA ACTIVE FTTH" kolom B (cadangan: daftar build sebelumnya)
+  let activeList = (prev && prev.activeList) || null, activeUnmatched = [];
+  if (ready && env.CONTACTS_SHEET_ID) {
+    try {
+      const rs = await google.readRange(env.CONTACTS_SHEET_ID, `'${env.ACTIVE_TAB || "MITRA ACTIVE FTTH"}'!B2:B3000`, { startCol: 2, numCols: 1 });
+      const l = [...new Set(rs.map(r => (r[0] || "").trim()).filter(x => x && !/^MITRA ACTIVE/i.test(x)))];
+      if (l.length >= 20) { activeList = l; log("mitra aktif dari sheet:", l.length); } else log("daftar mitra aktif terlalu pendek, diabaikan:", l.length);
+    } catch (e) { log("daftar mitra aktif gagal dibaca:", e.message); }
+  }
+  if (!(activeList && activeList.length) && fs.existsSync(path.join(here, "mitra-active.txt"))) { activeList = fs.readFileSync(path.join(here, "mitra-active.txt"), "utf8").split(/\r?\n/).map(x => x.trim()).filter(Boolean); log("daftar mitra aktif dari berkas cadangan:", activeList.length); }
+  if (activeList && activeList.length) {
+    const strip = n => String(n).replace(/^\s*(PT|CV)\.?\s+/i, "");
+    const want = new Map(activeList.map(n => [normName(strip(n)), n])), hit = new Set();
+    const ok = n => { const k = normName(strip(n)); if (want.has(k)) { hit.add(k); return true; } return false; };
+    const keep = S0.mitras.filter(m => m.name !== "(tanpa mitra)" && ok(m.name));
+    const keepSet = new Set(keep.map(m => m.name));
+    activeUnmatched = [...want].filter(([k]) => !hit.has(k)).map(([, n]) => n);
+    log("mitra aktif:", keep.length, "cocok dengan database dari", want.size, "| tidak ada di database:", activeUnmatched.length);
+    const sum = ms => ms.reduce((o, m) => { for (const f of ["total", "aktif", "isolir", "dismantled", "woOpen"]) o[f] += m[f] || 0; return o; }, { total: 0, aktif: 0, isolir: 0, dismantled: 0, woOpen: 0 });
+    S0.mitras = keep;
+    S0.overall = sum(keep);
+    const pm = S0.prevDate && snaps[S0.prevDate] && snaps[S0.prevDate].mitra;
+    if (pm) { const o = { total: 0, aktif: 0, isolir: 0, dismantled: 0, woOpen: 0 }; for (const [k, a] of Object.entries(pm)) if (keepSet.has(k)) { o.total += a[0]; o.aktif += a[1]; o.isolir += a[2]; o.dismantled += a[3]; o.woOpen += a[4]; } S0.prev = o; S0.prevDismantled = o.dismantled; }
+    S0.today_events = { total: keep.reduce((s, m) => s + (m.newT || 0), 0), aktif: keep.reduce((s, m) => s + (m.newAktifT || 0), 0), isolir: S0.today_events.isolir, woOpen: S0.today_events.woOpen };
+    const stm = new Map(); for (const m of keep) for (const s of m.stations) { const o = stm.get(s.name) || { name: s.name, total: 0, aktif: 0, isolir: 0, dismantled: 0, woOpen: 0 }; for (const f of ["total", "aktif", "isolir", "dismantled", "woOpen"]) o[f] += s[f] || 0; stm.set(s.name, o); }
+    S0.stations = [...stm.values()].sort((a, b) => b.total - a.total);
+  }
   const picMap = new Map();
   for (const r of pics) { const k = normName(r.name), a = picMap.get(k) || []; if (!a.some(x => x.pic === r.pic)) a.push({ pic: r.pic, tier: r.tier || "" }); picMap.set(k, a); }
   const stats = { ...S0, mitras: S0.mitras.map(m => {
@@ -148,7 +175,7 @@ async function main() {
   else log("lewati pembuatan PDF (PDF!=1); tautan lama dipakai:", Object.keys(links).length);
 
   const payload = {
-    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics,
+    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, activeList, activeUnmatched,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
   };
   fs.mkdirSync(OUT, { recursive: true });
