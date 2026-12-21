@@ -134,6 +134,8 @@ async function main() {
     } catch (e) { log("daftar mitra aktif gagal dibaca:", e.message); }
   }
   if (!(activeList && activeList.length) && fs.existsSync(path.join(here, "mitra-active.txt"))) { activeList = fs.readFileSync(path.join(here, "mitra-active.txt"), "utf8").split(/\r?\n/).map(x => x.trim()).filter(Boolean); log("daftar mitra aktif dari berkas cadangan:", activeList.length); }
+  // mitra ISP akuisisi (tambahan di luar sheet), selalu ikut
+  if (activeList && activeList.length && fs.existsSync(path.join(here, "mitra-akuisisi.txt"))) { const ak = fs.readFileSync(path.join(here, "mitra-akuisisi.txt"), "utf8").split(/\r?\n/).map(x => x.trim()).filter(Boolean); activeList = [...activeList, ...ak]; log("ditambah mitra akuisisi:", ak.length); }
   if (activeList && activeList.length) {
     const strip = n => String(n).replace(/^\s*(PT|CV)\.?\s+/i, "");
     const want = new Map(activeList.map(n => [normName(strip(n)), n])), hit = new Set();
