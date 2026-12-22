@@ -179,6 +179,20 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
         }catch(e){warnings.push("PDF gagal dibuat ("+e.message+"), pesan dikirim tanpa tautan baru")}
         return J({url,public:true,warnings});
       }
+      if(p==="/api/contacts"){ // kontak direksi tambahan: baca langsung dari tab PIC (kolom E, F, G)
+        const out={};
+        try{const c=D.cfg||{};const j=await Promise.race([script({action:"read",sheetId:c.sheetId,tab:c.picTab||"PIC",startCol:2,numCols:7}),new Promise((_,no)=>setTimeout(()=>no(new Error("lambat")),8000))]);
+          (j.values||[]).forEach(r=>{const nm=String(r[0]||"").trim(),dir=String(r[3]||"").trim(),ph=String(r[4]||"").trim();if(!nm||(!dir&&!ph))return;const k=norm(nm);(out[k]=out[k]||[]).push({op:/hapus/i.test(String(r[5]||""))?"del":"add",director:dir,phone:ph})});
+        }catch(e){}
+        return J(out);
+      }
+      if(p==="/api/contact"&&method==="POST"){
+        const b=JSON.parse((o&&o.body)||"{}"),m=D.stats.mitras.find(x=>x.name===b.mitra);
+        if(!m)return J({error:"mitra tidak dikenal"},404);
+        const c=D.cfg||{};
+        await script({action:"append",sheetId:c.sheetId,tab:c.picTab||"PIC",values:["",m.name.trim(),"","",String(b.director||""),String(b.phone||""),b.del?"HAPUS":""]});
+        return J({ok:true});
+      }
       if(p==="/api/wa-sent"&&method==="POST"){ // dicatat hanya setelah pengguna mengonfirmasi pesan terkirim
         const b=JSON.parse((o&&o.body)||"{}"),m=D.stats.mitras.find(x=>x.name===b.mitra);
         if(!m)return J({error:"mitra tidak dikenal"},404);

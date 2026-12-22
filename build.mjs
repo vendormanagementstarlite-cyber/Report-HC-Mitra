@@ -106,7 +106,11 @@ async function main() {
 
   // kontak direksi + PIC + log follow up dari Google Sheet (cadangan: hasil sebelumnya)
   const ready = google.ready();
-  let contacts = (prev && prev.contacts) || {}, pics = (prev && prev.pics) || [], followRows = null;
+  const asArr = v => Array.isArray(v) ? v : (v && (v.director || v.phone) ? [v] : []);
+  const pk = v => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d; };
+  const fixPh = v => { v = String(v || "").trim(); const d = v.replace(/\D/g, ""); return /^8\d{7,}$/.test(d) && !/^[+0]/.test(v) ? "0" + d : v; }; // Sheets menghapus angka 0 di depan
+  let contacts = {}; for (const [k, v] of Object.entries((prev && prev.contacts) || {})) contacts[k] = asArr(v);
+  let pics = (prev && prev.pics) || [], followRows = null, ctOps = (prev && prev.ctOps) || {};
   if (ready && env.CONTACTS_SHEET_ID) {
     try {
       const rs = await google.readRange(env.CONTACTS_SHEET_ID, `'${env.CONTACTS_TAB || "INFORMASI PERUSAHAAN"}'!B2:H3000`);
@@ -114,16 +118,25 @@ async function main() {
       for (const r of rs) {
         const n = (r[0] || "").trim(), dir = (r[5] || "").trim(), ph = (r[6] || "").trim();
         if (!n || (!dir && !ph)) continue;
-        const k = normName(n); if (!out[k] || (!out[k].phone && ph)) out[k] = { director: dir, phone: ph };
+        const k = normName(n), a = out[k] || (out[k] = []);
+        if (!a.some(x => (pk(ph) && pk(x.phone) === pk(ph)) || (!ph && !x.phone && x.director.toLowerCase() === dir.toLowerCase()))) a.push({ director: dir, phone: fixPh(ph) });
       }
       if (Object.keys(out).length) { contacts = out; log("kontak:", Object.keys(out).length); }
     } catch (e) { log("kontak gagal dibaca:", e.message); }
   }
   if (ready && env.SHEET_ID) {
     try {
-      const rs = await google.readRange(env.SHEET_ID, `'${env.PIC_TAB || "PIC"}'!B2:D3000`);
+      const rs = await google.readRange(env.SHEET_ID, `'${env.PIC_TAB || "PIC"}'!B2:H3000`);
       const l = rs.map(r => ({ name: (r[0] || "").trim(), tier: (r[1] || "").trim(), pic: (r[2] || "").trim().toUpperCase() })).filter(r => r.name && r.pic);
       if (l.length) { pics = l; log("PIC:", l.length, "baris"); }
+      // kontak direksi tambahan: kolom E (nama), F (telepon), G (STATUS=HAPUS untuk menghapus), banyak baris per mitra
+      const ops = {};
+      for (const r of rs) {
+        const nm = (r[0] || "").trim(), dir = (r[3] || "").trim(), ph = fixPh(r[4]), st = String(r[5] || "");
+        if (!nm || (!dir && !ph)) continue;
+        (ops[normName(nm)] || (ops[normName(nm)] = [])).push({ op: /hapus/i.test(st) ? "del" : "add", director: dir, phone: ph });
+      }
+      ctOps = ops; log("kontak tambahan (tab PIC):", Object.keys(ops).length, "mitra");
     } catch (e) { log("PIC gagal dibaca:", e.message); }
     try { followRows = await google.readRange(env.SHEET_ID, `'${env.SHEET_TAB || "Sheet1"}'!A2:I20000`, { startCol: 1, numCols: 9 }); } catch (e) { log("log follow up gagal dibaca:", e.message); }
   }
@@ -159,8 +172,14 @@ async function main() {
   const picMap = new Map();
   for (const r of pics) { const k = normName(r.name), a = picMap.get(k) || []; if (!a.some(x => x.pic === r.pic)) a.push({ pic: r.pic, tier: r.tier || "" }); picMap.set(k, a); }
   const stats = { ...S0, mitras: S0.mitras.map(m => {
-    const c = contacts[normName(m.name)], p = picMap.get(normName(m.name));
-    let o = c ? { ...m, contact: { director: c.director, phone: c.phone } } : m;
+    const k0 = normName(m.name), p = picMap.get(k0);
+    const c = (contacts[k0] || []).map(x => ({ ...x }));
+    for (const x of ctOps[k0] || []) {
+      const k = pk(x.phone), same = y => k ? pk(y.phone) === k : (!y.phone && y.director.toLowerCase() === x.director.toLowerCase()), i = c.findIndex(same);
+      if (x.op === "del") { if (i >= 0) c.splice(i, 1); } else if (i < 0) c.push({ director: x.director, phone: x.phone }); else if (x.director && !c[i].director) c[i].director = x.director;
+    }
+    const c1 = c.find(x => x.phone) || c[0];
+    let o = c.length ? { ...m, contact: { director: c1.director, phone: c1.phone }, contacts: c } : m;
     if (p) o = { ...o, pics: p.map(x => x.pic), tiers: [...new Set(p.map(x => x.tier))] };
     return o;
   }) };
@@ -194,8 +213,8 @@ async function main() {
     rl[m.name] = id + "#" + key.toString("base64url");
   }
   const payload = {
-    v: 1, builtAt: new Date().toISOString(), stats, followup, fuHist, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, activeList, activeUnmatched, rl,
-    cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
+    v: 1, builtAt: new Date().toISOString(), stats, followup, fuHist, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, ctOps, activeList, activeUnmatched, rl,
+    cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1", picTab: env.PIC_TAB || "PIC" },
   };
   fs.mkdirSync(OUT, { recursive: true });
   fs.rmSync(path.join(OUT, "rpt"), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "rpt"), { recursive: true });
