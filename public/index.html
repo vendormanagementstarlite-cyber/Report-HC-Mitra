@@ -143,7 +143,7 @@ tbody tr{transition:background .2s,box-shadow .2s}tbody tr:hover{background:#f1f
 th{transition:color .2s,background .2s}th:hover{background:#eef4ff}
 .mmask{animation:fade .25s both;backdrop-filter:blur(5px)}.modal{animation:pop .35s var(--ease) both;border-radius:24px}
 #toast{border-radius:14px}
-#wac{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 28px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 18px 50px rgba(2,8,23,.45);padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#wac{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;width:min(560px,calc(100vw - 28px));background:#fff;color:#0f172a;border-radius:16px;box-shadow:0 18px 50px rgba(2,8,23,.45);padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #wac[hidden]{display:none}
 #wac .t{flex:1 1 260px;font-size:14px;line-height:1.5}#wac .t b{display:block;font-size:15px;margin-bottom:2px;color:#0b1e45}#wac .t span{color:#475569}
 #wac .bt{display:flex;flex-wrap:nowrap;gap:10px;flex:1 1 100%}#wac .bt button{flex:1 1 0;white-space:nowrap}
@@ -514,7 +514,7 @@ async function sendWA(m,msgFn,numRaw){
     const url="https://wa.me/"+waNum(numRaw)+"?text="+encodeURIComponent(msg);
     if(w){w.opener=null;w.location.href=url}else window.location.href=url;
     toast(j.warnings&&j.warnings.length?"Perhatian: "+j.warnings.join(" · "):"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.");
-    askSent(m,numRaw,j.url);
+    closeModal();askSent(m,numRaw,j.url); // jendela pesan ditutup supaya konfirmasi Sudah terkirim / Batal terlihat jelas
   }catch(e){if(w)w.close();toast("Gagal membuat laporan: "+e.message)}
 }
 // Kirim ke beberapa penerima sekaligus: tiap penerima dibuka di WhatsApp satu per satu (tombol Buka WhatsApp), pesan disapa sesuai nama masing-masing
