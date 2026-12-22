@@ -166,12 +166,14 @@ async function main() {
   }) };
 
   // follow up: baris log terbaru per mitra (kolom I = waktu epoch ms, ditulis dashboard)
-  const followup = {}; const byNorm = new Map(stats.mitras.map(m => [normName(m.name), m.name]));
+  const followup = {}, fuH = {}; const wibDay = ms => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date(ms)); const byNorm = new Map(stats.mitras.map(m => [normName(m.name), m.name]));
   for (const r of followRows || []) {
     const nm = byNorm.get(normName(r[2] || "")), ep = Number(r[8]);
     if (!nm || !ep) continue;
     if (!followup[nm] || Date.parse(followup[nm].at) < ep) followup[nm] = { at: new Date(ep).toISOString() };
+    const dk = wibDay(ep); (fuH[dk] || (fuH[dk] = new Set())).add(nm);
   }
+  const fuHist = {}; for (const k of Object.keys(fuH).sort().slice(-45)) fuHist[k] = [...fuH[k]];
   log("follow up terbaca:", Object.keys(followup).length);
 
   // PDF per mitra -> Drive
@@ -192,7 +194,7 @@ async function main() {
     rl[m.name] = id + "#" + key.toString("base64url");
   }
   const payload = {
-    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, activeList, activeUnmatched, rl,
+    v: 1, builtAt: new Date().toISOString(), stats, followup, fuHist, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, activeList, activeUnmatched, rl,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
   };
   fs.mkdirSync(OUT, { recursive: true });

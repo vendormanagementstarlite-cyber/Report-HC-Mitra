@@ -78,15 +78,19 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   const lsGet=()=>{try{return JSON.parse(localStorage.getItem("hc_fu")||"{}")}catch(e){return {}}};
   const lsSet=o=>{try{localStorage.setItem("hc_fu",JSON.stringify(o))}catch(e){}};
   const later=(a,b)=>!a||Date.parse(b.at)>Date.parse(a.at);
+  const wibDay=ms=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta"}).format(new Date(ms));
   async function followup(){
     const out=Object.assign({},D.followup||{});
+    const hist={};Object.keys(D.fuHist||{}).forEach(k=>{hist[k]=new Set(D.fuHist[k])});
+    const addH=(n,ms)=>{const k=wibDay(ms);(hist[k]||(hist[k]=new Set())).add(n)};
     try{ // baca log terbaru langsung dari spreadsheet (maks 8 detik)
       const c=D.cfg||{};
       const j=await Promise.race([script({action:"read",sheetId:c.sheetId,tab:c.logTab||"Sheet1",startCol:1,numCols:9}),new Promise((_,no)=>setTimeout(()=>no(new Error("lambat")),8000))]);
       const by=new Map(D.stats.mitras.map(m=>[norm(m.name),m.name]));
-      (j.values||[]).forEach(r=>{const nm=by.get(norm(r[2]||"")),ep=Number(r[8]);if(nm&&ep){const v={at:new Date(ep).toISOString()};if(later(out[nm],v))out[nm]=v}});
+      (j.values||[]).forEach(r=>{const nm=by.get(norm(r[2]||"")),ep=Number(r[8]);if(nm&&ep){const v={at:new Date(ep).toISOString()};if(later(out[nm],v))out[nm]=v;addH(nm,ep)}});
     }catch(e){}
-    const l=lsGet();Object.keys(l).forEach(k=>{if(later(out[k],l[k]))out[k]=l[k]});
+    const l=lsGet();Object.keys(l).forEach(k=>{if(later(out[k],l[k]))out[k]=l[k];addH(k,Date.parse(l[k].at))});
+    const ho={};Object.keys(hist).forEach(k=>{ho[k]=[...hist[k]]});window.__fuHist=ho;
     return out;
   }
   // PDF dibuat di browser: laporan dimuat di iframe tersembunyi lalu diubah ke PDF (pustaka html2pdf dimuat dari situs ini)

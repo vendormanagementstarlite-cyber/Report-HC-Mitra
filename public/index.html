@@ -286,10 +286,13 @@ function render(){
 }
 
 const openM=new Set();
-let sortM="total",curM=null,curUrl="",editing=false,fstate="all",fpic="all",FU={},selM=new Set();
+let sortM="total",curM=null,curUrl="",editing=false,fstate="all",fpic="all",FU={},FUALL={},selM=new Set();
 const fuDate=at=>fd(new Date(at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}));
-async function loadFU(){try{FU=await (await fetch("/api/followup")).json()}catch(e){}if(S)renderMitra()}
-async function setFU(name,done){if(done)FU[name]={at:new Date().toISOString()};else delete FU[name];renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
+const dayOf=at=>new Date(at).toLocaleDateString("sv-SE",{timeZone:"Asia/Jakarta"});
+const todayWIB=()=>dayOf(Date.now());
+function splitFU(){const t=todayWIB();FU={};for(const n in FUALL)if(dayOf(FUALL[n].at)===t)FU[n]=FUALL[n]} // status follow up di-reset tiap hari (WIB)
+async function loadFU(){try{FUALL=await (await fetch("/api/followup")).json()}catch(e){}splitFU();if(S)renderMitra()}
+async function setFU(name,done){if(done)FUALL[name]={at:new Date().toISOString()};else delete FUALL[name];splitFU();if(done){const hh=window.__fuHist=window.__fuHist||{},t=todayWIB();hh[t]=[...new Set([...(hh[t]||[]),name])]}else if(window.__fuHist){const t=todayWIB();if(window.__fuHist[t])window.__fuHist[t]=window.__fuHist[t].filter(x=>x!==name)}renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
 const SORTS=[["total","Urutkan: Total HC"],["isolirAll","Urutkan: Pelanggan isolir"],["aktif","Urutkan: HC Aktif"],["siap","Urutkan: Siap diambil"],["isoT","Urutkan: Isolir hari ini"],["woOpen","Urutkan: WO Open"],["name","Urutkan: Nama (A–Z)"]];
 const isoAll=r=>(r.isoOnly||0)+(r.siap||0);
 const keyv=(r,k)=>k==="isolirAll"?isoAll(r):(r[k]||0);
@@ -352,8 +355,8 @@ function renderMitra(){
   const cl=(h,f)=>h.replace('<div class="kpi"','<div class="kpi clk'+(fstate===f?" sel":"")+'" data-f="'+f+'" title="Klik untuk menyaring daftar"');
   mstat.innerHTML=
     cl(kpi2("Jumlah Mitra","user","blue",all.length,S.activeTotal?`dari ${nf(S.activeTotal)} mitra active`:"Klik untuk tampilkan semua",`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i><i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"all")
-   +cl(kpi2("Sudah di-follow up","check","green",nd,`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra`,`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i>`),"done")
-   +cl(kpi2("Belum di-follow up","pause","amber",all.length-nd,`${pc(all.length?(all.length-nd)/all.length*100:0)} · mitra yang belum dihubungi`,`<i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"todo");
+   +cl(kpi2("Sudah di-follow up","check","green",nd,`${pc(all.length?nd/all.length*100:0)} dari seluruh mitra · hari ini`,`<i style="width:${all.length?nd/all.length*100:0}%;background:#16a34a"></i>`),"done")
+   +cl(kpi2("Belum di-follow up","pause","amber",all.length-nd,`${pc(all.length?(all.length-nd)/all.length*100:0)} · mitra yang belum dihubungi hari ini`,`<i style="width:${all.length?(all.length-nd)/all.length*100:0}%;background:#f59e0b"></i>`),"todo");
   renderMdd();mfu.value=fstate;
   mlist_.innerHTML=L.length?L.map(mcard).join(""):'<div class="empty">Mitra tidak ditemukan</div>';
 }
@@ -375,6 +378,26 @@ msort.innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join(""
 msort.onchange=()=>{sortM=msort.value;renderMitra()};
 let qmT=0;qm.oninput=()=>{clearTimeout(qmT);qmT=setTimeout(()=>S&&renderMitra(),180)};
 picbar.addEventListener("click",e=>{const c=e.target.closest("[data-p]");if(!c)return;fpic=c.dataset.p;renderMitra()});
+function fuHistory(){const h={},hh=window.__fuHist||{};for(const d in hh)h[d]=new Set(hh[d]);for(const n in FUALL){const d=dayOf(FUALL[n].at);(h[d]=h[d]||new Set()).add(n)}return h}
+function showFH(first){
+  closeSC();
+  const names=baseM().filter(picOk).map(r=>r.name).sort((a,b)=>a.localeCompare(b)),hist=fuHistory(),t=todayWIB();
+  const ds=Object.keys(hist).filter(d=>d<t);ds.push(t);ds.sort().reverse();
+  let sel=t;
+  const fdl=d=>{const[y,m,x]=d.split("-");return (+x)+" "+MON3[+m-1]};
+  const o=document.createElement("div");o.id="scm";o.className="scm";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  const li=(a,c,mark)=>a.length?a.map((n,i)=>'<div class="spr"><span>'+(i+1)+'. '+esc(n)+'</span><b style="color:'+c+'">'+mark+'</b><em></em></div>').join(""):'<div class="s" style="padding:6px 0">Tidak ada.</div>';
+  function draw(){
+    const set=hist[sel]||new Set(),done=names.filter(n=>set.has(n)),todo=names.filter(n=>!set.has(n));
+    const chips=ds.map(d=>{const c=names.filter(n=>(hist[d]||new Set()).has(n)).length;return '<button type="button" class="pchip'+(d===sel?" on":"")+'" data-d="'+d+'">'+(d===t?"Hari ini":fdl(d))+' <b>'+c+'/'+names.length+'</b></button>'}).join("");
+    const sD='<div class="s" style="margin:8px 0 6px;font-weight:700">Sudah di-follow up ('+nf(done.length)+')</div>'+li(done,"#16a34a","✓");
+    const sT='<div class="s" style="margin:12px 0 6px;font-weight:700">Belum di-follow up ('+nf(todo.length)+')</div>'+li(todo,"#dc2626","✕");
+    o.innerHTML='<div class="scb"><div class="sph"><div><b>Riwayat follow up per hari</b><small>Status di-reset tiap hari (WIB) · '+(sel===t?"hari ini":fdl(sel))+'</small></div><button type="button" class="spx" aria-label="Tutup">×</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px">'+chips+'</div><div style="max-height:62vh;overflow:auto">'+(first==="todo"?sT+sD:sD+sT)+'</div></div>';
+  }
+  o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".spx")){closeSC();return}const b=e.target.closest("[data-d]");if(b){sel=b.dataset.d;draw()}});
+  draw();document.body.appendChild(o);document.addEventListener("keydown",scKey);o.querySelector(".spx").focus();
+}
+const MON3=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 function showML(){
   closeSC();
   const ada=baseM().map(r=>r.name).sort((a,b)=>a.localeCompare(b)),no=(S.activeUnmatched||[]).slice().sort((a,b)=>a.localeCompare(b));
@@ -384,7 +407,7 @@ function showML(){
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".spx"))closeSC()});
   document.body.appendChild(o);document.addEventListener("keydown",scKey);o.querySelector(".spx").focus();
 }
-mstat.addEventListener("click",e=>{const c=e.target.closest("[data-f]");if(!c)return;if(c.dataset.f==="all"&&S.activeTotal){showML();return}fstate=fstate===c.dataset.f?"all":c.dataset.f;renderMitra()});
+mstat.addEventListener("click",e=>{const c=e.target.closest("[data-f]");if(!c)return;if(c.dataset.f==="all"&&S.activeTotal){showML();return}if(c.dataset.f==="done"||c.dataset.f==="todo"){showFH(c.dataset.f);return}fstate=fstate===c.dataset.f?"all":c.dataset.f;renderMitra()});
 loadFU();
 
 // ---- pesan WhatsApp ----
