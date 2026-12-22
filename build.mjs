@@ -28,18 +28,21 @@ if (!env.DASH_PASSWORD) { console.error("DASH_PASSWORD belum diset"); process.ex
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 // ---------- enkripsi (AES-256-GCM, kunci dari PBKDF2) ----------
-function encrypt(text, pw) {
-  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+// salt tetap (bukan rahasia) agar kunci turunan bisa disimpan sementara di browser dan tidak dihitung ulang tiap "Segarkan data"
+const SALT = crypto.createHash("sha256").update("report-hc-mitra|salt|v1").digest().subarray(0, 16);
+function encrypt(text, pw, z) {
+  const salt = SALT, iv = crypto.randomBytes(12);
   const key = crypto.pbkdf2Sync(pw, salt, ITER, 32, "sha256");
   const c = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const ct = Buffer.concat([c.update(text, "utf8"), c.final(), c.getAuthTag()]); // tag di akhir = format WebCrypto
-  return { v: 1, iter: ITER, salt: salt.toString("base64"), iv: iv.toString("base64"), ct: ct.toString("base64") };
+  const ct = Buffer.concat([c.update(z ? zlib.gzipSync(Buffer.from(text, "utf8")) : text, z ? undefined : "utf8"), c.final(), c.getAuthTag()]); // tag di akhir = format WebCrypto
+  return { v: 1, iter: ITER, salt: salt.toString("base64"), iv: iv.toString("base64"), ct: ct.toString("base64"), ...(z ? { z: 1 } : {}) };
 }
 function decrypt(j, pw) {
   const key = crypto.pbkdf2Sync(pw, Buffer.from(j.salt, "base64"), j.iter, 32, "sha256");
   const ct = Buffer.from(j.ct, "base64"), d = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(j.iv, "base64"));
   d.setAuthTag(ct.subarray(ct.length - 16));
-  return Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]).toString("utf8");
+  const out = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
+  return (j.z ? zlib.gunzipSync(out) : out).toString("utf8");
 }
 
 // ---------- data dari database ----------
@@ -196,7 +199,8 @@ async function main() {
   fs.rmSync(path.join(OUT, "rpt"), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "rpt"), { recursive: true });
   for (const [id, body] of rfiles) fs.writeFileSync(path.join(OUT, "rpt", id + ".json"), body);
   log("laporan per mitra ditulis:", rfiles.length);
-  fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD)));
+  fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD, true)));
+  fs.writeFileSync(path.join(OUT, "ver.json"), JSON.stringify({ builtAt: payload.builtAt }));
   const stateOut = (flow && flow.state) || prevState;
   if (stateOut) {
     fs.writeFileSync(path.join(OUT, "state.enc.json"), JSON.stringify(encrypt(zlib.gzipSync(JSON.stringify(stateOut)).toString("base64"), env.DASH_PASSWORD)));

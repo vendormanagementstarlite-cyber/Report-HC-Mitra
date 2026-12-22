@@ -13,10 +13,17 @@ const must = (s, a, b) => { if (!s.includes(a)) throw new Error("make-site: teks
 // Pembuka enkripsi di browser (AES-GCM + PBKDF2, cocok dengan build.mjs)
 const DEC = `
 const hcB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function hcDecrypt(j,pw){
+let hcKC=null; // kunci turunan disimpan di memori halaman (salt tetap), jadi segarkan data tidak menghitung ulang PBKDF2
+async function hcKey(j,pw){
+  if(hcKC&&hcKC.pw===pw&&hcKC.salt===j.salt&&hcKC.iter===j.iter)return hcKC.key;
   const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
   const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hcB64(j.salt),iterations:j.iter,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  hcKC={pw:pw,salt:j.salt,iter:j.iter,key:key};return key;
+}
+async function hcDecrypt(j,pw){
+  const key=await hcKey(j,pw);
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:hcB64(j.iv)},key,hcB64(j.ct));
+  if(j.z)return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   return new TextDecoder().decode(pt);
 }
 async function hcLoad(pw){const r=await fetch("data.enc.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("data belum tersedia ("+r.status+")");return hcDecrypt(await r.json(),pw)}
@@ -142,7 +149,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
     const q=new URL(url,location.href),p=q.pathname,method=(o&&o.method)||"GET";
     try{
       if(p==="/api/stats"){
-        if(q.searchParams.has("refresh")){const t=await hcLoad(sessionStorage.getItem("hc_pw")||"");sessionStorage.setItem("hc_data",t);D=JSON.parse(t);window.__D=D}
+        if(q.searchParams.has("refresh")){let same=false;try{const v=await (await real("ver.json?t="+Date.now(),{cache:"no-store"})).json();same=!!(v&&v.builtAt&&D.builtAt&&v.builtAt===D.builtAt)}catch(e){}if(!same){const t=await hcLoad(sessionStorage.getItem("hc_pw")||"");sessionStorage.setItem("hc_data",t);D=JSON.parse(t);window.__D=D}}
         return J(D.stats);
       }
       if(p==="/api/followup"){

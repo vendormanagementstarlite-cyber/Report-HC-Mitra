@@ -373,7 +373,7 @@ mddclr.onclick=()=>{selM.clear();renderMitra()};
 mfu.onchange=()=>{fstate=mfu.value;renderMitra()};
 msort.innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
 msort.onchange=()=>{sortM=msort.value;renderMitra()};
-qm.oninput=()=>S&&renderMitra();
+let qmT=0;qm.oninput=()=>{clearTimeout(qmT);qmT=setTimeout(()=>S&&renderMitra(),180)};
 picbar.addEventListener("click",e=>{const c=e.target.closest("[data-p]");if(!c)return;fpic=c.dataset.p;renderMitra()});
 function showML(){
   closeSC();
