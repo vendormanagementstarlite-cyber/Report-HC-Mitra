@@ -2,7 +2,7 @@ name: Bangun dan terbitkan dashboard
 
 on:
   schedule:
-    - cron: "5,35 * * * *"   # tiap 30 menit: perbarui data dashboard dan laporan per mitra (jadwal GitHub bisa telat)
+    - cron: "*/10 * * * *"   # tiap 10 menit: perbarui data dashboard dan laporan per mitra (jadwal GitHub bisa telat)
   workflow_dispatch:
 
 permissions:
