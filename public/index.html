@@ -175,6 +175,8 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .kpi,.mc{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.12),0 16px 36px rgba(0,0,0,.28);border-color:rgba(255,255,255,.6)}
 .kpi:hover,.mc:hover{box-shadow:0 4px 8px rgba(0,0,0,.15),0 24px 50px rgba(29,111,224,.4);border-color:#fff}
 .mc{border-left-color:var(--pri)}.mc.fu{border-left-color:#16a34a}
+.fub{display:flex;width:fit-content;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.2}.fub em{font-style:normal;font-weight:500;opacity:.85;padding-left:8px;margin-left:2px;border-left:1px solid currentColor}
+.fub.ok{background:#dcfce7;color:#15803d;box-shadow:inset 0 0 0 1px #86efac}.fub.no{background:#fff7ed;color:#c2410c;box-shadow:inset 0 0 0 1px #fdba74}.fub.no i{width:8px;height:8px;border-radius:50%;background:#f97316;animation:lvb .9s infinite}
 .search input,.sel,.pchip,.btn{box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .pchip.on{box-shadow:0 8px 22px rgba(29,111,224,.5)}
 .btn.pri{box-shadow:0 8px 22px rgba(29,111,224,.45)}
@@ -296,6 +298,7 @@ function render(){
 
 const openM=new Set();
 let sortM="total",curM=null,curUrl="",editing=false,fstate="all",fpic="all",FU={},FUALL={},selM=new Set();
+const fuTime=at=>{try{return " · "+new Date(at).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit"}).replace(":",".")+" WIB"}catch(e){return ""}};
 const fuDate=at=>fd(new Date(at).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}));
 const dayOf=at=>new Date(at).toLocaleDateString("sv-SE",{timeZone:"Asia/Jakarta"});
 const todayWIB=()=>dayOf(Date.now());
@@ -341,7 +344,7 @@ function mcard(r,i){
   const t=r.total||1,w=x=>(x/t*100).toFixed(2)+"%",open=openM.has(r.name),n=(r.stations||[]).length;
   const tg=(c,l,v,k)=>`<button type="button" class="tg ${c}" data-act="tag" data-k="${k}" title="Klik untuk melihat Customer Status">${l} ${nf(v)}</button>`;
   return `<div class="mc${FU[r.name]?" fu":""}" data-m="${encodeURIComponent(r.name)}">
-    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun${r.pics&&r.pics.length?` · PIC: <b class="pc">${esc(r.pics.join(", "))}</b>`:""}</span>${(()=>{const cc=cts(r).filter(c=>c.director||c.phone);return cc.length?`<span class="ctr">${cc.slice(0,4).map((c,k)=>`<span class="ctp"><span class="ctpn"><b>${esc(c.director||"Tanpa nama")}</b>${c.phone?`<small>${esc(c.phone)}</small>`:""}</span>${c.phone?`<button type="button" class="ctwa" data-act="wac" data-i="${k}" title="Kirim WA ke ${esc(c.director||c.phone)}" aria-label="Kirim WA ke ${esc(c.director||c.phone)}">${WAI}</button>`:""}</span>`).join("")}${cc.length>4?`<span class="ctmore">+${cc.length-4} lainnya</span>`:""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`})()}${FU[r.name]?`<span class="s fud">✓ Sudah di-follow up · ${fuDate(FU[r.name].at)}</span>`:`<span class="s fun">Belum di-follow up</span>`}</div></div>
+    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun${r.pics&&r.pics.length?` · PIC: <b class="pc">${esc(r.pics.join(", "))}</b>`:""}</span>${(()=>{const cc=cts(r).filter(c=>c.director||c.phone);return cc.length?`<span class="ctr">${cc.slice(0,4).map((c,k)=>`<span class="ctp"><span class="ctpn"><b>${esc(c.director||"Tanpa nama")}</b>${c.phone?`<small>${esc(c.phone)}</small>`:""}</span>${c.phone?`<button type="button" class="ctwa" data-act="wac" data-i="${k}" title="Kirim WA ke ${esc(c.director||c.phone)}" aria-label="Kirim WA ke ${esc(c.director||c.phone)}">${WAI}</button>`:""}</span>`).join("")}${cc.length>4?`<span class="ctmore">+${cc.length-4} lainnya</span>`:""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`})()}${FU[r.name]?`<span class="fub ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sudah di-follow up<em>${fuDate(FU[r.name].at)}${fuTime(FU[r.name].at)}</em></span>`:`<span class="fub no"><i></i>Belum di-follow up<em>hari ini</em></span>`}</div></div>
     <div><div class="mbig">${nf(r.total)}<small>total pelanggan (HC) · ${nf(isoAll(r))} isolir</small></div>
       <div class="seg" title="Aktif · Isolir · Dismantle"><i style="width:${w(r.aktif)};background:#22c55e"></i><i style="width:${w(isoAll(r))};background:#f59e0b"></i><i style="width:${w(r.dismantled)};background:#8b5cf6"></i></div>
       <div class="tags">${tg("g","Aktif",r.aktif,"aktif")}${tg("a","Isolir",isoAll(r),"iso")}${tg("v","Dismantle",r.dismantled,"dis")}${tg("b","Isolir hari ini",r.isoT,"isoT")}${tg("s","WO open",r.woOpen,"wo")}</div></div>
