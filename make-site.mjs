@@ -53,8 +53,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   h = must(h, "url(/bg-home.webp)", "url(bg-home.webp)");
   h = must(h, '<img src="/logo.png" alt="Starlite">', '<img src="logo.png" alt="Starlite">');
   h = must(h, '<a class="btn" id="lo" href="/logout" hidden>Keluar</a>', '<a class="btn" id="lo" href="index.html" onclick="sessionStorage.clear()" hidden>Keluar</a>');
-  h = h.replace(/function getPdf\(m\)\{[^\n]*\n/, 'function getPdf(m){const l=(window.__D.links||{})[m.name];if(l&&l.url)window.open(l.url,"_blank","noopener");else window.open("report.html?mitra="+encodeURIComponent(m.name),"_blank")}\n');
-  if (!h.includes("function getPdf(m){const l=")) throw new Error("make-site: getPdf tidak terganti");
+  h = h.replace(/function getPdf\(m\)\{[^\n]*\n/, 'function getPdf(m){const pl=window.__permLink&&window.__permLink(m.name);if(pl){window.open(pl,"_blank");return}const l=(window.__D.links||{})[m.name];if(l&&l.url)window.open(l.url,"_blank","noopener");else window.open("report.html?mitra="+encodeURIComponent(m.name),"_blank")}\n');
+  if (!h.includes("function getPdf(m){const pl=")) throw new Error("make-site: getPdf tidak terganti");
   h = must(h, 'window.open("/report.html?mitra="+encodeURIComponent(name),"_blank","noopener")', 'window.open("report.html?mitra="+encodeURIComponent(name),"_blank")');
   const shim = `<script>${DEC}
 (function(){
@@ -132,6 +132,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       return String(uri).split(",")[1];
     }finally{f.remove()}
   }
+  const permLink=n=>{const r=(D.rl||{})[n];if(!r)return "";const i=r.indexOf("#");return location.href.replace(/[?#].*$/,"").replace(/[^/]*$/,"")+"report.html?m="+r.slice(0,i)+"#"+r.slice(i+1)};
+  window.__permLink=permLink;
   // nama berkas: NAMA MITRA (TGL-BLN-THN JAM.MENIT), waktu WIB
   const pdfName=n=>{const t=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});return String(n).trim().replace(/[\\\\/:*?"<>|]+/g," ")+" ("+t.day+"-"+t.month+"-"+t.year+" "+t.hour+"."+t.minute+").pdf"};
   window.fetch=async function(u,o){
@@ -150,7 +152,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       if(p==="/api/mitra-link"){
         const name=q.searchParams.get("mitra")||"",m=D.stats.mitras.find(x=>x.name===name);
         if(!m)return J({error:"mitra tidak dikenal"},404);
-        const lk=(D.links||{})[name],known=lk&&lk.url?lk.url:"";
+        const lk=(D.links||{})[name],perm=permLink(name),known=perm||(lk&&lk.url?lk.url:"");
+        if(perm)return J({url:perm,public:true,warnings:[]}); // tautan permanen: laporan selalu terbaru, tanpa membuat PDF
         if(method!=="POST")return J({url:known||"(tautan laporan)",public:true});
         const b=JSON.parse((o&&o.body)||"{}"),warnings=[];
         let url=known;

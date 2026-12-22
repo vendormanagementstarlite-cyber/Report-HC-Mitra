@@ -176,11 +176,26 @@ async function main() {
   if (env.PDF === "1") await makePdfs(stats, links);
   else log("lewati pembuatan PDF (PDF!=1); tautan lama dipakai:", Object.keys(links).length);
 
+  // tautan laporan permanen per mitra: berkas terenkripsi rpt/<id>.json, kunci diturunkan dari rahasia tetap dan dibawa di #fragmen tautan
+  const sec = env.LINK_SECRET || env.DASH_PASSWORD, rl = {}, rfiles = [];
+  for (const m of stats.mitras) {
+    const hm = t => crypto.createHmac("sha256", sec).update(t + "|" + m.name).digest();
+    const id = hm("id").toString("hex").slice(0, 24), key = hm("key");
+    const one = { today: stats.today, yesterday: stats.yesterday, prevDate: stats.prevDate, generatedAt: stats.generatedAt, dismTrack: stats.dismTrack,
+      mitras: [{ ...m, contact: m.contact ? { director: m.contact.director } : undefined }], prevMitra: { [m.name]: stats.prevMitra && stats.prevMitra[m.name] }, prevMitra2: { [m.name]: stats.prevMitra2 && stats.prevMitra2[m.name] } };
+    const iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", key, iv);
+    const ct = Buffer.concat([c.update(JSON.stringify(one), "utf8"), c.final(), c.getAuthTag()]);
+    rfiles.push([id, JSON.stringify({ v: 1, iv: iv.toString("base64"), ct: ct.toString("base64") })]);
+    rl[m.name] = id + "#" + key.toString("base64url");
+  }
   const payload = {
-    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, activeList, activeUnmatched,
+    v: 1, builtAt: new Date().toISOString(), stats, followup, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, activeList, activeUnmatched, rl,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1" },
   };
   fs.mkdirSync(OUT, { recursive: true });
+  fs.rmSync(path.join(OUT, "rpt"), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "rpt"), { recursive: true });
+  for (const [id, body] of rfiles) fs.writeFileSync(path.join(OUT, "rpt", id + ".json"), body);
+  log("laporan per mitra ditulis:", rfiles.length);
   fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD)));
   const stateOut = (flow && flow.state) || prevState;
   if (stateOut) {

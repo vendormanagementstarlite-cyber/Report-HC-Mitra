@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Laporan HC Mitra</title><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0b2a5b">
+<html lang="id"><head><meta charset="utf-8"><title>Laporan HC Mitra</title><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0b2a5b">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @page{size:A4;margin:0}
@@ -127,8 +127,18 @@ function da(n){
 (async()=>{
   const q=new URLSearchParams(location.search);
   if(q.get("pdf"))document.body.classList.add("pdf");
-  const name=q.get("mitra")||"";
-  let S=null;try{const d=sessionStorage.getItem("hc_data");if(d)S=JSON.parse(d).stats}catch(e){}  // versi GitHub: data dari sesi login
+  let name=q.get("mitra")||"";
+  let S=null;
+  if(q.get("m")&&location.hash.length>10){ // tautan permanen: data terenkripsi per mitra, kunci ada di #fragmen
+    try{
+      const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+      const j=await (await fetch("rpt/"+encodeURIComponent(q.get("m"))+".json?t="+Date.now(),{cache:"no-store"})).json();
+      const key=await crypto.subtle.importKey("raw",b64(location.hash.slice(1)),"AES-GCM",false,["decrypt"]);
+      S=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},key,b64(j.ct))));
+      name=S.mitras[0].name;
+    }catch(e){p.innerHTML='<div class="msg">Tautan laporan tidak valid atau sudah kedaluwarsa.</div>';return}
+  }
+  if(!S)try{const d=sessionStorage.getItem("hc_data");if(d)S=JSON.parse(d).stats}catch(e){}  // versi GitHub: data dari sesi login
   if(!S)S=await (await fetch("/api/stats"+(q.get("k")?"?k="+encodeURIComponent(q.get("k")):""))).json();
   const m=(S.mitras||[]).find(x=>x.name===name);
   if(!m){p.innerHTML='<div class="msg">Mitra tidak ditemukan.</div>';return}
