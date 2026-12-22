@@ -238,7 +238,8 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
   <section class="sec" id="mitra"><div class="sec-h"><h2>Rekap Mitra</h2><p>Pantau kondisi pelanggan setiap mitra. Gunakan <b>Lihat pesan</b> untuk meninjau pesan WhatsApp, <b>Kirim WA</b> untuk mengirimkan laporan kepada direksi mitra, dan <b>Preview PDF</b> untuk membuka laporan lengkapnya.</p></div>
     <div class="picbar" id="picbar"></div>
     <div class="grid g4" id="mstat"></div>
-    <div class="tools" style="margin-top:16px"><div class="tl" style="flex:1"><div class="mdd" id="mdd"><button type="button" class="sel mdd-b" id="mddb" aria-haspopup="listbox" aria-expanded="false"><span id="mddt">Semua mitra</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="mdd-p" id="mddp" hidden><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…" autocomplete="off"></div><div class="mdd-a"><button type="button" class="lk" id="mddall">Pilih semua hasil</button><button type="button" class="lk" id="mddclr">Hapus pilihan</button></div><div class="mdd-l" id="mddl" role="listbox" aria-multiselectable="true"></div></div></div><select id="mfu" class="sel" aria-label="Status follow up"><option value="all">Semua status follow up</option><option value="done">Sudah di-follow up</option><option value="todo">Belum di-follow up</option></select></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button></div></div>
+    <div class="tools" style="margin-top:16px"><div class="tl" style="flex:1"><div class="mdd" id="mdd"><button type="button" class="sel mdd-b" id="mddb" aria-haspopup="listbox" aria-expanded="false"><span id="mddt">Semua mitra</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="mdd-p" id="mddp" hidden><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…" autocomplete="off"></div><div class="mdd-a"><button type="button" class="lk" id="mddall">Pilih semua hasil</button><button type="button" class="lk" id="mddclr">Hapus pilihan</button></div><div class="mdd-l" id="mddl" role="listbox" aria-multiselectable="true"></div></div></div><select id="mfu" class="sel" aria-label="Status follow up"><option value="all">Semua status follow up</option><option value="done">Sudah di-follow up</option><option value="todo">Belum di-follow up</option></select></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button>
+      <button type="button" class="btn" id="custm">Unduh data pelanggan</button></div></div>
     <div id="mlist" class="mlist"></div></section>
   <footer><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span id="ver"></span></footer>
 </main></div>
@@ -352,7 +353,8 @@ function mcard(r,i){
       <button class="btn sm" data-act="view">${ic("eye")}Lihat pesan</button>
       <button class="btn sm wabtn" data-act="wa">${ic("send")}Kirim WA</button>
       <button class="btn sm ol" data-act="pdf">${ic("eye")}Preview PDF</button>
-      <button class="btn sm" data-act="st">${ic("list")}Lihat stasiun</button></div>
+      <button class="btn sm" data-act="st">${ic("list")}Lihat stasiun</button>
+      <button class="btn sm" data-act="cust">${ic("dl")}Data pelanggan</button></div>
   </div>`;
 }
 function renderPic(){
@@ -578,6 +580,7 @@ mlist_.addEventListener("click",e=>{
   const name=decodeURIComponent(b.closest(".mc").dataset.m),act=b.dataset.act;
   if(act==="xls")return;
   if(act==="view")openModal(name);
+  else if(act==="cust")dlCust([name],b);
   else if(act==="wac"){const m=S.mitras.find(x=>x.name===name),c=cts(m).filter(x=>x.director||x.phone)[+b.dataset.i];if(c&&c.phone){try{localStorage.setItem(numKey(m.name),c.phone)}catch(e){}sendWA(m,u=>buildMsg(m,u),c.phone)}}
   else if(act==="wa"){const m=S.mitras.find(x=>x.name===name);sendWA(m,u=>buildMsg(m,u),savedNum(m))}
   else if(act==="pdf")window.open("/report.html?mitra="+encodeURIComponent(name),"_blank","noopener");
@@ -643,6 +646,31 @@ const XL={
     ]);
   }
 };
+
+// unduh data pelanggan: satu mitra = Excel, banyak mitra = CSV (Excel di browser tidak sanggup untuk ratusan ribu baris)
+async function dlCust(names,btn){
+  const old=btn.innerHTML;btn.disabled=true;
+  try{
+    let cols=null;const rows=[];
+    for(let i=0;i<names.length;i++){
+      btn.textContent=names.length>1?"Menyiapkan "+(i+1)+"/"+names.length:"Menyiapkan…";
+      const r=await fetch("/api/customers?mitra="+encodeURIComponent(names[i])),j=await r.json();if(!r.ok||j.error)throw new Error(j.error||"gagal");
+      cols=j.cols;for(const x of j.rows)rows.push(x);
+    }
+    if(!rows.length){toast("Tidak ada data pelanggan untuk diunduh.");return}
+    let blob,ext;
+    if(names.length===1){blob=XL.make([{s:"h",c:cols},...rows.map(c=>({s:"n",c}))],cols.map(k=>/address|name/.test(k)?30:18),"Pelanggan");ext="xlsx"}
+    else{
+      // awalan ' mencegah isi sel dibaca sebagai rumus; nomor telepon ditulis sebagai teks agar 0 di depan tidak hilang
+      const cell=(v,k)=>{if(/number|code/.test(k)&&/^\+?\d+$/.test(v))return '="'+v+'"';if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+      blob=new Blob(["\ufeff",cols.join(";")+"\r\n",...rows.map(r=>r.map((v,i)=>cell(v,cols[i])).join(";")+"\r\n")],{type:"text/csv;charset=utf-8"});ext="csv";
+    }
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Data Pelanggan "+(names.length===1?names[0].trim().replace(/[\\/:*?"<>|]/g," "):names.length+" mitra")+" "+S.today+"."+ext;document.body.appendChild(a);a.click();a.remove();
+    toast("Data pelanggan diunduh: "+nf(rows.length)+" baris. Simpan berkas ini dengan aman.");
+  }catch(e){toast("Gagal mengunduh data pelanggan: "+e.message)}
+  finally{btn.innerHTML=old;btn.disabled=false}
+}
+custm.onclick=()=>{const l=mlist().map(r=>r.name);if(l.length&&confirm("Unduh data pelanggan (nama, telepon, alamat) untuk "+l.length+" mitra yang sedang tampil?"))dlCust(l,custm)};
 
 csvm.onclick=()=>{
   const R=mlist(),rows=[{s:"h",c:["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini","WO Open"]}];

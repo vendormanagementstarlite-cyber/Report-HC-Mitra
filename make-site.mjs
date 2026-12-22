@@ -162,6 +162,13 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
         if(method==="POST"){const b=JSON.parse(o.body||"{}"),l=lsGet();if(b.done)l[b.mitra]={at:new Date().toISOString()};else delete l[b.mitra];lsSet(l)}
         return J(await followup());
       }
+      if(p==="/api/customers"){
+        const id=(D.cl||{})[q.searchParams.get("mitra")||""];
+        if(!id)return J({error:"data pelanggan belum tersedia, tunggu build berikutnya"},404);
+        const r=await real("cust/"+id+".json?t="+Date.now(),{cache:"no-store"});
+        if(!r.ok)return J({error:"berkas data tidak ditemukan"},404);
+        return J(JSON.parse(await hcDecrypt(await r.json(),sessionStorage.getItem("hc_pw"))));
+      }
       if(p==="/api/mitra-link"){
         const name=q.searchParams.get("mitra")||"",m=D.stats.mitras.find(x=>x.name===name);
         if(!m)return J({error:"mitra tidak dikenal"},404);

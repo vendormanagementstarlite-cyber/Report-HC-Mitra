@@ -45,6 +45,9 @@ function decrypt(j, pw) {
   return (j.z ? zlib.gunzipSync(out) : out).toString("utf8");
 }
 
+// kolom berkas unduhan data pelanggan (memuat data pribadi: hanya boleh keluar dalam bentuk terenkripsi)
+const CUST_COLS = ["stasiun", "mitra", "province", "customer_code", "customer_name", "customer_status", "phone_number", "address", "city", "active_at", "ikr_name", "ikr_number", "sales_name", "sales_number", "isolir_date", "customer_status_display"];
+
 // ---------- data dari database ----------
 async function api(p) {
   let last;
@@ -98,7 +101,7 @@ async function main() {
 
   log("mengambil data pelanggan…");
   const [rows, ikr, sales] = await Promise.all([
-    fetchAll("customer", "customer_id,customer_status_display,stasiun,registration_date,active_at,isolir_date,sales_id,ikr_id,mitra"),
+    fetchAll("customer", ["customer_id,registration_date,sales_id,ikr_id", ...CUST_COLS].join(",")),
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
   ]);
   const { snaps, dism, flow, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {}, (prev && prev.dism) || null, { state: prevState, flows: (prev && prev.flows) || {} });
@@ -212,7 +215,21 @@ async function main() {
     rfiles.push([id, JSON.stringify({ v: 1, iv: iv.toString("base64"), ct: ct.toString("base64") })]);
     rl[m.name] = id + "#" + key.toString("base64url");
   }
+  // data pelanggan per mitra: berkas cust/<id>.json terenkripsi (password dashboard), diambil browser hanya saat tombol unduh diklik
+  const cl = {}, cfiles = [], byMitra = new Map(stats.mitras.map(m => [m.name, []])), seen = new Set();
+  for (const r of rows) {
+    const list = byMitra.get(r.mitra || "(tanpa mitra)");
+    if (!list || (r.customer_id != null && seen.has(r.customer_id))) continue;
+    seen.add(r.customer_id);
+    list.push(CUST_COLS.map(k => r[k] == null ? "" : /^(active_at|isolir_date)$/.test(k) ? String(r[k]).slice(0, 10) : String(r[k])));
+  }
+  for (const [name, list] of byMitra) {
+    const id = crypto.createHmac("sha256", sec).update("cust|" + name).digest("hex").slice(0, 24);
+    cfiles.push([id, JSON.stringify(encrypt(JSON.stringify({ cols: CUST_COLS, rows: list }), env.DASH_PASSWORD, true))]);
+    cl[name] = id;
+  }
   const payload = {
+    cl,
     v: 1, builtAt: new Date().toISOString(), stats, followup, fuHist, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, ctOps, activeList, activeUnmatched, rl,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1", picTab: env.PIC_TAB || "PIC" },
   };
@@ -220,6 +237,9 @@ async function main() {
   fs.rmSync(path.join(OUT, "rpt"), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "rpt"), { recursive: true });
   for (const [id, body] of rfiles) fs.writeFileSync(path.join(OUT, "rpt", id + ".json"), body);
   log("laporan per mitra ditulis:", rfiles.length);
+  fs.rmSync(path.join(OUT, "cust"), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, "cust"), { recursive: true });
+  for (const [id, body] of cfiles) fs.writeFileSync(path.join(OUT, "cust", id + ".json"), body);
+  log("data pelanggan per mitra ditulis:", cfiles.length, "|", (cfiles.reduce((a, [, b]) => a + b.length, 0) / 1048576).toFixed(1), "MB");
   fs.writeFileSync(path.join(OUT, "data.enc.json"), JSON.stringify(encrypt(JSON.stringify(payload), env.DASH_PASSWORD, true)));
   fs.writeFileSync(path.join(OUT, "ver.json"), JSON.stringify({ builtAt: payload.builtAt }));
   const stateOut = (flow && flow.state) || prevState;

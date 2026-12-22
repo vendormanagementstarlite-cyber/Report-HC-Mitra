@@ -35,6 +35,7 @@ jobs:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           CHROME_PATH: /usr/bin/google-chrome
           PDF: "0"
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           node build.mjs
           node make-site.mjs
