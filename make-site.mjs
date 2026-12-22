@@ -198,7 +198,7 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
         if(!m)return J({error:"mitra tidak dikenal"},404);
         const wib=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jakarta",dateStyle:"short",timeStyle:"short"}).format(new Date()).split(" ");
         const c=D.cfg||{};
-        await script({action:"append",sheetId:c.sheetId,tab:c.logTab||"Sheet1",values:[wib[0],wib[1],m.name.trim(),(m.contact&&m.contact.director)||"",String(b.wa||"").replace(/[^0-9+]/g,""),m.total,m.isolir,b.url||"",Date.now()]});
+        await script({action:"append",sheetId:c.sheetId,tab:c.logTab||"Sheet1",values:[wib[0],wib[1],m.name.trim(),b.director||(m.contact&&m.contact.director)||"",String(b.wa||"").replace(/[^0-9+]/g,""),m.total,m.isolir,b.url||"",Date.now()]});
         return J({ok:true});
       }
       return J({error:"tidak tersedia pada versi GitHub"},404);
