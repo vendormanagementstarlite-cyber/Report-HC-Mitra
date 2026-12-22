@@ -68,6 +68,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   let D=null;try{D=JSON.parse(sessionStorage.getItem("hc_data")||"null")}catch(e){}
   if(!D){location.replace("index.html");return}
   window.__D=D;
+  // sinkron otomatis: bila build di server lebih baru dari data sesi ini (atau sesi lama tanpa tautan laporan), muat ulang data satu kali
+  (async()=>{try{const v=await (await fetch("ver.json?t="+Date.now(),{cache:"no-store"})).json();if(v&&v.builtAt&&(v.builtAt!==D.builtAt||!D.rl)&&sessionStorage.getItem("hc_sync")!==v.builtAt){sessionStorage.setItem("hc_sync",v.builtAt);const t=await hcLoad(sessionStorage.getItem("hc_pw")||"");sessionStorage.setItem("hc_data",t);location.reload()}}catch(e){}})();
   const real=window.fetch.bind(window),J=(o,c)=>new Response(JSON.stringify(o),{status:c||200,headers:{"Content-Type":"application/json"}});
   const norm=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,"");
   async function script(p){
