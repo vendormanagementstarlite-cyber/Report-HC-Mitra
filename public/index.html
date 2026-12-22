@@ -155,6 +155,7 @@ th{transition:color .2s,background .2s}th:hover{background:#eef4ff}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 .live{animation:lv 2s infinite}@keyframes lv{50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.stamp.busy .live{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25);animation:lvb .8s infinite}@keyframes lvb{50%{transform:scale(1.5);opacity:.5}}
 @media(max-width:980px){.top{margin:-20px -14px 8px;padding:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{.top{position:static;background:none;backdrop-filter:none;margin:0;padding:0}.top h1{color:#0f172a;background:none}}
@@ -616,9 +617,11 @@ csvm.onclick=()=>{
 function skeleton(){mstat.innerHTML=Array(4).fill('<div class="skel"></div>').join("")}
 async function load(f){
   err.style.display="none";rf.disabled=true;if(!S)skeleton();
-  try{const r=await fetch("/api/stats"+(f?"?refresh":""));const j=await r.json();if(j.error)throw new Error(j.error);S=j;render()}
-  catch(e){err.style.display="block";err.textContent="Data belum dapat dimuat: "+e.message+". Silakan coba segarkan kembali beberapa saat lagi."}
-  rf.disabled=false;
+  const sp=stamp.closest(".stamp"),oldTxt=stamp.textContent,oldGen=S&&S.generatedAt;
+  sp.classList.add("busy");stamp.textContent=S?"Memperbarui data…":"Memuat data…";rf.innerHTML=ic("refresh")+"Memperbarui…";
+  try{const r=await fetch("/api/stats"+(f?"?refresh":""));const j=await r.json();if(j.error)throw new Error(j.error);S=j;render();if(f&&oldGen&&oldGen===S.generatedAt)toast("Belum ada data baru. Build otomatis berikutnya akan memperbarui data.")}
+  catch(e){stamp.textContent=oldTxt;err.style.display="block";err.textContent="Data belum dapat dimuat: "+e.message+". Silakan coba segarkan kembali beberapa saat lagi."}
+  sp.classList.remove("busy");rf.innerHTML=ic("refresh")+"Segarkan data";rf.disabled=false;
 }
 document.querySelectorAll("aside a").forEach(a=>a.onclick=()=>{document.querySelectorAll("aside a").forEach(x=>x.classList.remove("on"));a.classList.add("on")});
 rf.onclick=()=>load(true);if(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))document.getElementById("lo").hidden=false;load();
