@@ -239,6 +239,7 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
     <div class="picbar" id="picbar"></div>
     <div class="grid g4" id="mstat"></div>
     <div class="tools" style="margin-top:16px"><div class="tl" style="flex:1"><div class="mdd" id="mdd"><button type="button" class="sel mdd-b" id="mddb" aria-haspopup="listbox" aria-expanded="false"><span id="mddt">Semua mitra</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="mdd-p" id="mddp" hidden><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qm" placeholder="Cari nama mitra…" autocomplete="off"></div><div class="mdd-a"><button type="button" class="lk" id="mddall">Pilih semua hasil</button><button type="button" class="lk" id="mddclr">Hapus pilihan</button></div><div class="mdd-l" id="mddl" role="listbox" aria-multiselectable="true"></div></div></div><select id="mfu" class="sel" aria-label="Status follow up"><option value="all">Semua status follow up</option><option value="done">Sudah di-follow up</option><option value="todo">Belum di-follow up</option></select></div><div class="tl"><select id="msort" class="sel" aria-label="Urutkan mitra"></select><button class="btn" id="csvm"></button>
+      <select class="sel" id="wamode" aria-label="Buka WhatsApp di" title="Aplikasi WhatsApp di komputer paling cepat; harus sudah terpasang"><option value="web">Kirim via WhatsApp Web</option><option value="app">Kirim via aplikasi WhatsApp</option></select>
       <button type="button" class="btn" id="custm">Unduh data pelanggan</button></div></div>
     <div id="mlist" class="mlist"></div></section>
   <footer><span>Sumber data: database ETL · Waktu Indonesia Barat (WIB)</span><span id="ver"></span></footer>
@@ -510,19 +511,33 @@ function closeModal(){mm.hidden=true;document.body.style.overflow=""}
 function toast(t){let e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;e.className="show";clearTimeout(e._t);e._t=setTimeout(()=>e.className="",9000)}
 function getPdf(m){const a=document.createElement("a");a.href="/api/mitra-pdf?mitra="+encodeURIComponent(m.name);a.download="";document.body.appendChild(a);a.click();a.remove();toast("Menyiapkan file PDF laporan "+m.name.trim()+"… (sekitar 10 detik).")}
 // Kirim WA: buat PDF baru (arsip lama tetap disimpan), tautan tetap mitra otomatis menunjuk ke PDF baru, lalu buka WhatsApp.
+// Buka chat langsung, tanpa halaman perantara wa.me: di komputer ke WhatsApp Web atau aplikasi WhatsApp (pilihan pengguna), di HP ke aplikasi
+const isHP=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const waMode=()=>{try{return localStorage.getItem("hc_wamode")||"web"}catch(e){return "web"}};
+function waLink(num,msg){
+  const q="phone="+waNum(num)+"&text="+encodeURIComponent(msg);
+  if(isHP)return "https://wa.me/"+waNum(num)+"?text="+encodeURIComponent(msg);
+  return (waMode()==="app"?"whatsapp://send?":"https://web.whatsapp.com/send?")+q;
+}
+function openWA(url){
+  if(url.startsWith("whatsapp:")){location.href=url;return} // membuka aplikasi tanpa meninggalkan dashboard
+  const w=window.open(url,"_blank");if(w)w.opener=null;else location.href=url;
+}
 async function sendWA(m,msgFn,numRaw){
-  const w=window.open("about:blank","_blank");
-  toast("Membuat laporan PDF terbaru untuk "+m.name.trim()+"… (sekitar 10 detik)");
+  const go=url=>{
+    try{if(numRaw)localStorage.setItem(numKey(m.name),numRaw)}catch(e){}
+    openWA(waLink(numRaw,typeof msgFn==="function"?msgFn(url):msgFn));
+    closeModal();askSent(m,numRaw,url); // jendela pesan ditutup supaya konfirmasi Sudah terkirim / Batal terlihat jelas
+  };
+  const perm=window.__permLink&&window.__permLink(m.name);
+  if(perm){go(perm);return} // tautan laporan sudah siap: WhatsApp dibuka seketika
+  toast("Menyiapkan tautan laporan untuk "+m.name.trim()+"…");
   try{
     const r=await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({wa:numRaw})});
     const j=await r.json();if(!r.ok)throw new Error(j.error||"gagal");
-    const msg=typeof msgFn==="function"?msgFn(j.url):msgFn;
-    try{if(numRaw)localStorage.setItem(numKey(m.name),numRaw)}catch(e){}
-    const url="https://wa.me/"+waNum(numRaw)+"?text="+encodeURIComponent(msg);
-    if(w){w.opener=null;w.location.href=url}else window.location.href=url;
-    toast(j.warnings&&j.warnings.length?"Perhatian: "+j.warnings.join(" · "):"PDF terbaru sudah dibuat. WhatsApp dibuka dengan tautan laporan.");
-    closeModal();askSent(m,numRaw,j.url); // jendela pesan ditutup supaya konfirmasi Sudah terkirim / Batal terlihat jelas
-  }catch(e){if(w)w.close();toast("Gagal membuat laporan: "+e.message)}
+    if(j.warnings&&j.warnings.length)toast("Perhatian: "+j.warnings.join(" · "));
+    go(j.url);
+  }catch(e){toast("Gagal membuat laporan: "+e.message)}
 }
 // Kirim ke beberapa penerima sekaligus: tiap penerima dibuka di WhatsApp satu per satu (tombol Buka WhatsApp), pesan disapa sesuai nama masing-masing
 const personalize=(t,name)=>t.replace(/^(Selamat [^,\n]+, Bapak\/Ibu)[^\n]*?\./,(a,p)=>p+(name?" "+name:"")+".");
@@ -530,7 +545,7 @@ async function sendMulti(m,rc,tplFn){
   toast("Menyiapkan pesan untuk "+rc.length+" penerima…");
   let url="";
   try{const r=await fetch("/api/mitra-link?mitra="+encodeURIComponent(m.name),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});const j=await r.json();if(!r.ok)throw new Error(j.error||"gagal");url=j.url}catch(e){toast("Gagal menyiapkan tautan laporan: "+e.message);return}
-  const text=tplFn(url),items=rc.map(c=>({c,link:"https://wa.me/"+waNum(c.phone)+"?text="+encodeURIComponent(personalize(text,c.director))}));
+  const text=tplFn(url),items=rc.map(c=>({c,link:waLink(c.phone,personalize(text,c.director))}));
   if(!wac){wac=document.createElement("div");wac.id="wac";document.body.appendChild(wac)}
   let i=0;wac.hidden=false;
   const ask=()=>{
@@ -546,7 +561,7 @@ async function sendMulti(m,rc,tplFn){
     const x=items[i];
     wac.innerHTML='<div class="t"><b>Penerima '+(i+1)+' dari '+items.length+': '+esc(x.c.director||"(tanpa nama)")+'</b><span>'+esc(x.c.phone)+'. Klik tombol untuk membuka WhatsApp, kirim pesannya, lalu kembali ke sini untuk penerima berikutnya.</span></div><div class="bt"><button class="no">Batal</button><button class="ok">Buka WhatsApp</button></div>';
     wac.querySelector(".no").onclick=()=>{wac.hidden=true;toast("Pengiriman dibatalkan.")};
-    wac.querySelector(".ok").onclick=()=>{window.open(x.link,"_blank","noopener");i++;if(i<items.length)step();else ask()};
+    wac.querySelector(".ok").onclick=()=>{openWA(x.link);i++;if(i<items.length)step();else ask()};
   };
   step();
 }
@@ -671,6 +686,8 @@ async function dlCust(names,btn){
   finally{btn.innerHTML=old;btn.disabled=false}
 }
 custm.onclick=()=>{const l=mlist().map(r=>r.name);if(l.length&&confirm("Unduh data pelanggan (nama, telepon, alamat) untuk "+l.length+" mitra yang sedang tampil?"))dlCust(l,custm)};
+
+wamode.value=waMode();wamode.hidden=isHP;wamode.onchange=()=>{try{localStorage.setItem("hc_wamode",wamode.value)}catch(e){}};
 
 csvm.onclick=()=>{
   const R=mlist(),rows=[{s:"h",c:["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini","WO Open"]}];
