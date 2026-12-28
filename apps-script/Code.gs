@@ -11,6 +11,7 @@ var RAHASIA = "GANTI-DENGAN-KATA-RAHASIA-PANJANG";
 function doPost(e) {
   try {
     var p = JSON.parse(e.postData.contents);
+    if (p && p.action === "jawab") return out(jawab(p)); // dari form mitra: tanpa token utama, diperiksa dengan kode khusus mitra
     if (!p || p.token !== RAHASIA || RAHASIA.indexOf("GANTI-") === 0) return out({ ok: false, error: "tidak diizinkan" });
     if (p.action === "ping") return out({ ok: true, user: Session.getActiveUser().getEmail() || "ok" });
     if (p.action === "publish") return out(publish(p));
@@ -67,6 +68,30 @@ function publish(p) {
     catch (e) { warn = "Berkas dibuat tapi tidak bisa dibuka publik: " + e.message; }
   }
   return { ok: true, latestId: id, archiveId: archiveId, link: "https://drive.google.com/file/d/" + id + "/view?usp=sharing", warn: warn };
+}
+
+// Jawaban mitra. Kode = HMAC(RAHASIA, "jawab|sheetId|nama mitra"), sehingga satu mitra tidak bisa mengisi atas nama mitra lain
+// dan form tidak bisa membaca atau menulis hal lain.
+function jawab(p) {
+  if (RAHASIA.indexOf("GANTI-") === 0) return { ok: false, error: "tidak diizinkan" };
+  var sig = Utilities.computeHmacSha256Signature("jawab|" + p.sheetId + "|" + p.mitra, RAHASIA, Utilities.Charset.UTF_8);
+  var kode = sig.map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("").slice(0, 24);
+  if (p.kode !== kode) return { ok: false, error: "tautan tidak valid" };
+  var items = (p.items || []).slice(0, 5).map(function (i) {
+    return { t: String(i.t || "").slice(0, 100), q: String(i.q || "").slice(0, 600), a: String(i.a || "").slice(0, 2000) };
+  });
+  if (!items.length) return { ok: false, error: "jawaban kosong" };
+  // awalan ' supaya isian tidak pernah dibaca sebagai rumus oleh Sheet
+  var teks = function (v) { v = String(v || "").slice(0, 100); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.openById(p.sheetId);
+    var sh = ss.getSheetByName("Jawaban");
+    if (!sh) { sh = ss.insertSheet("Jawaban"); sh.appendRow(["WAKTU", "MITRA", "NAMA PENGISI", "PERTANYAAN DAN JAWABAN", "TARGET SELESAI", "DATA PER"]); }
+    sh.appendRow([new Date().toISOString(), teks(p.mitra), teks(p.nama), JSON.stringify(items), "'" + String(p.target || "").slice(0, 10), "'" + String(p.dataPer || "").slice(0, 10)]);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
 }
 
 function append(p) {

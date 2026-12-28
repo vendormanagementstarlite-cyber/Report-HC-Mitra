@@ -258,6 +258,10 @@ main{padding:16px 12px 32px}
 .scb.wide th{font-size:9.5px;letter-spacing:0;line-height:1.3;vertical-align:bottom}.scb.wide th:first-child,.scb.wide td:first-child{width:28%}
 }
 @media screen and (max-width:700px){.scb.wide .mst table th,.scb.wide .mst table th:not(:first-child){font-size:8.5px;letter-spacing:0;padding:6px 2px;overflow-wrap:normal}.scb.wide .mst table td:not(:first-child){padding-left:2px;padding-right:3px}}
+.jwb{display:flex;width:fit-content;align-items:center;gap:6px;margin-top:6px;padding:5px 12px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;border:0}.jwb svg{width:14px;height:14px}.jwb em{font-style:normal;font-weight:500;padding-left:8px;border-left:1px solid currentColor}
+button.jwb.ok{background:#e8ecff;color:#2f4bd8;box-shadow:inset 0 0 0 1px #b9c5ff;cursor:pointer}.jwb.no{background:#f1f5f9;color:#64748b;font-weight:600}
+.jwl{max-height:68vh;overflow:auto;text-align:left}.jwl section+section{border-top:1px solid #e2e8f0;margin-top:14px;padding-top:12px}.jwh{margin:0 0 8px;font-size:12px;color:#64748b;font-weight:600}
+.jwi{margin-bottom:12px}.jwi b{font-size:13.5px;color:#0b1e45}.jwq{margin:3px 0 6px;font-size:12.5px;color:#64748b;white-space:pre-line;line-height:1.5}.jwa{margin:0;background:#f1f6ff;border:1px solid #dbe7ff;border-radius:10px;padding:9px 12px;font-size:13.5px;color:#0f172a;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
 <div class="shell">
 <main>
@@ -288,6 +292,7 @@ main{padding:16px 12px 32px}
   <p class="mnote">Pesan dapat diubah sebelum dikirim. Tombol <b>Kirim WA</b> membuat PDF laporan terbaru, lalu membuka WhatsApp dengan pesan yang memuat tautan laporan. Tautan ini tetap sama untuk setiap mitra dan selalu membuka PDF terbaru. Nomor tujuan diambil dari data kontak direksi; jika diubah, nomor baru disimpan di browser ini.</p>
   <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
 </div></div>
+<script src="followq.js"></script>
 <script>
 const P={grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
 cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tool:'<path d="M14.5 6.5a4 4 0 0 0-5.2 5L3 18l3 3 6.5-6.3a4 4 0 0 0 5-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/>',
@@ -377,7 +382,7 @@ function mcard(r,i){
   const t=r.total||1,w=x=>(x/t*100).toFixed(2)+"%",open=openM.has(r.name),n=(r.stations||[]).length;
   const tg=(c,l,v,k)=>`<button type="button" class="tg ${c}" data-act="tag" data-k="${k}" title="Klik untuk melihat Customer Status">${l} ${nf(v)}</button>`;
   return `<div class="mc${FU[r.name]?" fu":""}" data-m="${encodeURIComponent(r.name)}">
-    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun${r.pics&&r.pics.length?` · PIC: <b class="pc">${esc(r.pics.join(", "))}</b>`:""}</span>${(()=>{const cc=cts(r).filter(c=>c.director||c.phone);return cc.length?`<span class="ctr">${cc.slice(0,4).map((c,k)=>`<span class="ctp"><span class="ctpn"><b>${esc(c.director||"Tanpa nama")}</b>${c.phone?`<small>${esc(c.phone)}</small>`:""}</span>${c.phone?`<button type="button" class="ctwa" data-act="wac" data-i="${k}" title="Kirim WA ke ${esc(c.director||c.phone)}" aria-label="Kirim WA ke ${esc(c.director||c.phone)}">${WAI}</button>`:""}</span>`).join("")}${cc.length>4?`<span class="ctmore">+${cc.length-4} lainnya</span>`:""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`})()}${FU[r.name]?`<span class="fub ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sudah di-follow up<em>${fuDate(FU[r.name].at)}${fuTime(FU[r.name].at)}</em></span>`:`<span class="fub no"><i></i>Belum di-follow up<em>hari ini</em></span>`}</div></div>
+    <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun${r.pics&&r.pics.length?` · PIC: <b class="pc">${esc(r.pics.join(", "))}</b>`:""}</span>${(()=>{const cc=cts(r).filter(c=>c.director||c.phone);return cc.length?`<span class="ctr">${cc.slice(0,4).map((c,k)=>`<span class="ctp"><span class="ctpn"><b>${esc(c.director||"Tanpa nama")}</b>${c.phone?`<small>${esc(c.phone)}</small>`:""}</span>${c.phone?`<button type="button" class="ctwa" data-act="wac" data-i="${k}" title="Kirim WA ke ${esc(c.director||c.phone)}" aria-label="Kirim WA ke ${esc(c.director||c.phone)}">${WAI}</button>`:""}</span>`).join("")}${cc.length>4?`<span class="ctmore">+${cc.length-4} lainnya</span>`:""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`})()}${FU[r.name]?`<span class="fub ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sudah di-follow up<em>${fuDate(FU[r.name].at)}${fuTime(FU[r.name].at)}</em></span>`:`<span class="fub no"><i></i>Belum di-follow up<em>hari ini</em></span>`}${jwBadge(r)}</div></div>
     <div><div class="mbig">${nf(r.total)}<small>total pelanggan (HC) · ${nf(isoAll(r))} isolir</small></div>
       <div class="seg" title="Aktif · Isolir · Dismantle"><i style="width:${w(r.aktif)};background:#22c55e"></i><i style="width:${w(isoAll(r))};background:#f59e0b"></i><i style="width:${w(r.dismantled)};background:#8b5cf6"></i></div>
       <div class="tags">${tg("g","Aktif",r.aktif,"aktif")}${tg("a","Isolir",isoAll(r),"iso")}${tg("v","Dismantle",r.dismantled,"dis")}${tg("b","Isolir hari ini",r.isoT,"isoT")}</div></div>
@@ -454,28 +459,22 @@ function showML(){
   document.body.appendChild(o);document.addEventListener("keydown",scKey);o.querySelector(".spx").focus();
 }
 mstat.addEventListener("click",e=>{const c=e.target.closest("[data-f]");if(!c)return;if(c.dataset.f==="all"&&S.activeTotal){showML();return}if(c.dataset.f==="done"||c.dataset.f==="todo"){showFH(c.dataset.f);return}fstate=fstate===c.dataset.f?"all":c.dataset.f;renderMitra()});
-loadFU();loadCT();
+loadFU();loadCT();loadJW();
 
 // ---- pesan WhatsApp ----
 function greeting(){const h=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(new Date()),10);return h<11?"pagi":h<15?"siang":h<18?"sore":"malam"}
-// pertanyaan tindak lanjut: isolir (kemarin vs hari ini), aktivasi/sales/IKR (kemarin vs 2 hari lalu, dua-duanya hari penuh)
-function followQ(m){
-  const q=[],pv=S.prevMitra&&S.prevMitra[m.name]; // [total,aktif,isolir,...]
-  const chg=(a,b)=>b>a?"▲ +"+nf(b-a):b<a?"▼ -"+nf(a-b):"tetap";
-  if(pv&&m.isolir>0&&m.isolir>=pv[2])q.push({t:"Pelanggan isolir belum turun",l:[`Kemarin: *${nf(pv[2])}*  |  Hari ini: *${nf(m.isolir)}*  (${chg(pv[2],m.isolir)})`,"Apakah pelanggan isolir sudah di-follow up? Mohon Bapak/Ibu segera menindaklanjuti."]});
-  if(S.dayBefore&&m.newY2!=null){
-    const a=fd(S.dayBefore),b=fd(S.yesterday),row=(x,y)=>`${a}: *${nf(x)}*  |  ${b}: *${nf(y)}*  (${chg(x,y)})`;
-    if(m.newY<m.newY2)q.push({t:"Aktivasi turun",l:[row(m.newY2,m.newY),"Mohon penjelasan penyebab turunnya aktivasi."]});
-    const sd=m.salesY<m.salesY2,id=m.ikrY<m.ikrY2;
-    if(sd||id){
-      const l=[];
-      if(sd)l.push("Sales yang mendaftarkan pelanggan",row(m.salesY2,m.salesY));
-      if(id)l.push("IKR yang mengaktifkan pelanggan",row(m.ikrY2,m.ikrY));
-      l.push("Mohon penjelasan mengapa jumlahnya turun.");
-      q.push({t:sd&&id?"Sales dan IKR turun":sd?"Sales turun":"IKR turun",l});
-    }
-  }
-  return q;
+const qData=m=>{const pv=S.prevMitra&&S.prevMitra[m.name];return{today:S.today,yesterday:S.yesterday,dayBefore:S.dayBefore,isoPrev:pv?pv[2]:null,iso:m.isolir,newY2:m.newY2,newY:m.newY,salesY2:m.salesY2,salesY:m.salesY,ikrY2:m.ikrY2,ikrY:m.ikrY}};
+const followQ=m=>followQuestions(qData(m));
+let JW={}; // jawaban mitra dari tab "Jawaban", per nama mitra ternormalisasi
+async function loadJW(){try{const j=await (await fetch("/api/jawaban")).json();if(j&&!j.error){JW=j;if(S)renderMitra()}}catch(e){}}
+const jwOf=m=>JW[nkey(m.name)]||[];
+const jwTime=t=>fd(new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}))+fuTime(t);
+const jwBadge=r=>{const l=jwOf(r);if(l.length)return `<button type="button" class="jwb ok" data-act="jw">${ic("eye")}Lihat jawaban mitra<em>${jwTime(l[0].at)}</em></button>`;return window.__jwReady&&followQ(r).length?`<span class="jwb no">Pertanyaan belum dijawab</span>`:""};
+function showJW(name){
+  closeSC();const m=S.mitras.find(x=>x.name===name),l=jwOf(m),o=document.createElement("div");o.id="scm";o.className="scm";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  o.innerHTML=`<div class="scb"><div class="sph"><div><b>Jawaban mitra</b><small>${esc(m.name)}</small></div><button type="button" class="spx" aria-label="Tutup">×</button></div><div class="jwl">${l.map(x=>`<section><p class="jwh">${jwTime(x.at)}${x.who?" · diisi "+esc(x.who):""}${x.target?" · target selesai "+esc(/^\d{4}-\d\d-\d\d$/.test(x.target)?fd(x.target):x.target):""}</p>${x.items.map(i=>`<div class="jwi"><b>${esc(i.t)}</b><p class="jwq">${esc(String(i.q||"").replace(/\*/g,""))}</p><p class="jwa">${esc(i.a)}</p></div>`).join("")}</section>`).join("")}</div></div>`;
+  o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".spx"))closeSC()});
+  document.body.appendChild(o);document.addEventListener("keydown",scKey);o.querySelector(".spx").focus();
 }
 function buildMsg(m,url){
   const top=(m.stations||[]).filter(z=>z.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
@@ -486,6 +485,8 @@ function buildMsg(m,url){
   if(q.length){L.push("","*Mohon tindak lanjut dan penjelasannya*");q.forEach((x,i)=>L.push("",`*${i+1}. ${x.t}*`,...x.l))}
   if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
   if(url)L.push("","Rincian lengkap per stasiun dapat dibuka melalui tautan berikut:",url);
+  const jl=q.length&&window.__jawabLink?window.__jawabLink(m.name,packQ(qData(m))):"";
+  if(jl)L.push("","*Mohon isi jawaban Bapak/Ibu melalui tautan berikut:*",jl);
   L.push("",q.length?"Mohon balasan dan rencana tindak lanjutnya *hari ini*. Apabila ada kendala, silakan menghubungi kami.":"Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.");
   return L.join("\n");
 }
@@ -646,6 +647,7 @@ mlist_.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const name=decodeURIComponent(b.closest(".mc").dataset.m),act=b.dataset.act;
   if(act==="xls")return;
+  if(act==="jw"){showJW(name);return}
   if(act==="view")openModal(name);
   else if(act==="cust")dlCust([name],b);
   else if(act==="wac"){const m=S.mitras.find(x=>x.name===name),c=cts(m).filter(x=>x.director||x.phone)[+b.dataset.i];if(c&&c.phone){try{localStorage.setItem(numKey(m.name),c.phone)}catch(e){}sendWA(m,u=>buildMsg(m,u),c.phone)}}
@@ -754,7 +756,7 @@ async function load(f){
   err.style.display="none";rf.disabled=true;if(!S)skeleton();
   const sp=stamp.closest(".stamp"),oldTxt=stamp.textContent,oldGen=S&&S.generatedAt;
   sp.classList.add("busy");stamp.textContent=S?"Memperbarui data…":"Memuat data…";rf.innerHTML=ic("refresh")+"Memperbarui…";
-  try{const r=await fetch("/api/stats"+(f?"?refresh":""));const j=await r.json();if(j.error)throw new Error(j.error);S=j;render();if(f&&oldGen&&oldGen===S.generatedAt)toast("Belum ada data baru. Build otomatis berikutnya akan memperbarui data.")}
+  try{const r=await fetch("/api/stats"+(f?"?refresh":""));const j=await r.json();if(j.error)throw new Error(j.error);S=j;render();if(f)loadJW();if(f&&oldGen&&oldGen===S.generatedAt)toast("Belum ada data baru. Build otomatis berikutnya akan memperbarui data.")}
   catch(e){stamp.textContent=oldTxt;err.style.display="block";err.textContent="Data belum dapat dimuat: "+e.message+". Silakan coba segarkan kembali beberapa saat lagi."}
   sp.classList.remove("busy");rf.innerHTML=ic("refresh")+"Segarkan data";rf.disabled=false;
 }

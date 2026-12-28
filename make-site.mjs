@@ -147,6 +147,8 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   }
   const permLink=n=>{const r=(D.rl||{})[n];if(!r)return "";const i=r.indexOf("#");return location.href.replace(/[?#].*$/,"").replace(/[^/]*$/,"")+"report.html?m="+r.slice(0,i)+"#"+r.slice(i+1)};
   window.__permLink=permLink;
+  // tautan form jawaban mitra: kunci yang sama dengan laporan (di #fragmen), angka pertanyaan di parameter n
+  window.__jawabLink=(n,nums)=>{const c=D.cfg||{},p=permLink(n);return window.__jwReady&&p&&c.sheetId?p.replace("report.html?","jawab.html?n="+nums+"&"):""};
   // nama berkas: NAMA MITRA (TGL-BLN-THN JAM.MENIT), waktu WIB
   const pdfName=n=>{const t=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});return String(n).trim().replace(/[\\\\/:*?"<>|]+/g," ")+" ("+t.day+"-"+t.month+"-"+t.year+" "+t.hour+"."+t.minute+").pdf"};
   window.fetch=async function(u,o){
@@ -161,6 +163,16 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
       if(p==="/api/followup"){
         if(method==="POST"){const b=JSON.parse(o.body||"{}"),l=lsGet();if(b.done)l[b.mitra]={at:new Date().toISOString()};else delete l[b.mitra];lsSet(l)}
         return J(await followup());
+      }
+      if(p==="/api/jawaban"){
+        const c=D.cfg||{};let v=[];
+        // Apps Script versi lama menjawab "tidak diizinkan"; versi baru mengenal aksi "jawab". Form hanya ditawarkan bila sudah baru.
+        if(!window.__jwReady){const t=await (await real(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:'{"action":"jawab"}',redirect:"follow"})).json();if(t.error!=="tautan tidak valid")return J({error:"Apps Script belum diperbarui"},503);window.__jwReady=true}
+        try{v=(await script({action:"read",sheetId:c.sheetId,tab:"Jawaban",startCol:1,numCols:6})).values||[]}catch(e){if(!/tab tidak ditemukan/.test(e.message))throw e}
+        const out={};
+        for(const r of v){let items;try{items=JSON.parse(r[3])}catch(e){continue}(out[norm(r[1])]=out[norm(r[1])]||[]).push({at:r[0],who:r[2],items:items,target:r[4]})}
+        for(const k in out)out[k].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+        return J(out);
       }
       if(p==="/api/customers"){
         const id=(D.cl||{})[q.searchParams.get("mitra")||""];
@@ -216,6 +228,9 @@ if(sessionStorage.getItem("hc_data"))location.replace("app.html");
   h = must(h, "</style></head><body>", "</style>" + shim + "</head><body>");
   fs.writeFileSync(path.join(OUT, "app.html"), h);
 }
+
+// ---------- pertanyaan bersama + form jawaban mitra ----------
+for (const f of ["followq.js", "jawab.html"]) fs.copyFileSync(path.join(here, "public", f), path.join(OUT, f));
 
 // ---------- pratinjau laporan ----------
 {

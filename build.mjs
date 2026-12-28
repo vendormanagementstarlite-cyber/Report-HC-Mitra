@@ -209,6 +209,7 @@ async function main() {
     const hm = t => crypto.createHmac("sha256", sec).update(t + "|" + m.name).digest();
     const id = hm("id").toString("hex").slice(0, 24), key = hm("key");
     const one = { today: stats.today, yesterday: stats.yesterday, prevDate: stats.prevDate, generatedAt: stats.generatedAt, dismTrack: stats.dismTrack,
+      jw: env.APPS_SCRIPT_URL && env.APPS_SCRIPT_TOKEN && env.SHEET_ID ? { u: env.APPS_SCRIPT_URL, s: env.SHEET_ID, k: crypto.createHmac("sha256", env.APPS_SCRIPT_TOKEN).update("jawab|" + env.SHEET_ID + "|" + m.name).digest("hex").slice(0, 24) } : undefined, // kode khusus mitra untuk form jawaban; token utama tidak ikut
       mitras: [{ ...m, contact: m.contact ? { director: m.contact.director } : undefined }], prevMitra: { [m.name]: stats.prevMitra && stats.prevMitra[m.name] }, prevMitra2: { [m.name]: stats.prevMitra2 && stats.prevMitra2[m.name] } };
     const iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", key, iv);
     const ct = Buffer.concat([c.update(JSON.stringify(one), "utf8"), c.final(), c.getAuthTag()]);
