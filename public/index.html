@@ -227,6 +227,37 @@ footer,.mnote-out{color:rgba(255,255,255,.7)}
 .spr b{font-variant-numeric:tabular-nums;color:#0b1e45}.spr em{font-style:normal;color:#64748b;text-align:right;font-variant-numeric:tabular-nums}
 .spr.tt{font-weight:700;border-top:1px solid #c9d6ee}
 @keyframes scf{from{opacity:0}to{opacity:1}}@keyframes scp{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+/* tampilan HP */
+@media screen and (max-width:700px){
+main{padding:16px 12px 32px}
+.top{position:static;margin:-16px -12px 10px;padding:12px;gap:10px;animation:none}
+.top .tl2{gap:10px;align-items:center}.lg{width:44px;height:44px}.lg img{width:24px;height:24px}
+.ttl small{display:none}.ttl h1,.top h1{font-size:17px}.ttl p{display:none}
+.top .actions{width:100%;display:flex;flex-wrap:wrap;gap:8px}.top .stamp{flex:1 1 100%;justify-content:center;font-size:11.5px}
+.top .actions .btn{flex:1;justify-content:center}
+.sec{margin-top:10px}.sec-h h2{font-size:18px}.sec-h p{font-size:12.5px;line-height:1.5}
+.picbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.picbar>*{flex:none}
+#mstat{gap:8px}#mstat .kpi{padding:10px 14px;gap:12px;border-radius:14px}#mstat .ki{width:38px;height:38px}#mstat .ki svg{width:20px;height:20px}#mstat .kv{font-size:24px}#mstat .k2n{font-size:11.5px}#mstat .k2bar{margin-top:6px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.tools .tl{display:contents}
+.tools .tl>*{width:100%;min-width:0;max-width:none;justify-content:center}.tools .mdd,.tools #custm{grid-column:1/-1}.mdd-b{width:100%;min-width:0;justify-content:space-between}.mdd-p{max-width:calc(100vw - 24px)}
+.tools .sel,.tools .btn{font-size:13px;padding:10px;text-overflow:ellipsis}
+.mc{padding:14px;gap:12px}.mc-n{align-items:flex-start;gap:10px}.mc-n>div{min-width:0;flex:1}.mc-n b{overflow-wrap:anywhere}
+.ctr{flex-direction:column;gap:6px}.ctp{justify-content:space-between;width:100%}.ctwa{width:40px;height:40px;flex:none}
+.mbig{font-size:28px}.mbig small{display:block;margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .btn{width:100%;justify-content:center;padding:11px 6px;white-space:normal}
+.mmask{padding:8px}.modal{padding:16px 14px;border-radius:18px;max-height:94dvh;width:100%}
+.modal input,.modal textarea{font-size:16px;min-width:0;max-width:100%}
+.modal table{display:block;overflow-x:auto;white-space:nowrap}
+#wac{bottom:10px}
+}
+@media screen and (max-width:700px){
+.acts .btn:last-child:nth-child(odd){grid-column:1/-1}
+.ctadd input{flex:1 1 100%}.ctadd button{flex:1 1 100%}
+.scb{padding:14px 10px}.scb .mst{overflow-x:auto}
+.scb.wide table{width:100%!important;min-width:0!important;table-layout:fixed;font-size:12px}.scb.wide th,.scb.wide td{padding:8px 3px;white-space:normal;overflow-wrap:anywhere}
+.scb.wide th{font-size:9.5px;letter-spacing:0;line-height:1.3;vertical-align:bottom}.scb.wide th:first-child,.scb.wide td:first-child{width:28%}
+}
+@media screen and (max-width:700px){.scb.wide .mst table th,.scb.wide .mst table th:not(:first-child){font-size:8.5px;letter-spacing:0;padding:6px 2px;overflow-wrap:normal}.scb.wide .mst table td:not(:first-child){padding-left:2px;padding-right:3px}}
 </style></head><body>
 <div class="shell">
 <main>
