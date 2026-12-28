@@ -145,6 +145,7 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
     mitras: [...mt].map(([name, { st: sm, sY, sT, iY, iT, s2, i2, ...v }]) => ({ name, ...v, newY2: v.newY2 || 0, salesY2: s2 ? s2.size : 0, ikrY2: i2 ? i2.size : 0, salesY: sY.size, salesT: sT.size, ikrY: iY.size, ikrT: iT.size, stations: [...sm].map(([sn, sv]) => ({ name: sn, ...sv })).sort((a, b) => b.total - a.total) })).sort((a, b) => b.total - a.total),
     prevMitra: prev && prev.mitra ? prev.mitra : null,
     prevMitra2: prev2 && prev2.mitra ? prev2.mitra : null,
+    prev2Date: prev2Key,
     woHariIni: woT, woKemarin: woY, yesterday, dayBefore, salesKemarin: act.sY.size, salesHariIni: act.sT.size, ikrKemarin: act.iY.size, ikrHariIni: act.iT.size,
     overall, prev: prev && prev.overall, today_events: todayEv,
     prevDismantled: prev ? prev.overall.dismantled : null,

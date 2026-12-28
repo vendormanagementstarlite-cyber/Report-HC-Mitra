@@ -462,7 +462,7 @@ loadFU();loadCT();loadJW();
 
 // ---- pesan WhatsApp ----
 function greeting(){const h=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(new Date()),10);return h<11?"pagi":h<15?"siang":h<18?"sore":"malam"}
-const qData=m=>{const pv=S.prevMitra&&S.prevMitra[m.name];return{today:S.today,yesterday:S.yesterday,dayBefore:S.dayBefore,isoPrev:pv?pv[2]:null,iso:m.isolir,newY2:m.newY2,newY:m.newY,salesY2:m.salesY2,salesY:m.salesY,ikrY2:m.ikrY2,ikrY:m.ikrY}};
+const qData=m=>{const p1=S.prevMitra&&S.prevMitra[m.name],p2=S.prevMitra2&&S.prevMitra2[m.name];return{today:S.today,yesterday:S.yesterday,dayBefore:S.dayBefore,isoPrev:p2?p2[2]:null,iso:p1?p1[2]:null,isoD1:S.prev2Date,isoD2:S.prevDate,newY2:m.newY2,newY:m.newY,salesY2:m.salesY2,salesY:m.salesY,ikrY2:m.ikrY2,ikrY:m.ikrY}};
 const followQ=m=>followQuestions(qData(m));
 let JW={}; // jawaban mitra dari tab "Jawaban", per nama mitra ternormalisasi
 async function loadJW(){try{const j=await (await fetch("/api/jawaban")).json();if(j&&!j.error){JW=j;if(S)renderMitra()}}catch(e){}}
