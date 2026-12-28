@@ -107,6 +107,12 @@ export async function publishPdf({ name, fileName, pdf, latestId, archive: keepA
 
 export const driveLink = id => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
 
+// cadangan catatan harian (perlu Apps Script dengan aksi "catat")
+export async function catat(tab, date, rows) {
+  const id = env().SHEET_ID; if (!id || !viaScript()) return null;
+  return script({ action: "catat", sheetId: id, tab, date, rows });
+}
+
 export async function appendRow(values) {
   const id = env().SHEET_ID; if (!id) throw new Error("SHEET_ID belum diatur");
   const tab = env().SHEET_TAB || "Sheet1";

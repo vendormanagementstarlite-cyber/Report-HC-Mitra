@@ -12,6 +12,7 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as google from "./google.mjs";
 import { computeStats, normName } from "./stats.mjs";
+import * as catatan from "./catatan.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 if (fs.existsSync(path.join(here, ".env"))) {
@@ -125,8 +126,18 @@ async function main() {
     fetchAll("customer", ["customer_id,registration_date,sales_id,ikr_id", ...CUST_COLS].join(",")),
     fetchAll("ikr", "status"), fetchAll("ikr_sales", "account_type,status"),
   ]);
-  const { snaps, dism, flow, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, (prev && prev.snaps) || {}, (prev && prev.dism) || null, { state: prevState, flows: (prev && prev.flows) || {} });
+  const snapsLama = (prev && prev.snaps) || {}, hariIni = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const cad = prevInfo.cadangan = { dipulihkan: 0, ditulis: 0 };
+  if (env.SHEET_ID && google.ready()) {
+    try { cad.dipulihkan = catatan.pulihkan(snapsLama, await google.readRange(env.SHEET_ID, `'${catatan.TAB}'!A2:G20000`, { startCol: 1, numCols: 7 }), hariIni); }
+    catch (e) { if (!/tab tidak ditemukan/.test(e.message)) { cad.error = e.message.slice(0, 120); log("cadangan catatan gagal dibaca:", e.message); } }
+  }
+
+  const { snaps, dism, flow, stats: S0 } = await computeStats(async t => t === "customer" ? rows : t === "ikr" ? ikr : sales, snapsLama, (prev && prev.dism) || null, { state: prevState, flows: (prev && prev.flows) || {} });
   log("selesai dihitung:", S0.mitras.length, "mitra,", S0.rowCount, "baris");
+  try { const r = await catatan.baris(snaps[S0.today]); if (r.length && await google.catat(catatan.TAB, S0.today, r)) cad.ditulis = r.length; }
+  catch (e) { cad.error = e.message.slice(0, 120); log("cadangan catatan gagal ditulis:", e.message); }
+  log("cadangan catatan:", JSON.stringify(cad));
 
   // kontak direksi + PIC + log follow up dari Google Sheet (cadangan: hasil sebelumnya)
   const ready = google.ready();

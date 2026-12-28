@@ -17,6 +17,7 @@ function doPost(e) {
     if (p.action === "publish") return out(publish(p));
     if (p.action === "append") return out(append(p));
     if (p.action === "read") return out(read(p));
+    if (p.action === "catat") return out(catat(p));
     return out({ ok: false, error: "aksi tidak dikenal" });
   } catch (err) {
     return out({ ok: false, error: String(err && err.message || err) });
@@ -92,6 +93,31 @@ function jawab(p) {
     sh.appendRow([new Date().toISOString(), teks(p.mitra), teks(p.nama), JSON.stringify(items), "'" + String(p.target || "").slice(0, 10), "'" + String(p.dataPer || "").slice(0, 10)]);
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+
+// Cadangan catatan harian per mitra: baris tanggal yang sama diganti, disimpan 45 hari terakhir.
+function catat(p) {
+  var date = String(p.date || "");
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || !p.rows || !p.rows.length) return { ok: false, error: "data catatan tidak lengkap" };
+  var teks = function (v) { v = String(v); return /^[=+\-@]/.test(v) ? "'" + v : v; };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var ss = SpreadsheetApp.openById(p.sheetId);
+    var sh = ss.getSheetByName(p.tab) || ss.insertSheet(p.tab);
+    var last = sh.getLastRow();
+    var lama = last > 1 ? sh.getRange(2, 1, last - 1, 7).getDisplayValues() : [];
+    var semua = lama.filter(function (r) { return r[0] && r[0] !== date; }).map(function (r) { r[1] = teks(r[1]); return r; });
+    p.rows.forEach(function (r) { semua.push([date, teks(r[0]), r[1], r[2], r[3], r[4], r[5]].map(function (v) { return String(v == null ? "" : v); })); });
+    var tgl = semua.map(function (r) { return r[0]; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort().slice(-45);
+    semua = semua.filter(function (r) { return tgl.indexOf(r[0]) >= 0; });
+    var isi = [["TANGGAL", "MITRA", "TOTAL", "AKTIF", "ISOLIR", "DISMANTLE", "WO"]].concat(semua);
+    if (sh.getMaxRows() < isi.length) sh.insertRowsAfter(sh.getMaxRows(), isi.length - sh.getMaxRows());
+    // tulis dulu, baru bersihkan sisa baris lama, supaya tidak pernah kosong bila terhenti di tengah
+    sh.getRange(1, 1, isi.length, 7).setNumberFormat("@").setValues(isi);
+    if (sh.getLastRow() > isi.length) sh.getRange(isi.length + 1, 1, sh.getLastRow() - isi.length, 7).clearContent();
+  } finally { lock.releaseLock(); }
+  return { ok: true, rows: p.rows.length };
 }
 
 function append(p) {
