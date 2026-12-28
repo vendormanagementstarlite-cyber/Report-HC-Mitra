@@ -267,9 +267,14 @@ button.jwb.ok{background:#e8ecff;color:#2f4bd8;box-shadow:inset 0 0 0 1px #b9c5f
 /* kartu mitra: tombol berbaris rapi, Preview balasan tepat di bawah Lihat pesan */
 .acts .btn{justify-content:center}.acts .btn:disabled{opacity:.45;cursor:not-allowed}
 .fub,.fub em,.jwb{white-space:nowrap}.mc-n{align-items:flex-start}.mc-n>div{min-width:0}
-@media screen and (min-width:701px){.acts{display:grid;grid-template-columns:repeat(5,max-content);gap:8px;justify-content:end}.acts .bal{grid-column:1;grid-row:2}}
-@media screen and (min-width:701px) and (max-width:1180px){.acts{justify-content:start}}
-@media screen and (min-width:1560px){.mc{grid-template-columns:minmax(260px,.8fr) minmax(320px,1.8fr) auto}}
+/* kartu mitra: label status dua baris agar tidak menimpa kolom sebelah; tombol selalu rata dalam kisi */
+.fub.ok{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:8px;row-gap:2px;border-radius:12px;max-width:100%}.fub.ok em{grid-column:2;border:0;padding:0;margin:0;font-size:11.5px}
+.fub.ok,.fub.ok em,.jwb{white-space:normal}.mc>*{min-width:0}
+@media screen and (min-width:701px){.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acts .btn{width:100%;padding-left:8px;padding-right:8px}}
+@media screen and (min-width:1181px){.mc{grid-template-columns:minmax(240px,.8fr) minmax(0,2fr)}.acts{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));padding-top:12px;border-top:1px solid #e6eaf3}}
+@media screen and (min-width:1560px){.mc{grid-template-columns:minmax(260px,.8fr) minmax(320px,1.7fr) minmax(450px,1.1fr)}.acts{grid-column:auto;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:0;border-top:0}}
+#mmClose{white-space:nowrap;flex:none}
+@media screen and (max-width:420px){.scb.wide{padding-left:12px;padding-right:12px}.scb.wide .mst table th,.scb.wide .mst table th:not(:first-child){font-size:8px;padding-left:1px;padding-right:2px}}
 @media screen and (max-width:700px){.tools #csvm,.tools #custm{width:100%;grid-column:1/-1;flex:1 1 100%;justify-content:center}}
 </style></head><body>
 <div class="shell">
