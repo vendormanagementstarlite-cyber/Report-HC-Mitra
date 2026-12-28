@@ -35,6 +35,7 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
   ]);
   const today = jakartaDate();
   const yesterday = jakartaDate(new Date(Date.now() - 864e5));
+  const dayBefore = jakartaDate(new Date(Date.now() - 2 * 864e5)); // untuk perbandingan kemarin vs 2 hari lalu (dua-duanya hari penuh)
   let woT = 0, woY = 0, isoY = 0;
   const mt = new Map();
   const pipe = {};
@@ -60,6 +61,9 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
     { const nid = Number(r.customer_id), cc = AKTIF.includes(s) ? 1 : ISOLIR.includes(s) ? 2 : DISMANTLED.includes(s) ? 3 : 0; if (cc && r.customer_id != null && Number.isFinite(nid)) { clsNow.set(nid, cc); mitraOf.set(nid, mk); stOf.set(nid, k); } }
     if (DISMANTLED.includes(s) && r.customer_id != null && Number.isFinite(Number(r.customer_id))) dismNow.set(Number(r.customer_id), mk); m.sc[s] = (m.sc[s] || 0) + 1;
     if (s === "ISOLIR") m.isoOnly++; else if (s === "PERANGKAT SIAP DIAMBIL") m.siap++;
+    if (ad === dayBefore && (AKTIF.includes(s) || ISOLIR.includes(s) || DISMANTLED.includes(s))) m.newY2 = (m.newY2 || 0) + 1;
+    if (r.sales_id != null && rd === dayBefore) (m.s2 || (m.s2 = new Set())).add(r.sales_id);
+    if (r.ikr_id && ad === dayBefore) (m.i2 || (m.i2 = new Set())).add(r.ikr_id);
     if (r.sales_id != null) { if (rd === yesterday) m.sY.add(r.sales_id); if (rd === today) m.sT.add(r.sales_id); }
     if (r.ikr_id) { if (ad === yesterday) m.iY.add(r.ikr_id); if (ad === today) m.iT.add(r.ikr_id); }
     if (WO_OPEN.includes(s)) { m.wo[s] = (m.wo[s] || 0) + 1; if (rd === today) m.woT++; if (rd === yesterday) m.woY++; }
@@ -138,10 +142,10 @@ export async function computeStats(fetchAll, snaps, dismPrev, flowPrev) {
     today, prevDate: prevKey, generatedAt: new Date().toISOString(), rowCount: rows.length,
     woPipeline: [...WO_OPEN].map(n => ({ status: n, total: (pipe[n]||{total:0}).total, top: Object.entries((pipe[n]||{st:{}}).st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([name,n])=>({name,n})) })),
     isolirKemarin: isoY,
-    mitras: [...mt].map(([name, { st: sm, sY, sT, iY, iT, ...v }]) => ({ name, ...v, salesY: sY.size, salesT: sT.size, ikrY: iY.size, ikrT: iT.size, stations: [...sm].map(([sn, sv]) => ({ name: sn, ...sv })).sort((a, b) => b.total - a.total) })).sort((a, b) => b.total - a.total),
+    mitras: [...mt].map(([name, { st: sm, sY, sT, iY, iT, s2, i2, ...v }]) => ({ name, ...v, newY2: v.newY2 || 0, salesY2: s2 ? s2.size : 0, ikrY2: i2 ? i2.size : 0, salesY: sY.size, salesT: sT.size, ikrY: iY.size, ikrT: iT.size, stations: [...sm].map(([sn, sv]) => ({ name: sn, ...sv })).sort((a, b) => b.total - a.total) })).sort((a, b) => b.total - a.total),
     prevMitra: prev && prev.mitra ? prev.mitra : null,
     prevMitra2: prev2 && prev2.mitra ? prev2.mitra : null,
-    woHariIni: woT, woKemarin: woY, yesterday, salesKemarin: act.sY.size, salesHariIni: act.sT.size, ikrKemarin: act.iY.size, ikrHariIni: act.iT.size,
+    woHariIni: woT, woKemarin: woY, yesterday, dayBefore, salesKemarin: act.sY.size, salesHariIni: act.sT.size, ikrKemarin: act.iY.size, ikrHariIni: act.iT.size,
     overall, prev: prev && prev.overall, today_events: todayEv,
     prevDismantled: prev ? prev.overall.dismantled : null,
     salesAktif, ikrAktif, prevSales: prev && prev.salesAktif, prevIkr: prev && prev.ikrAktif,

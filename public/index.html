@@ -458,14 +458,35 @@ loadFU();loadCT();
 
 // ---- pesan WhatsApp ----
 function greeting(){const h=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(new Date()),10);return h<11?"pagi":h<15?"siang":h<18?"sore":"malam"}
+// pertanyaan tindak lanjut: isolir (kemarin vs hari ini), aktivasi/sales/IKR (kemarin vs 2 hari lalu, dua-duanya hari penuh)
+function followQ(m){
+  const q=[],pv=S.prevMitra&&S.prevMitra[m.name]; // [total,aktif,isolir,...]
+  const chg=(a,b)=>b>a?"▲ +"+nf(b-a):b<a?"▼ -"+nf(a-b):"tetap";
+  if(pv&&m.isolir>0&&m.isolir>=pv[2])q.push({t:"Pelanggan isolir belum turun",l:[`Kemarin: *${nf(pv[2])}*  |  Hari ini: *${nf(m.isolir)}*  (${chg(pv[2],m.isolir)})`,"Apakah pelanggan isolir sudah di-follow up? Mohon Bapak/Ibu segera menindaklanjuti."]});
+  if(S.dayBefore&&m.newY2!=null){
+    const a=fd(S.dayBefore),b=fd(S.yesterday),row=(x,y)=>`${a}: *${nf(x)}*  |  ${b}: *${nf(y)}*  (${chg(x,y)})`;
+    if(m.newY<m.newY2)q.push({t:"Aktivasi turun",l:[row(m.newY2,m.newY),"Mohon penjelasan penyebab turunnya aktivasi."]});
+    const sd=m.salesY<m.salesY2,id=m.ikrY<m.ikrY2;
+    if(sd||id){
+      const l=[];
+      if(sd)l.push("Sales yang mendaftarkan pelanggan",row(m.salesY2,m.salesY));
+      if(id)l.push("IKR yang mengaktifkan pelanggan",row(m.ikrY2,m.ikrY));
+      l.push("Mohon penjelasan mengapa jumlahnya turun.");
+      q.push({t:sd&&id?"Sales dan IKR turun":sd?"Sales turun":"IKR turun",l});
+    }
+  }
+  return q;
+}
 function buildMsg(m,url){
   const top=(m.stations||[]).filter(z=>z.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
   const pc=(a,b)=>b?" ("+(a/b*100).toFixed(1).replace(".",",")+"%)":"";
   const L=[`Selamat ${greeting()}, Bapak/Ibu${dirName(m)?" "+dirName(m):""}.`,"",`Semoga Bapak/Ibu dalam keadaan baik. Melalui pesan ini, kami menyampaikan rekap pelanggan *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan*",
-    `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(isoAll(m))}*${pc(isoAll(m),m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`];
+    `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(m.isolir)}*${pc(m.isolir,m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`];
+  const q=followQ(m);
+  if(q.length){L.push("","*Mohon tindak lanjut dan penjelasannya*");q.forEach((x,i)=>L.push("",`*${i+1}. ${x.t}*`,...x.l))}
   if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
   if(url)L.push("","Rincian lengkap per stasiun dapat dibuka melalui tautan berikut:",url);
-  L.push("","Mohon kesediaan Bapak/Ibu untuk menindaklanjuti pelanggan yang masih berstatus isolir. Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.");
+  L.push("",q.length?"Mohon balasan dan rencana tindak lanjutnya *hari ini*. Apabila ada kendala, silakan menghubungi kami.":"Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.");
   return L.join("\n");
 }
 const fmtWA=t=>esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
