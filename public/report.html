@@ -30,7 +30,7 @@ h2+p{break-after:avoid;page-break-after:avoid}.hd,.ft,.pr .row,.mvr{break-inside
 h2.pb{page-break-before:always;break-before:page}
 .html2pdf__page-break{height:0}
 
-.g{display:grid;gap:10px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.g{display:grid;gap:10px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
 .c{border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:12px 14px;break-inside:avoid;border-top:3px solid var(--k,#1d4ed8);background:#fff}
 .c .l{font-size:11px;color:#475569;font-weight:700;display:flex;align-items:center;gap:7px}
 .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none}
@@ -92,7 +92,7 @@ const fd=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${+d} ${MON[+m-1]} 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct=(a,b)=>b?(a/b*100).toFixed(1).replace(".",",")+"%":"–";
 const IC={users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',box:'<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>',briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>'};
-const ICN={"Total Pelanggan (HC)":"users","Pelanggan Aktif":"check","Pelanggan Isolir":"lock","Dismantle":"box","Pelanggan Baru":"userplus","Sales Aktif":"briefcase","IKR Aktif":"tool","WO Terbuka":"clip"};
+const ICN={"Total Pelanggan (HC)":"users","Pelanggan Aktif":"check","Pelanggan Isolir":"lock","Dismantle":"box","Pelanggan Baru":"userplus","Sales Aktif":"briefcase","IKR Aktif":"tool"};
 const ico=(l,k)=>ICN[l]?`<span class="ic" style="background:${k}1f;color:${k}"><svg viewBox="0 0 24 24">${IC[ICN[l]]}</svg></span>`:"";
 const card=(l,v,n,k)=>`<div class="c" style="--k:${k}"><div class="l">${ico(l,k)}${l}</div><div class="v">${nf(v)}</div><div class="n">${n||""}</div></div>`;
 // tanda pergerakan menuju hari ini (Td diisi saat render)
@@ -159,9 +159,8 @@ function da(n){
   const dTrk=!!(S.dismTrack&&S.dismTrack.ready); // dismantle kemarin tersedia setelah pelacakan status berjalan >1 hari
   { const[,mo,d]=S.today.split("-"); Td=(+d)+" "+MON[+mo-1]; const[,yo,yy]=S.yesterday.split("-"); Yd=(+yy)+" "+MON[+yo-1]; }
   const yd=S.yesterday.split("-").reverse().join("-");
-  const wo=m.wo||{};
   const rows=(m.stations||[]).slice().sort((a,b)=>b.total-a.total);
-  const T=rows.reduce((a,r)=>{["total","aktif","isolir","dismantled","isoT","isoNet","woOpen"].forEach(k=>a[k]=(a[k]||0)+(r[k]||0));return a},{});
+  const T=rows.reduce((a,r)=>{["total","aktif","isolir","dismantled","isoT","isoNet"].forEach(k=>a[k]=(a[k]||0)+(r[k]||0));return a},{});
   const hasNet=rows.some(r=>r.isoNet!=null);
   const sg=v=>v==null?"–":v>0?"+"+nf(v):v<0?"−"+nf(-v):"–";
   const stName=r=>r.name==="(tanpa stasiun)"?"Belum terpetakan ke stasiun":r.name;
@@ -193,20 +192,19 @@ function da(n){
    ${(()=>{const gd=f=>(f.iD||0)+(f.aD||0)+(f.nD||0);const yv=fY?gd(fY):(dTrk?(m.dismY||0):dYs);const tv=fT?gd(fT):(dm!=null?dm:(m.dismT||0));const src=fT?"Berasal dari Isolir <b>"+nf(fT.iD||0)+"</b> · Aktif <b>"+nf(fT.aD||0)+"</b>"+((fT.nD||0)?" · lainnya <b>"+nf(fT.nD)+"</b>":""):"";return mv("Dismantle",yv,tv,true,"Berubah jadi Perangkat Sudah Diambil"+(src?"<br>"+src:"")+(yv==null?"<br>Angka kemarin menyusul setelah data 2 hari tercatat":""),"#8b5cf6")})()}
   </div>
 
-  <h2>Tim &amp; Work Order</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}); work order (WO) terbuka pada posisi hari ini.</p>
-  <div class="g g3">
+  <h2>Tim Sales &amp; IKR</h2><p>Sales dan IKR aktif per kemarin (${fd(S.yesterday)}).</p>
+  <div class="g g2">
    ${card("Sales Aktif",m.salesY,"Mendaftarkan <b>"+nf(m.salesCustY)+"</b> pelanggan kemarin<br>Hari ini: <b>"+nf(m.salesT)+"</b> sales","#1d4ed8")}
    ${card("IKR Aktif",m.ikrY,"Mengaktifkan <b>"+nf(m.ikrCustY)+"</b> pelanggan kemarin<br>Hari ini: <b>"+nf(m.ikrT)+"</b> IKR","#16a34a")}
-   ${card("WO Terbuka",m.woOpen,`Menunggu pembayaran pertama: <b>${nf(wo["MENUNGGU PEMBAYARAN PERTAMA"]||0)}</b><br>Menunggu penugasan: <b>${nf(wo["MENUNGGU PENUGASAN"]||0)}</b><br>Menunggu kunjungan: <b>${nf(wo["MENUNGGU KUNJUNGAN"]||0)}</b><br>Sedang dikerjakan: <b>${nf(wo["SEDANG DIKERJAKAN"]||0)}</b>`,"#0891b2")}
   </div>
 
   ${top.length?`<h2>Prioritas Tindak Lanjut</h2><p>Stasiun dengan pelanggan isolir terbanyak.</p>
   <div class="pr">${top.map((r,i)=>`<div class="row"><div class="no">${i+1}</div><div class="nm">${esc(stName(r))}</div><div class="bar2"><i style="width:${Math.max(4,Math.round(r.isolir/topMax*100))}%"></i></div><div class="vv"><b>${nf(r.isolir)}</b> pelanggan · ${pct(r.isolir,m.isolir)}</div></div>`).join("")}</div>`:""}
 
-  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> ${hasNet?"Kolom <i>Perubahan isolir hari ini</i> adalah selisih jumlah Isolir dari awal hari (masuk dikurangi keluar)":"Kolom <i>Masuk isolir hari ini</i> adalah pelanggan yang masuk isolir hari ini dan sudah termasuk kolom Isolir"}, dan <i>WO terbuka</i> tidak termasuk dalam Total.</p>
-  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">${hasNet?"Perubahan isolir<br>hari ini":"Masuk isolir<br>hari ini"}</th><th class="sub">WO terbuka<br>(di luar Total)</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(hasNet?r.isoNet:r.isoT)}>${hasNet?sg(r.isoNet):z(r.isoT)}</td><td${zc(r.woOpen)}>${z(r.woOpen)}</td></tr>`).join("")}
-  </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${hasNet?sg(T.isoNet):nf(T.isoT)}</td><td>${nf(T.woOpen)}</td></tr></tfoot></table>
+  <h2>Rincian per Stasiun</h2><p>${nf(rows.length)} stasiun, diurutkan dari jumlah pelanggan terbanyak. <b>Total = Aktif + Isolir + Dismantle.</b> ${hasNet?"Kolom <i>Perubahan isolir hari ini</i> adalah selisih jumlah Isolir dari awal hari (masuk dikurangi keluar)":"Kolom <i>Masuk isolir hari ini</i> adalah pelanggan yang masuk isolir hari ini dan sudah termasuk kolom Isolir"}.</p>
+  <table><thead><tr><th>Stasiun</th><th>Total</th><th>Aktif</th><th class="iso">Isolir</th><th>Dismantle</th><th class="sub">${hasNet?"Perubahan isolir<br>hari ini":"Masuk isolir<br>hari ini"}</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(stName(r))}</td><td${zc(r.total)}>${z(r.total)}</td><td${zc(r.aktif)}>${z(r.aktif)}</td><td class="iso${r.isolir?"":" z"}">${z(r.isolir)}</td><td${zc(r.dismantled)}>${z(r.dismantled)}</td><td${zc(hasNet?r.isoNet:r.isoT)}>${hasNet?sg(r.isoNet):z(r.isoT)}</td></tr>`).join("")}
+  </tbody><tfoot><tr><td>Total</td><td>${nf(T.total)}</td><td>${nf(T.aktif)}</td><td>${nf(T.isolir)}</td><td>${nf(T.dismantled)}</td><td>${hasNet?sg(T.isoNet):nf(T.isoT)}</td></tr></tfoot></table>
 
   <div class="ft"><span></span><span>Dibuat pada ${np.day}-${np.month}-${np.year} ${np.hour}.${np.minute} WIB</span></div>`;
   document.body.dataset.ready="1";

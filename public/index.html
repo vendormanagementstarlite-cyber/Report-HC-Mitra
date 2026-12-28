@@ -307,7 +307,7 @@ const todayWIB=()=>dayOf(Date.now());
 function splitFU(){const t=todayWIB();FU={};for(const n in FUALL)if(dayOf(FUALL[n].at)===t)FU[n]=FUALL[n]} // status follow up di-reset tiap hari (WIB)
 async function loadFU(){try{FUALL=await (await fetch("/api/followup")).json()}catch(e){}splitFU();if(S)renderMitra()}
 async function setFU(name,done){if(done)FUALL[name]={at:new Date().toISOString()};else delete FUALL[name];splitFU();if(done){const hh=window.__fuHist=window.__fuHist||{},t=todayWIB();hh[t]=[...new Set([...(hh[t]||[]),name])]}else if(window.__fuHist){const t=todayWIB();if(window.__fuHist[t])window.__fuHist[t]=window.__fuHist[t].filter(x=>x!==name)}renderMitra();try{await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mitra:name,done})})}catch(e){}}
-const SORTS=[["total","Urutkan: Total HC"],["isolirAll","Urutkan: Pelanggan isolir"],["aktif","Urutkan: HC Aktif"],["siap","Urutkan: Siap diambil"],["isoT","Urutkan: Isolir hari ini"],["woOpen","Urutkan: WO Open"],["name","Urutkan: Nama (A–Z)"]];
+const SORTS=[["total","Urutkan: Total HC"],["isolirAll","Urutkan: Pelanggan isolir"],["aktif","Urutkan: HC Aktif"],["siap","Urutkan: Siap diambil"],["isoT","Urutkan: Isolir hari ini"],["name","Urutkan: Nama (A–Z)"]];
 const isoAll=r=>(r.isoOnly||0)+(r.siap||0);
 const keyv=(r,k)=>k==="isolirAll"?isoAll(r):(r[k]||0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -319,9 +319,9 @@ function mlist(){
     .sort((a,b)=>sortM==="name"?a.name.localeCompare(b.name):keyv(b,sortM)-keyv(a,sortM));
 }
 function stRows(r){
-  return (r.stations||[]).slice().sort((p,q)=>q.total-p.total).map(z=>`<tr><td>${esc(label(z.name))}</td><td>${nf(z.total)}</td><td>${nf(z.aktif)}</td><td>${nf(z.isolir)}</td><td>${nf(z.dismantled)}</td><td>${nf(z.isoT)}</td><td>${nf(z.woOpen)}</td></tr>`).join("");
+  return (r.stations||[]).slice().sort((p,q)=>q.total-p.total).map(z=>`<tr><td>${esc(label(z.name))}</td><td>${nf(z.total)}</td><td>${nf(z.aktif)}</td><td>${nf(z.isolir)}</td><td>${nf(z.dismantled)}</td><td>${nf(z.isoT)}</td></tr>`).join("");
 }
-const SCG={aktif:["Aktif",["AKTIF"],"sc"],iso:["Isolir",["ISOLIR","PERANGKAT SIAP DIAMBIL","PERANGKAT SEDANG DIAMBIL"],"sc"],dis:["Dismantle",["PERANGKAT SUDAH DIAMBIL"],"sc"],isoT:["Isolir hari ini",["ISOLIR","PERANGKAT SIAP DIAMBIL","PERANGKAT SEDANG DIAMBIL"],"scT"],wo:["WO open",["MENUNGGU PENUGASAN","MENUNGGU KUNJUNGAN","MENUNGGU PEMBAYARAN PERTAMA","SEDANG DIKERJAKAN"],"sc"]};
+const SCG={aktif:["Aktif",["AKTIF"],"sc"],iso:["Isolir",["ISOLIR","PERANGKAT SIAP DIAMBIL","PERANGKAT SEDANG DIAMBIL"],"sc"],dis:["Dismantle",["PERANGKAT SUDAH DIAMBIL"],"sc"],isoT:["Isolir hari ini",["ISOLIR","PERANGKAT SIAP DIAMBIL","PERANGKAT SEDANG DIAMBIL"],"scT"]};
 function closeSC(){const o=document.getElementById("scm");if(o)o.remove();document.removeEventListener("keydown",scKey)}
 function scKey(e){if(e.key==="Escape")closeSC()}
 function showSC(r,k){
@@ -338,7 +338,7 @@ function showST(r){
   closeSC();
   const n=(r.stations||[]).length;
   const o=document.createElement("div");o.id="scm";o.className="scm";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
-  o.innerHTML=`<div class="scb wide"><div class="sph"><div><b>Rincian per stasiun</b><small>${esc(r.name)} · ${nf(n)} stasiun</small></div><button type="button" class="spx" aria-label="Tutup">×</button></div><div class="mst"><table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir*</th><th>Dismantle</th><th>Isolir Hari Ini</th><th>WO Open</th></tr></thead><tbody>${stRows(r)}</tbody></table></div><div class="s" style="margin-top:8px">* termasuk perangkat siap diambil</div></div>`;
+  o.innerHTML=`<div class="scb wide"><div class="sph"><div><b>Rincian per stasiun</b><small>${esc(r.name)} · ${nf(n)} stasiun</small></div><button type="button" class="spx" aria-label="Tutup">×</button></div><div class="mst"><table><thead><tr><th>Stasiun</th><th>Total HC</th><th>HC Aktif</th><th>HC Isolir*</th><th>Dismantle</th><th>Isolir Hari Ini</th></tr></thead><tbody>${stRows(r)}</tbody></table></div><div class="s" style="margin-top:8px">* termasuk perangkat siap diambil</div></div>`;
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".spx"))closeSC()});
   document.body.appendChild(o);document.addEventListener("keydown",scKey);o.querySelector(".spx").focus();
 }
@@ -349,7 +349,7 @@ function mcard(r,i){
     <div class="mc-n"><span class="rkb ${i<3?"t":""}">${i+1}</span><div><b>${esc(r.name)}</b><span class="s">${nf(n)} stasiun${r.pics&&r.pics.length?` · PIC: <b class="pc">${esc(r.pics.join(", "))}</b>`:""}</span>${(()=>{const cc=cts(r).filter(c=>c.director||c.phone);return cc.length?`<span class="ctr">${cc.slice(0,4).map((c,k)=>`<span class="ctp"><span class="ctpn"><b>${esc(c.director||"Tanpa nama")}</b>${c.phone?`<small>${esc(c.phone)}</small>`:""}</span>${c.phone?`<button type="button" class="ctwa" data-act="wac" data-i="${k}" title="Kirim WA ke ${esc(c.director||c.phone)}" aria-label="Kirim WA ke ${esc(c.director||c.phone)}">${WAI}</button>`:""}</span>`).join("")}${cc.length>4?`<span class="ctmore">+${cc.length-4} lainnya</span>`:""}</span>`:`<span class="s ct no">Kontak direksi belum ada</span>`})()}${FU[r.name]?`<span class="fub ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sudah di-follow up<em>${fuDate(FU[r.name].at)}${fuTime(FU[r.name].at)}</em></span>`:`<span class="fub no"><i></i>Belum di-follow up<em>hari ini</em></span>`}</div></div>
     <div><div class="mbig">${nf(r.total)}<small>total pelanggan (HC) · ${nf(isoAll(r))} isolir</small></div>
       <div class="seg" title="Aktif · Isolir · Dismantle"><i style="width:${w(r.aktif)};background:#22c55e"></i><i style="width:${w(isoAll(r))};background:#f59e0b"></i><i style="width:${w(r.dismantled)};background:#8b5cf6"></i></div>
-      <div class="tags">${tg("g","Aktif",r.aktif,"aktif")}${tg("a","Isolir",isoAll(r),"iso")}${tg("v","Dismantle",r.dismantled,"dis")}${tg("b","Isolir hari ini",r.isoT,"isoT")}${tg("s","WO open",r.woOpen,"wo")}</div></div>
+      <div class="tags">${tg("g","Aktif",r.aktif,"aktif")}${tg("a","Isolir",isoAll(r),"iso")}${tg("v","Dismantle",r.dismantled,"dis")}${tg("b","Isolir hari ini",r.isoT,"isoT")}</div></div>
     <div class="acts">
       <button class="btn sm" data-act="view">${ic("eye")}Lihat pesan</button>
       <button class="btn sm wabtn" data-act="wa">${ic("send")}Kirim WA</button>
@@ -431,7 +431,7 @@ function buildMsg(m,url){
   const top=(m.stations||[]).filter(z=>z.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
   const pc=(a,b)=>b?" ("+(a/b*100).toFixed(1).replace(".",",")+"%)":"";
   const L=[`Selamat ${greeting()}, Bapak/Ibu${dirName(m)?" "+dirName(m):""}.`,"",`Semoga Bapak/Ibu dalam keadaan baik. Melalui pesan ini, kami menyampaikan rekap pelanggan *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan*",
-    `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(isoAll(m))}*${pc(isoAll(m),m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`,`- Work order terbuka: *${nf(m.woOpen)}*`];
+    `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(isoAll(m))}*${pc(isoAll(m),m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`];
   if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
   if(url)L.push("","Rincian lengkap per stasiun dapat dibuka melalui tautan berikut:",url);
   L.push("","Mohon kesediaan Bapak/Ibu untuk menindaklanjuti pelanggan yang masih berstatus isolir. Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.");
@@ -690,10 +690,10 @@ custm.onclick=()=>{const l=mlist().map(r=>r.name);if(l.length&&confirm("Unduh da
 wamode.value=waMode();wamode.hidden=isHP;wamode.onchange=()=>{try{localStorage.setItem("hc_wamode",wamode.value)}catch(e){}};
 
 csvm.onclick=()=>{
-  const R=mlist(),rows=[{s:"h",c:["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini","WO Open"]}];
-  R.forEach((r,i)=>{rows.push({s:"m",c:[i+1,r.name.trim(),"",r.total,r.aktif,r.isoOnly||0,r.siap||0,r.dismantled,r.isoT,r.woOpen]});
-    (r.stations||[]).forEach(z=>rows.push({s:"n",c:["",r.name.trim(),label(z.name),z.total,z.aktif,z.isolir,"",z.dismantled,z.isoT,z.woOpen]}))});
-  const a=document.createElement("a");a.href=URL.createObjectURL(XL.make(rows,[11,36,26,13,13,16,14,13,15,12],"Rekap Mitra"));a.download="Rekap Mitra "+S.today+".xlsx";document.body.appendChild(a);a.click();a.remove();
+  const R=mlist(),rows=[{s:"h",c:["Peringkat","Mitra","Stasiun","Total HC","HC Aktif","Isolir (suspend)","Siap Diambil","Dismantle","Isolir Hari Ini"]}];
+  R.forEach((r,i)=>{rows.push({s:"m",c:[i+1,r.name.trim(),"",r.total,r.aktif,r.isoOnly||0,r.siap||0,r.dismantled,r.isoT]});
+    (r.stations||[]).forEach(z=>rows.push({s:"n",c:["",r.name.trim(),label(z.name),z.total,z.aktif,z.isolir,"",z.dismantled,z.isoT]}))});
+  const a=document.createElement("a");a.href=URL.createObjectURL(XL.make(rows,[11,36,26,13,13,16,14,13,15],"Rekap Mitra"));a.download="Rekap Mitra "+S.today+".xlsx";document.body.appendChild(a);a.click();a.remove();
   toast("Rekap diekspor ke Excel: "+R.length+" mitra.");
 };
 
