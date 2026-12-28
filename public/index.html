@@ -263,7 +263,14 @@ button.jwb.ok{background:#e8ecff;color:#2f4bd8;box-shadow:inset 0 0 0 1px #b9c5f
 .jwl{max-height:68vh;overflow:auto;text-align:left}.jwl section+section{border-top:1px solid #e2e8f0;margin-top:14px;padding-top:12px}.jwh{margin:0 0 8px;font-size:12px;color:#64748b;font-weight:600}
 .jwi{margin-bottom:12px}.jwi b{font-size:13.5px;color:#0b1e45}.jwq{margin:3px 0 6px;font-size:12.5px;color:#64748b;white-space:pre-line;line-height:1.5}.jwa{margin:0;background:#f1f6ff;border:1px solid #dbe7ff;border-radius:10px;padding:9px 12px;font-size:13.5px;color:#0f172a;white-space:pre-wrap;overflow-wrap:anywhere}
 /* tombol jendela pesan di HP: dua kolom rapi, Kirim WA selebar penuh */
-@media screen and (max-width:700px){.modal .mf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modal .mf .btn{width:100%;justify-content:center;margin:0}.modal .mf #mmSend{grid-column:1/-1;order:-1;padding-top:12px;padding-bottom:12px}.modal .mf #mmPdf:has(+#mmForm[hidden]+#mmAns[hidden]){grid-column:1/-1}.modal .mf #mmForm:not([hidden])+#mmAns:not([hidden]){grid-column:1/-1}}
+@media screen and (max-width:700px){.modal .mf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modal .mf .btn{width:100%;justify-content:center;margin:0}.modal .mf #mmSend{grid-column:1/-1;order:-1;padding-top:12px;padding-bottom:12px}.modal .mf #mmPdf{grid-column:1/-1}}
+/* kartu mitra: tombol berbaris rapi, Preview balasan tepat di bawah Lihat pesan */
+.acts .btn{justify-content:center}.acts .btn:disabled{opacity:.45;cursor:not-allowed}
+.fub,.fub em,.jwb{white-space:nowrap}.mc-n{align-items:flex-start}.mc-n>div{min-width:0}
+@media screen and (min-width:701px){.acts{display:grid;grid-template-columns:repeat(5,max-content);gap:8px;justify-content:end}.acts .bal{grid-column:1;grid-row:2}}
+@media screen and (min-width:701px) and (max-width:1180px){.acts{justify-content:start}}
+@media screen and (min-width:1560px){.mc{grid-template-columns:minmax(260px,.8fr) minmax(320px,1.8fr) auto}}
+@media screen and (max-width:700px){.tools #csvm,.tools #custm{width:100%;grid-column:1/-1;flex:1 1 100%;justify-content:center}}
 </style></head><body>
 <div class="shell">
 <main>
@@ -291,7 +298,7 @@ button.jwb.ok{background:#e8ecff;color:#2f4bd8;box-shadow:inset 0 0 0 1px #b9c5f
     <div class="wab"><div id="mmBubble" class="bub"></div><textarea id="mmText" hidden></textarea></div></div>
   <p class="mnote warn" id="mmWarn" hidden><b>Alamat publik belum diatur.</b> Tautan di pesan baru bisa dibuka dari komputer ini saja, belum dari HP direksi. Atur <code>PUBLIC_URL</code> di file pengaturan dashboard.</p>
   <p class="mnote">Pesan dapat diubah sebelum dikirim. Tombol <b>Kirim WA</b> membuat PDF laporan terbaru, lalu membuka WhatsApp dengan pesan yang memuat tautan laporan. Tautan ini tetap sama untuk setiap mitra dan selalu membuka PDF terbaru. Nomor tujuan diambil dari data kontak direksi; jika diubah, nomor baru disimpan di browser ini.</p>
-  <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn" id="mmForm" hidden>Preview form</button><button class="btn" id="mmAns" hidden>Preview balasan</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
+  <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
 </div></div>
 <script src="followq.js"></script>
 <script>
@@ -392,7 +399,8 @@ function mcard(r,i){
       <button class="btn sm wabtn" data-act="wa">${ic("send")}Kirim WA</button>
       <button class="btn sm ol" data-act="pdf">${ic("eye")}Preview PDF</button>
       <button class="btn sm" data-act="st">${ic("list")}Lihat stasiun</button>
-      <button class="btn sm" data-act="cust">${ic("dl")}Data pelanggan</button></div>
+      <button class="btn sm" data-act="cust">${ic("dl")}Data pelanggan</button>
+      <button class="btn sm bal" data-act="ans"${followQ(r).length||jwOf(r).length?"":' disabled title="Tidak ada pertanyaan untuk mitra ini"'}>${ic("eye")}Preview balasan</button></div>
   </div>`;
 }
 function renderPic(){
@@ -529,9 +537,6 @@ async function openModal(name){
   mmNum.value=saved;mmToN.textContent=saved?("+"+waNum(saved)):"Nomor belum diisi";
   ctChk=new Set();renderCt(m);updSend();
   mmText.value=buildMsg(m,url);mmText.hidden=true;mmBubble.hidden=false;mmEdit.textContent="Ubah pesan";showBubble();
-  const jl=followQ(m).length&&window.__jawabLink?window.__jawabLink(m.name,packQ(qData(m))):"";
-  mmForm.hidden=!jl;mmForm.onclick=()=>window.open(jl.replace("#","&preview=1#"),"_blank","noopener");
-  mmAns.hidden=!(followQ(m).length||jwOf(m).length);mmAns.onclick=()=>showJW(m.name);
   mm.hidden=false;document.body.style.overflow="hidden";
 }
 function renderCt(m){
@@ -653,7 +658,7 @@ mlist_.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const name=decodeURIComponent(b.closest(".mc").dataset.m),act=b.dataset.act;
   if(act==="xls")return;
-  if(act==="jw"){showJW(name);return}
+  if(act==="jw"||act==="ans"){showJW(name);return}
   if(act==="view")openModal(name);
   else if(act==="cust")dlCust([name],b);
   else if(act==="wac"){const m=S.mitras.find(x=>x.name===name),c=cts(m).filter(x=>x.director||x.phone)[+b.dataset.i];if(c&&c.phone){try{localStorage.setItem(numKey(m.name),c.phone)}catch(e){}sendWA(m,u=>buildMsg(m,u),c.phone)}}
