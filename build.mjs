@@ -71,15 +71,36 @@ async function fetchAll(table, columns) {
 }
 
 // ---------- muat hasil build sebelumnya (snapshot harian, tautan Drive, cadangan kontak/PIC) ----------
+// Catatan harian hanya tersimpan di hasil build sebelumnya. Kalau berkas itu ada tetapi gagal diambil, build dihentikan
+// (situs lama tetap tampil) supaya catatan tidak tertimpa kosong. prevInfo ikut diterbitkan untuk memeriksa hal ini.
+let prevInfo = { status: "tidak ada" };
 async function loadPrev() {
   const f = env.PREV_FILE;
+  let j;
+  if (f && fs.existsSync(f)) j = JSON.parse(fs.readFileSync(f, "utf8"));
+  else if (env.SITE_URL) {
+    const url = env.SITE_URL.replace(/\/+$/, "") + "/data.enc.json";
+    for (let i = 1; ; i++) {
+      try {
+        const r = await fetch(url + "?t=" + Date.now(), { signal: AbortSignal.timeout(60000) });
+        if (r.status === 404) return null; // build pertama
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        j = await r.json(); break;
+      } catch (e) {
+        log("hasil sebelumnya gagal diambil (percobaan " + i + "):", e.message);
+        if (i >= 4) throw new Error("hasil sebelumnya tidak bisa diambil; build dihentikan agar catatan harian tidak hilang");
+        await new Promise(r => setTimeout(r, 5000 * i));
+      }
+    }
+  } else return null;
   try {
-    let j;
-    if (f && fs.existsSync(f)) j = JSON.parse(fs.readFileSync(f, "utf8"));
-    else if (env.SITE_URL) { const r = await fetch(env.SITE_URL.replace(/\/+$/, "") + "/data.enc.json?t=" + Date.now(), { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error("HTTP " + r.status); j = await r.json(); }
-    else return null;
-    return JSON.parse(decrypt(j, env.DASH_PASSWORD));
-  } catch (e) { log("hasil sebelumnya tidak dapat dimuat:", e.message); return null; }
+    const p = JSON.parse(decrypt(j, env.DASH_PASSWORD));
+    prevInfo = { status: "dimuat", builtAt: p.builtAt, snapshots: Object.keys(p.snaps || {}).length };
+    return p;
+  } catch (e) { // biasanya karena DASH_PASSWORD diganti
+    prevInfo = { status: "gagal dibuka", error: String(e.message).slice(0, 120) };
+    log("hasil sebelumnya tidak dapat dibuka:", e.message); return null;
+  }
 }
 
 // status per pelanggan (besar) disimpan di berkas terpisah yang tidak dimuat browser
@@ -231,7 +252,7 @@ async function main() {
   }
   const payload = {
     cl,
-    v: 1, builtAt: new Date().toISOString(), stats, followup, fuHist, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, ctOps, activeList, activeUnmatched, rl,
+    v: 1, builtAt: new Date().toISOString(), stats, prevInfo, followup, fuHist, links, snaps, dism: dism || (prev && prev.dism) || null, flows: (flow && flow.flows) || (prev && prev.flows) || {}, contacts, pics, ctOps, activeList, activeUnmatched, rl,
     cfg: { url: env.APPS_SCRIPT_URL || "", token: env.APPS_SCRIPT_TOKEN || "", sheetId: env.SHEET_ID || "", folderId: env.DRIVE_FOLDER_ID || "", logTab: env.SHEET_TAB || "Sheet1", picTab: env.PIC_TAB || "PIC" },
   };
   fs.mkdirSync(OUT, { recursive: true });
