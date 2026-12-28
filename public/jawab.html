@@ -11,18 +11,19 @@
 label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:#334155}
 input,textarea{width:100%;font:inherit;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;color:#0f172a}textarea{min-height:96px;resize:vertical}
 button{width:100%;margin-top:14px;font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:13px;background:#16a34a;color:#fff;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+.pv{background:#fffbeb;border-color:#fde68a;color:#92400e;font-size:13.5px;font-weight:600}
 .err{color:#be123c;font-size:13.5px;margin:10px 0 0;font-weight:600}.msg{text-align:center;padding:30px 16px;color:#475569}.msg b{display:block;font-size:17px;color:#0b1e45;margin-bottom:4px}
 </style></head><body>
 <main class="page" id="p"><div class="c msg">Memuat pertanyaan…</div></main>
 <script src="followq.js"></script>
 <script>
 (async()=>{
-  const p=document.getElementById("p");
+  const p=document.getElementById("p"),u=new URLSearchParams(location.search);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const info=(t,s)=>{p.innerHTML='<div class="c msg"><b>'+esc(t)+'</b>'+esc(s||"")+'</div>'};
   let S,d,q,jw,name;
   try{
-    const u=new URLSearchParams(location.search),b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
     const j=await (await fetch("rpt/"+encodeURIComponent(u.get("m"))+".json?t="+Date.now(),{cache:"no-store"})).json();
     const key=await crypto.subtle.importKey("raw",b64(location.hash.slice(1)),"AES-GCM",false,["decrypt"]);
     S=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},key,b64(j.ct))));
@@ -35,6 +36,7 @@ button{width:100%;margin-top:14px;font:inherit;font-weight:700;font-size:16px;bo
     +'<form id="f" novalidate>'+q.map((x,i)=>'<div class="c"><h2>'+(i+1)+'. '+esc(x.t)+'</h2><p class="q">'+fmt(x.l.join("\n"))+'</p><label for="a'+i+'">Jawaban dan rencana tindak lanjut</label><textarea id="a'+i+'" maxlength="2000"></textarea></div>').join("")
     +'<div class="c"><label for="nm">Nama pengisi</label><input id="nm" maxlength="100" autocomplete="name"><label for="tg" style="margin-top:12px">Target selesai</label><input id="tg" type="date"><p class="err" id="er" hidden></p><button id="bt">Kirim jawaban</button></div></form>';
   const f=document.getElementById("f"),er=document.getElementById("er"),bt=document.getElementById("bt");
+  if(u.get("preview")){f.insertAdjacentHTML("afterbegin",'<div class="c pv">👁️ Mode pratinjau: beginilah tampilan form di HP mitra. Jawaban tidak bisa dikirim dari sini.</div>');bt.disabled=true;bt.style.cursor="default"}
   const fail=t=>{er.textContent=t;er.hidden=false};
   f.addEventListener("input",()=>er.hidden=true);
   f.onsubmit=async e=>{

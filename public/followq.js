@@ -4,19 +4,20 @@
   const nf=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("id-ID");
   const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
   const fd=s=>{if(!s)return"";const[y,m,d]=s.split("-");return +d+" "+MON[+m-1]+" "+y};
-  const chg=(a,b)=>b>a?"▲ +"+nf(b-a):b<a?"▼ -"+nf(a-b):"tetap";
+  const chg=(a,b)=>b>a?"🔺 +"+nf(b-a):b<a?"🔻 -"+nf(a-b):"➖ tetap";
+  const rows=(la,x,lb,y)=>["• "+la+": *"+nf(x)+"*","• "+lb+": *"+nf(y)+"*  "+chg(x,y)];
   window.followQuestions=function(d){
     const q=[];
-    if(d.isoPrev!=null&&d.iso>0&&d.iso>=d.isoPrev)q.push({t:"Pelanggan isolir belum turun",l:["Kemarin: *"+nf(d.isoPrev)+"*  |  Hari ini: *"+nf(d.iso)+"*  ("+chg(d.isoPrev,d.iso)+")","Apakah pelanggan isolir sudah di-follow up? Mohon Bapak/Ibu segera menindaklanjuti."]});
+    if(d.isoPrev!=null&&d.iso>0&&d.iso>=d.isoPrev)q.push({t:"Pelanggan isolir belum turun",l:[...rows("Kemarin",d.isoPrev,"Hari ini",d.iso),"👉 Apakah pelanggan isolir sudah di-follow up? Mohon Bapak/Ibu segera menindaklanjuti."]});
     if(d.dayBefore&&d.newY2!=null){
-      const a=fd(d.dayBefore),b=fd(d.yesterday),row=(x,y)=>a+": *"+nf(x)+"*  |  "+b+": *"+nf(y)+"*  ("+chg(x,y)+")";
-      if(d.newY<d.newY2)q.push({t:"Aktivasi turun",l:[row(d.newY2,d.newY),"Mohon penjelasan penyebab turunnya aktivasi."]});
+      const a=fd(d.dayBefore),b=fd(d.yesterday);
+      if(d.newY<d.newY2)q.push({t:"Aktivasi turun",l:[...rows(a,d.newY2,b,d.newY),"👉 Mohon penjelasan penyebab turunnya aktivasi."]});
       const sd=d.salesY<d.salesY2,id=d.ikrY<d.ikrY2;
       if(sd||id){
         const l=[];
-        if(sd)l.push("Sales yang mendaftarkan pelanggan",row(d.salesY2,d.salesY));
-        if(id)l.push("IKR yang mengaktifkan pelanggan",row(d.ikrY2,d.ikrY));
-        l.push("Mohon penjelasan mengapa jumlahnya turun.");
+        if(sd)l.push("👤 Sales yang mendaftarkan pelanggan",...rows(a,d.salesY2,b,d.salesY));
+        if(id)l.push("🛠️ IKR yang mengaktifkan pelanggan",...rows(a,d.ikrY2,b,d.ikrY));
+        l.push("👉 Mohon penjelasan mengapa jumlahnya turun.");
         q.push({t:sd&&id?"Sales dan IKR turun":sd?"Sales turun":"IKR turun",l:l});
       }
     }

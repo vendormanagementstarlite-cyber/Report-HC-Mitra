@@ -289,7 +289,7 @@ button.jwb.ok{background:#e8ecff;color:#2f4bd8;box-shadow:inset 0 0 0 1px #b9c5f
     <div class="wab"><div id="mmBubble" class="bub"></div><textarea id="mmText" hidden></textarea></div></div>
   <p class="mnote warn" id="mmWarn" hidden><b>Alamat publik belum diatur.</b> Tautan di pesan baru bisa dibuka dari komputer ini saja, belum dari HP direksi. Atur <code>PUBLIC_URL</code> di file pengaturan dashboard.</p>
   <p class="mnote">Pesan dapat diubah sebelum dikirim. Tombol <b>Kirim WA</b> membuat PDF laporan terbaru, lalu membuka WhatsApp dengan pesan yang memuat tautan laporan. Tautan ini tetap sama untuk setiap mitra dan selalu membuka PDF terbaru. Nomor tujuan diambil dari data kontak direksi; jika diubah, nomor baru disimpan di browser ini.</p>
-  <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
+  <div class="mf"><button class="btn" id="mmEdit">Ubah pesan</button><button class="btn" id="mmCopy">Salin pesan</button><button class="btn" id="mmPdf">Download PDF</button><button class="btn" id="mmForm" hidden>Preview form</button><button class="btn" id="mmAns" hidden>Preview balasan</button><button class="btn wabtn" id="mmSend">Kirim WA</button></div>
 </div></div>
 <script src="followq.js"></script>
 <script>
@@ -469,24 +469,28 @@ async function loadJW(){try{const j=await (await fetch("/api/jawaban")).json();i
 const jwOf=m=>JW[nkey(m.name)]||[];
 const jwTime=t=>fd(new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"}))+fuTime(t);
 const jwBadge=r=>{const l=jwOf(r);if(l.length)return `<button type="button" class="jwb ok" data-act="jw">${ic("eye")}Lihat jawaban mitra<em>${jwTime(l[0].at)}</em></button>`;return window.__jwReady&&followQ(r).length?`<span class="jwb no">Pertanyaan belum dijawab</span>`:""};
+// contoh balasan untuk pratinjau, dipakai selama mitra belum menjawab
+const jwSample=m=>[{sample:true,items:followQ(m).map(x=>({t:x.t,q:x.l.join("\n"),a:"(Jawaban dan rencana tindak lanjut dari mitra akan tampil di sini.)"}))}];
 function showJW(name){
-  closeSC();const m=S.mitras.find(x=>x.name===name),l=jwOf(m),o=document.createElement("div");o.id="scm";o.className="scm";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
-  o.innerHTML=`<div class="scb"><div class="sph"><div><b>Jawaban mitra</b><small>${esc(m.name)}</small></div><button type="button" class="spx" aria-label="Tutup">×</button></div><div class="jwl">${l.map(x=>`<section><p class="jwh">${jwTime(x.at)}${x.who?" · diisi "+esc(x.who):""}${x.target?" · target selesai "+esc(/^\d{4}-\d\d-\d\d$/.test(x.target)?fd(x.target):x.target):""}</p>${x.items.map(i=>`<div class="jwi"><b>${esc(i.t)}</b><p class="jwq">${esc(String(i.q||"").replace(/\*/g,""))}</p><p class="jwa">${esc(i.a)}</p></div>`).join("")}</section>`).join("")}</div></div>`;
+  closeSC();const m=S.mitras.find(x=>x.name===name),l=jwOf(m).length?jwOf(m):jwSample(m),o=document.createElement("div");o.id="scm";o.className="scm";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  o.innerHTML=`<div class="scb"><div class="sph"><div><b>Jawaban mitra</b><small>${esc(m.name)}</small></div><button type="button" class="spx" aria-label="Tutup">×</button></div><div class="jwl">${l.map(x=>`<section><p class="jwh">${x.sample?"👁️ CONTOH TAMPILAN. Mitra ini belum menjawab.":jwTime(x.at)}${x.who?" · diisi "+esc(x.who):""}${x.target?" · target selesai "+esc(/^\d{4}-\d\d-\d\d$/.test(x.target)?fd(x.target):x.target):""}</p>${x.items.map(i=>`<div class="jwi"><b>${esc(i.t)}</b><p class="jwq">${esc(String(i.q||"").replace(/\*/g,""))}</p><p class="jwa">${esc(i.a)}</p></div>`).join("")}</section>`).join("")}</div></div>`;
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".spx"))closeSC()});
   document.body.appendChild(o);document.addEventListener("keydown",scKey);o.querySelector(".spx").focus();
 }
 function buildMsg(m,url){
   const top=(m.stations||[]).filter(z=>z.isolir>0).sort((a,b)=>b.isolir-a.isolir).slice(0,5);
   const pc=(a,b)=>b?" ("+(a/b*100).toFixed(1).replace(".",",")+"%)":"";
-  const L=[`Selamat ${greeting()}, Bapak/Ibu${dirName(m)?" "+dirName(m):""}.`,"",`Semoga Bapak/Ibu dalam keadaan baik. Melalui pesan ini, kami menyampaikan rekap pelanggan *${m.name.trim()}* per tanggal *${fd(S.today)}*.`,"","*Ringkasan pelanggan*",
-    `- Total pelanggan: *${nf(m.total)}*`,`- Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`- Isolir (layanan nonaktif sementara): *${nf(m.isolir)}*${pc(m.isolir,m.total)}`,`- Dismantle (perangkat sudah diambil): *${nf(m.dismantled)}*`,`- Isolir baru hari ini: *${nf(m.isoT)}*`];
+  const G="━━━━━━━━━━━━━━",sec=t=>L.push("",G,t,G),NUM=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣"];
+  const L=[`Selamat ${greeting()}, Bapak/Ibu${dirName(m)?" "+dirName(m):""}. 👋`,"",`Semoga Bapak/Ibu dalam keadaan baik. Berikut rekap pelanggan *${m.name.trim()}* per tanggal *${fd(S.today)}*.`];
+  sec("📊 *RINGKASAN PELANGGAN*");
+  L.push(`👥 Total pelanggan: *${nf(m.total)}*`,`✅ Aktif: *${nf(m.aktif)}*${pc(m.aktif,m.total)}`,`⛔ Isolir (nonaktif sementara): *${nf(m.isolir)}*${pc(m.isolir,m.total)}`,`📦 Dismantle (perangkat diambil): *${nf(m.dismantled)}*`,`🆕 Isolir baru hari ini: *${nf(m.isoT)}*`);
   const q=followQ(m);
-  if(q.length){L.push("","*Mohon tindak lanjut dan penjelasannya*");q.forEach((x,i)=>L.push("",`*${i+1}. ${x.t}*`,...x.l))}
-  if(top.length){L.push("","*Stasiun dengan pelanggan isolir terbanyak*");top.forEach((z,i)=>L.push(`${i+1}. ${label(z.name)}: ${nf(z.isolir)} pelanggan`))}
-  if(url)L.push("","Rincian lengkap per stasiun dapat dibuka melalui tautan berikut:",url);
+  if(q.length){sec("⚠️ *MOHON TINDAK LANJUT DAN PENJELASAN*");q.forEach((x,i)=>L.push(...(i?[""]:[]),`${NUM[i]} *${x.t}*`,...x.l))}
+  if(top.length){sec("📍 *STASIUN ISOLIR TERBANYAK*");top.forEach(z=>L.push(`▪️ ${label(z.name)}: *${nf(z.isolir)}* pelanggan`))}
+  if(url)L.push("",G,"🔗 *Rincian lengkap per stasiun:*",url);
   const jl=q.length&&window.__jawabLink?window.__jawabLink(m.name,packQ(qData(m))):"";
-  if(jl)L.push("","*Mohon isi jawaban Bapak/Ibu melalui tautan berikut:*",jl);
-  L.push("",q.length?"Mohon balasan dan rencana tindak lanjutnya *hari ini*. Apabila ada kendala, silakan menghubungi kami.":"Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya.");
+  if(jl)L.push("","✍️ *Mohon isi jawaban Bapak/Ibu di sini:*",jl);
+  L.push("",q.length?"⏰ Mohon balasan dan rencana tindak lanjutnya *hari ini*. Apabila ada kendala, silakan menghubungi kami.":"Apabila ada kendala atau pertanyaan, silakan menghubungi kami.","","Terima kasih atas perhatian dan kerja samanya. 🙏");
   return L.join("\n");
 }
 const fmtWA=t=>esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
@@ -523,6 +527,9 @@ async function openModal(name){
   mmNum.value=saved;mmToN.textContent=saved?("+"+waNum(saved)):"Nomor belum diisi";
   ctChk=new Set();renderCt(m);updSend();
   mmText.value=buildMsg(m,url);mmText.hidden=true;mmBubble.hidden=false;mmEdit.textContent="Ubah pesan";showBubble();
+  const jl=followQ(m).length&&window.__jawabLink?window.__jawabLink(m.name,packQ(qData(m))):"";
+  mmForm.hidden=!jl;mmForm.onclick=()=>window.open(jl.replace("#","&preview=1#"),"_blank","noopener");
+  mmAns.hidden=!(followQ(m).length||jwOf(m).length);mmAns.onclick=()=>showJW(m.name);
   mm.hidden=false;document.body.style.overflow="hidden";
 }
 function renderCt(m){
